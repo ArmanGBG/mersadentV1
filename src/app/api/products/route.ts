@@ -64,7 +64,15 @@ export async function GET(request: NextRequest) {
   const [products, total] = await Promise.all([
     db.product.findMany({
       where,
-      include: { brand: true, category: true },
+      include: {
+        brand: true,
+        category: true,
+        images: {
+          select: { id: true, url: true, alt: true, order: true },
+          orderBy: { order: 'asc' },
+          take: 1,
+        },
+      },
       orderBy,
       skip,
       take: limit,

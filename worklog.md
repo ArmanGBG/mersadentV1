@@ -171,3 +171,34 @@ Stage Summary:
 - All APIs protected with Bearer token verification
 - Activity logging for all CRUD operations
 - E2E verified: Login → Dashboard (376 products, 41 categories, 35 brands, 12 posts) → Products table → Brands table → Blog table
+---
+Task ID: hero-fix-images
+Agent: Main Agent
+Task: Fix hero images black borders + enable product image display across the site
+
+Work Log:
+- Hero images had baked-in black letterbox borders (288px left/right for slide-1, 256px for slides 2&3)
+- Used Python script to detect exact border widths via pixel analysis
+- Cropped black borders with ffmpeg and re-scaled to full 1920x768
+- Verified all 3 slides show no black borders via VLM browser verification
+
+- User reported: uploading images in admin panel causes no visible change on the site
+- Root cause: APIs didn't include product images, and frontend used hardcoded Package icon placeholder
+- Fixed 3 API routes to include images:
+  - `/api/products/route.ts`: Added `images` relation (take: 1 for thumbnail)
+  - `/api/products/[id]/route.ts`: Added `images` relation (all images for gallery)
+  - `/api/featured/route.ts`: Added `images` relation (take: 1 for thumbnail)
+- Updated `Product` interface in page.tsx with `images?: ProductImage[]`
+- Updated `ProductCard`: Shows real image thumbnail if available, falls back to Package icon
+- Updated `ProductDetailPage`: Replaced Package placeholder with full image gallery:
+  - Main image display with `object-contain`
+  - Thumbnail strip below for multi-image products
+  - Active thumbnail highlighted with accent color border
+  - Falls back to Package icon when no images uploaded
+
+Stage Summary:
+- Hero images: Black borders completely removed, all 3 slides verified clean
+- Product images now flow from admin upload → database → API → frontend display
+- Product cards show thumbnails in grids (category pages, featured section, search)
+- Product detail page shows full image gallery with thumbnail selector
+- Verified: product 621 (with uploaded image) displays correctly in detail page

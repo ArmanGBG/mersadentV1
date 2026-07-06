@@ -83,6 +83,13 @@ interface Brand {
   _count: { products: number };
 }
 
+interface ProductImage {
+  id: number;
+  url: string;
+  alt: string | null;
+  order: number;
+}
+
 interface Product {
   id: number;
   name: string;
@@ -97,6 +104,7 @@ interface Product {
   featured: boolean;
   brand: { id: number; name: string; slug: string };
   category: { id: number; name: string; slug: string; parent?: { id: number; name: string; slug: string } | null };
+  images?: ProductImage[];
 }
 
 interface BlogCategory {
@@ -220,9 +228,18 @@ function ProductCard({ product, onClick }: { product: Product; onClick: () => vo
         onClick={onClick}
       >
         <CardContent className="p-3 flex flex-col gap-2">
-          {/* Image placeholder */}
-          <div className="relative w-full aspect-square bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg flex items-center justify-center group-hover:from-mersadent-accent/5 group-hover:to-mersadent-accent/10 transition-colors">
-            <Package className="w-10 h-10 text-gray-300 group-hover:text-mersadent-accent/50 transition-colors" />
+          {/* Image or placeholder */}
+          <div className="relative w-full aspect-square bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg flex items-center justify-center group-hover:from-mersadent-accent/5 group-hover:to-mersadent-accent/10 transition-colors overflow-hidden">
+            {product.images && product.images.length > 0 ? (
+              <img
+                src={product.images[0].url}
+                alt={product.images[0].alt || product.name}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                loading="lazy"
+              />
+            ) : (
+              <Package className="w-10 h-10 text-gray-300 group-hover:text-mersadent-accent/50 transition-colors" />
+            )}
             {product.featured && (
               <Badge className="absolute top-1.5 left-1.5 bg-amber-500 text-white text-[9px] px-1 py-0">
                 <Star className="w-2.5 h-2.5 ml-0.5" />
@@ -1532,6 +1549,7 @@ function ProductDetailPage({
   const [similar, setSimilar] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [orderDialogOpen, setOrderDialogOpen] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(0);
 
   useEffect(() => {
     setLoading(true);
@@ -1540,6 +1558,7 @@ function ProductDetailPage({
       .then(data => {
         setProduct(data.product);
         setSimilar(data.similar || []);
+        setSelectedImage(0);
         setLoading(false);
       })
       .catch(() => setLoading(false));
@@ -1639,14 +1658,47 @@ function ProductDetailPage({
       </Button>
 
       <div className="grid md:grid-cols-2 gap-8">
-        {/* Image */}
-        <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl flex items-center justify-center aspect-square max-h-[400px]">
-          <Package className="w-24 h-24 text-gray-200" />
-          {product.featured && (
-            <Badge className="absolute top-4 left-4 bg-amber-500 text-white">
-              <Star className="w-3.5 h-3.5 ml-1" />
-              ویژه
-            </Badge>
+        {/* Image Gallery */}
+        <div className="space-y-3">
+          {/* Main image */}
+          <div className="relative bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl flex items-center justify-center aspect-square max-h-[450px] overflow-hidden">
+            {product.images && product.images.length > 0 ? (
+              <img
+                src={product.images[selectedImage].url}
+                alt={product.images[selectedImage].alt || product.name}
+                className="w-full h-full object-contain p-2"
+              />
+            ) : (
+              <Package className="w-24 h-24 text-gray-200" />
+            )}
+            {product.featured && (
+              <Badge className="absolute top-4 left-4 bg-amber-500 text-white">
+                <Star className="w-3.5 h-3.5 ml-1" />
+                ویژه
+              </Badge>
+            )}
+          </div>
+          {/* Thumbnails */}
+          {product.images && product.images.length > 1 && (
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {product.images.map((img, idx) => (
+                <button
+                  key={img.id}
+                  onClick={() => setSelectedImage(idx)}
+                  className={`flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden border-2 transition-colors ${
+                    idx === selectedImage
+                      ? 'border-mersadent-accent'
+                      : 'border-gray-200 hover:border-gray-400'
+                  }`}
+                >
+                  <img
+                    src={img.url}
+                    alt={img.alt || product.name}
+                    className="w-full h-full object-cover"
+                  />
+                </button>
+              ))}
+            </div>
           )}
         </div>
 

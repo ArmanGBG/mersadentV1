@@ -11,6 +11,10 @@ export async function GET(
     include: {
       brand: true,
       category: { include: { parent: true } },
+      images: {
+        select: { id: true, url: true, alt: true, order: true },
+        orderBy: { order: 'asc' },
+      },
     },
   });
 
@@ -18,13 +22,20 @@ export async function GET(
     return NextResponse.json({ error: 'محصول یافت نشد' }, { status: 404 });
   }
 
-  // Get similar products (same category, different id)
+  // Get similar products (same category, different id) with first image
   const similar = await db.product.findMany({
     where: {
       categoryId: product.categoryId,
       id: { not: product.id },
     },
-    include: { brand: true },
+    include: {
+      brand: true,
+      images: {
+        select: { id: true, url: true, alt: true, order: true },
+        orderBy: { order: 'asc' },
+        take: 1,
+      },
+    },
     take: 8,
     orderBy: { featured: 'desc' },
   });
