@@ -17,7 +17,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Slider } from '@/components/ui/slider';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -1142,26 +1141,42 @@ function CategoryPage({
       <div>
         <h3 className="text-sm font-bold text-mersadent-dark mb-3">برند</h3>
         <div className="flex flex-col gap-2 max-h-48 overflow-y-auto">
-          {brands.map(b => (
-            <label key={b.id} className="flex items-center gap-2 cursor-pointer group">
-              <Checkbox
-                checked={selectedBrands.includes(b.id)}
-                onCheckedChange={(checked) => {
-                  if (checked) {
-                    setSelectedBrands(prev => [...prev, b.id]);
-                  } else {
+          {brands.map(b => {
+            const isActive = selectedBrands.includes(b.id);
+            return (
+              <button
+                key={b.id}
+                type="button"
+                onClick={() => {
+                  if (isActive) {
                     setSelectedBrands(prev => prev.filter(id => id !== b.id));
+                  } else {
+                    setSelectedBrands(prev => [...prev, b.id]);
                   }
                   setPage(1);
                 }}
-                className="data-[state=checked]:bg-mersadent-accent data-[state=checked]:border-mersadent-accent"
-              />
-              <span className="text-sm text-gray-600 group-hover:text-mersadent-dark transition-colors">
-                {b.name}
-              </span>
-              <span className="text-xs text-gray-400 mr-auto">({b._count.products})</span>
-            </label>
-          ))}
+                className="flex items-center gap-2 cursor-pointer group w-full text-right"
+              >
+                <span
+                  className={`w-4 h-4 rounded-[4px] border-2 flex items-center justify-center shrink-0 transition-all ${
+                    isActive
+                      ? 'bg-[#2FC4C9] border-[#2FC4C9]'
+                      : 'border-gray-300 group-hover:border-[#2FC4C9]/50'
+                  }`}
+                >
+                  {isActive && (
+                    <svg className="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  )}
+                </span>
+                <span className={`text-sm transition-colors ${isActive ? 'text-mersadent-dark font-medium' : 'text-gray-600 group-hover:text-mersadent-dark'}`}>
+                  {b.name}
+                </span>
+                <span className="text-xs text-gray-400 mr-auto">({b._count.products})</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
