@@ -2744,7 +2744,7 @@ function Footer({ onNavigate }: { onNavigate: (view: PageView) => void }) {
                   className="flex items-start gap-2 text-sm text-gray-400 hover:text-mersadent-accent transition-colors"
                 >
                   <MapPin className="w-4 h-4 text-mersadent-accent flex-shrink-0 mt-0.5" />
-                  ارومیه، خیابان عمار
+                  ارومیه، بزرگراه شهید باهنر، نهم، بین چهارده متری دوم و عمار (محله‌ی عمار)، ساختمان پزشکان مرتاض طبقه ۳ واحد B
                   <ExternalLink className="w-3 h-3 flex-shrink-0 mt-0.5" />
                 </a>
               </li>
