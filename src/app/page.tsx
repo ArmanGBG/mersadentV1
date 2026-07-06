@@ -1012,10 +1012,12 @@ function CategoryPage({
   const [brands, setBrands] = useState<Brand[]>([]);
   const [selectedBrands, setSelectedBrands] = useState<number[]>([]);
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 100000000]);
+  const [sliderValue, setSliderValue] = useState<[number, number]>([0, 100000000]);
   const [maxPrice, setMaxPrice] = useState(100000000);
   const [availabilityFilter, setAvailabilityFilter] = useState<string>('');
   const [sort, setSort] = useState('newest');
   const [filterOpen, setFilterOpen] = useState(false);
+  const sliderTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const PER_PAGE = 12;
 
@@ -1045,6 +1047,11 @@ function CategoryPage({
     setLoading(false);
   }, [view.categoryId, page, selectedBrands, priceRange, availabilityFilter, sort, maxPrice]);
 
+  // Cleanup debounce timer on unmount
+  useEffect(() => {
+    return () => { if (sliderTimerRef.current) clearTimeout(sliderTimerRef.current); };
+  }, []);
+
   useEffect(() => {
     if (view.categoryId === 0) return;
     // Fetch brands for this category
@@ -1070,16 +1077,29 @@ function CategoryPage({
           const mp = Math.ceil(data.products[0].price / 1000000) * 1000000;
           setMaxPrice(mp);
           setPriceRange([0, mp]);
+          setSliderValue([0, mp]);
         }
       })
       .catch(() => {});
   }, [view.categoryId]);
 
+  const handleSliderChange = (val: number[]) => {
+    const range = val as [number, number];
+    setSliderValue(range);
+    if (sliderTimerRef.current) clearTimeout(sliderTimerRef.current);
+    sliderTimerRef.current = setTimeout(() => {
+      setPriceRange(range);
+      setPage(1);
+    }, 400);
+  };
+
   const clearFilters = () => {
     setSelectedBrands([]);
     setPriceRange([0, maxPrice]);
+    setSliderValue([0, maxPrice]);
     setAvailabilityFilter('');
     setPage(1);
+    if (sliderTimerRef.current) clearTimeout(sliderTimerRef.current);
   };
 
   const totalPages = Math.ceil(total / PER_PAGE);
@@ -1099,7 +1119,7 @@ function CategoryPage({
     return view.slug;
   })();
 
-  const FilterContent = () => (
+  const renderFilterContent = () => (
     <div className="flex flex-col gap-6">
       {/* Brands */}
       <div>
@@ -1134,19 +1154,16 @@ function CategoryPage({
       <div>
         <h3 className="text-sm font-bold text-mersadent-dark mb-3">محدوده قیمت</h3>
         <Slider
-          value={priceRange}
-          onValueChange={(val) => {
-            setPriceRange(val as [number, number]);
-            setPage(1);
-          }}
+          value={sliderValue}
+          onValueChange={handleSliderChange}
           min={0}
           max={maxPrice}
           step={500000}
           className="mb-2"
         />
         <div className="flex justify-between text-xs text-gray-500">
-          <span>{formatPrice(priceRange[0])}</span>
-          <span>{formatPrice(priceRange[1])}</span>
+          <span>{formatPrice(sliderValue[0])}</span>
+          <span>{formatPrice(sliderValue[1])}</span>
         </div>
       </div>
 
@@ -1244,7 +1261,7 @@ function CategoryPage({
                   <DrawerTitle>فیلتر محصولات</DrawerTitle>
                 </DrawerHeader>
                 <div className="p-4 max-h-[60vh] overflow-y-auto">
-                  <FilterContent />
+                  {renderFilterContent()}
                 </div>
                 <DrawerFooter className="border-t border-gray-100">
                   <DrawerClose asChild>
@@ -1276,7 +1293,7 @@ function CategoryPage({
               <Filter className="w-4 h-4" />
               فیلترها
             </h2>
-            <FilterContent />
+            {renderFilterContent()}
           </div>
         </aside>
 
