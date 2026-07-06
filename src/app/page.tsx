@@ -347,10 +347,9 @@ function Header({
           {/* Logo */}
           <button
             onClick={() => onNavigate({ type: 'home' })}
-            className="flex-shrink-0 flex flex-col items-center cursor-pointer"
+            className="flex-shrink-0 cursor-pointer"
           >
-            <span className="text-lg sm:text-xl font-bold text-mersadent-dark tracking-tight">آرکا مرصاد</span>
-            <span className="text-[10px] sm:text-xs text-gray-400 -mt-1">Mersadent</span>
+            <img src="/logo.png" alt="MersaDent" className="h-9 sm:h-10 w-auto object-contain" />
           </button>
 
           {/* Desktop Nav with Mega Menu */}
@@ -532,9 +531,8 @@ function Header({
               <SheetContent side="right" className="w-72 p-0">
                 <SheetTitle className="sr-only">منو</SheetTitle>
                 <div className="flex flex-col h-full">
-                  <div className="p-4 border-b border-gray-100">
-                    <span className="text-lg font-bold text-mersadent-dark">آرکا مرصاد</span>
-                    <p className="text-xs text-gray-400">Mersadent</p>
+                  <div className="p-4 border-b border-gray-100 flex items-center gap-3">
+                    <img src="/logo.png" alt="MersaDent" className="h-8 w-auto object-contain" />
                   </div>
                   <div className="flex-1 py-2">
                     {navItems.map((item) => (
@@ -548,7 +546,7 @@ function Header({
                     ))}
                   </div>
                   <div className="p-4 border-t border-gray-100 bg-mersadent-bg">
-                    <p className="text-xs text-gray-500 text-center">تمامی حقوق محفوظ است © آرکا مرصاد</p>
+                    <p className="text-xs text-gray-500 text-center">تمامی حقوق محفوظ است © MersaDent</p>
                   </div>
                 </div>
               </SheetContent>
@@ -1922,12 +1920,10 @@ function AboutPage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
       <div className="max-w-3xl mx-auto">
         {/* Header */}
         <div className="text-center mb-10">
-          <div className="w-20 h-20 rounded-full bg-mersadent-accent/10 flex items-center justify-center mx-auto mb-4">
-            <Award className="w-10 h-10 text-mersadent-accent" />
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-mersadent-dark mb-3">درباره آرکا مرصاد</h1>
+          <img src="/logo.png" alt="MersaDent" className="h-16 w-auto object-contain mx-auto mb-4" />
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-mersadent-dark mb-3">درباره مرصادنت</h1>
           <p className="text-base text-gray-500 leading-7">
-            آرکا مرصاد (Mersadent) - یکی از معتبرترین تأمین‌کنندگان تجهیزات و مواد مصرفی دندانپزشکی در ایران
+            MersaDent (مرصادنت) - یکی از معتبرترین تأمین‌کنندگان تجهیزات و مواد مصرفی دندانپزشکی در ایران
           </p>
         </div>
 
@@ -1942,7 +1938,7 @@ function AboutPage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
                 <div>
                   <h2 className="text-base font-bold text-mersadent-dark mb-2">تاریخچه و تجربه</h2>
                   <p className="text-sm text-gray-500 leading-7">
-                    شرکت آرکا مرصاد با بیش از یک دهه تجربه در زمینه واردات و توزیع تجهیزات دندانپزشکی، همواره در تلاش بوده تا بهترین و باکیفیت‌ترین محصولات را در اختیار دندانپزشکان سراسر کشور قرار دهد. ما با ایجاد ارتباط مستقیم با تولیدکنندگان معتبر جهانی، محصولات اصل و با گارانتی را ارائه می‌دهیم.
+                    شرکت مرصادنت با بیش از یک دهه تجربه در زمینه واردات و توزیع تجهیزات دندانپزشکی، همواره در تلاش بوده تا بهترین و باکیفیت‌ترین محصولات را در اختیار دندانپزشکان سراسر کشور قرار دهد. ما با ایجاد ارتباط مستقیم با تولیدکنندگان معتبر جهانی، محصولات اصل و با گارانتی را ارائه می‌دهیم.
                   </p>
                 </div>
               </div>
@@ -1972,7 +1968,7 @@ function AboutPage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
                   <Users className="w-6 h-6" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-mersadent-dark mb-2">چرا آرکا مرصاد؟</h2>
+                  <h2 className="text-base font-bold text-mersadent-dark mb-2">چرا مرصادنت؟</h2>
                   <ul className="text-sm text-gray-500 leading-7 flex flex-col gap-2">
                     <li className="flex items-start gap-2">
                       <CheckCircle2 className="w-4 h-4 text-mersadent-accent flex-shrink-0 mt-1" />
@@ -2452,7 +2448,7 @@ function BlogPostPage({ onNavigate, slug }: { onNavigate: (view: PageView) => vo
           {/* CTA */}
           <div className="mt-10 p-5 bg-mersadent-dark rounded-2xl text-center">
             <h3 className="text-base font-bold text-white mb-2">نیاز به تجهیزات یا مشاوره دارید؟</h3>
-            <p className="text-sm text-gray-400 mb-4">کارشناسان آرکا مرصاد آماده راهنمایی شما هستند</p>
+            <p className="text-sm text-gray-400 mb-4">کارشناسان مرصادنت آماده راهنمایی شما هستند</p>
             <div className="flex flex-wrap gap-3 justify-center">
               <Button className="bg-mersadent-accent hover:bg-mersadent-accent/90 text-white rounded-xl px-6 h-10 font-semibold text-sm">
                 <Phone className="w-4 h-4 ml-2" />
@@ -2527,8 +2523,7 @@ function Footer({ onNavigate }: { onNavigate: (view: PageView) => void }) {
           {/* Company info */}
           <div className="col-span-2 md:col-span-1">
             <div className="mb-4">
-              <span className="text-lg font-bold">آرکا مرصاد</span>
-              <p className="text-xs text-gray-400 mt-0.5">Mersadent</p>
+              <img src="/logo.png" alt="MersaDent" className="h-10 w-auto object-contain" />
             </div>
             <p className="text-sm text-gray-400 leading-7">
               تأمین‌کننده انواع تجهیزات و مواد مصرفی دندانپزشکی با بهترین کیفیت و قیمت
@@ -2606,7 +2601,7 @@ function Footer({ onNavigate }: { onNavigate: (view: PageView) => void }) {
       <div className="border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="text-xs text-gray-500">
-            © ۱۴۰۴ آرکا مرصاد. تمامی حقوق محفوظ است.
+            © ۱۴۰۴ MersaDent. تمامی حقوق محفوظ است.
           </p>
           <p className="text-xs text-gray-500">
             طراحی و توسعه با ❤️
