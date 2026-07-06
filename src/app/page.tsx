@@ -566,18 +566,21 @@ function Header({
 const heroSlides = [
   {
     image: '/hero-slide-1.png',
-    title: 'دندانپزشکی دیجیتال',
-    subtitle: 'تجهیزات پیشرفته برای مطب مدرن شما',
+    title: 'یونیت دندانپزشکی',
+    subtitle: 'بهترین برندهای یونیت با گارانتی اصالت و قیمت مناسب',
+    objectPosition: 'center',
   },
   {
     image: '/hero-slide-2.png',
-    title: 'تخصص و اعتماد',
-    subtitle: 'تیم متخصص سرویس و تعمیرات تجهیزات دندانپزشکی',
+    title: 'تجهیزات دیجیتال',
+    subtitle: 'اسکنر، سنسور و تجهیزات دیجیتال دندانپزشکی',
+    objectPosition: 'center',
   },
   {
     image: '/hero-slide-3.png',
-    title: 'مهندسی دقیق',
-    subtitle: 'قطعات اصلی و باکیفیت برای عملکرد بی‌نظیر',
+    title: 'سرویس و تعمیرات',
+    subtitle: 'تعمیر تخصصی تمامی تجهیزات دندانپزشکی توسط تیم متخصص',
+    objectPosition: 'center',
   },
 ];
 
@@ -641,6 +644,7 @@ function HeroSlider({ onNavigate }: { onNavigate: (view: PageView) => void }) {
             src={s.image}
             alt={s.title}
             className="w-full h-full object-cover"
+            style={{ objectPosition: s.objectPosition }}
             loading={i === 0 ? 'eager' : 'lazy'}
           />
         </div>
