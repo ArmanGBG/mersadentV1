@@ -160,3 +160,60 @@
 .bg-mersadent-bg { background-color: #F7F9FA !important; }
 .text-mersadent-bg { color: #F7F9FA !important; }
 .border-mersadent-bg { border-color: #F7F9FA !important; }
+
+/* ===== Blog Article Content Styles ===== */
+.blog-content h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #16233F;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+@media (min-width: 640px) {
+  .blog-content h2 { font-size: 1.25rem; }
+}
+.blog-content h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #16233F;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+@media (min-width: 640px) {
+  .blog-content h3 { font-size: 1.125rem; }
+}
+.blog-content p {
+  color: #4B5563;
+  line-height: 1.8;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+@media (min-width: 640px) {
+  .blog-content p { font-size: 0.9375rem; }
+}
+.blog-content ul, .blog-content ol {
+  color: #4B5563;
+  margin-bottom: 1rem;
+  padding-right: 1.25rem;
+}
+.blog-content ul { list-style-type: disc; }
+.blog-content ol { list-style-type: decimal; }
+.blog-content li {
+  line-height: 1.8;
+  margin-bottom: 0.375rem;
+  font-size: 0.875rem;
+}
+@media (min-width: 640px) {
+  .blog-content li { font-size: 0.9375rem; }
+}
+.blog-content strong {
+  color: #16233F;
+  font-weight: 600;
+}
+.blog-content a {
+  color: #2FC4C9;
+  text-decoration: underline;
+}
+.blog-content a:hover {
+  opacity: 0.8;
+}

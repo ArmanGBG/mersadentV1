@@ -10,7 +10,8 @@ import {
   Clock, MapPin, Mail, Star, Filter, SlidersHorizontal,
   Package, ShoppingBag, MessageCircle, Truck, Shield, Award,
   Users, FileText, Cog, Lightbulb, Camera, Zap, Settings, ShieldCheck,
-  RotateCcw, Send, CheckCircle2, AlertCircle
+  RotateCcw, Send, CheckCircle2, AlertCircle, BookOpen, Calendar, ArrowLeft,
+  Wrench, AlertTriangle, ShoppingCart, HeartPulse
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -94,6 +95,30 @@ interface Product {
   category: { id: number; name: string; slug: string; parent?: { id: number; name: string; slug: string } | null };
 }
 
+interface BlogCategory {
+  id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  _count: { posts: number };
+  order: number;
+}
+
+interface BlogPostListItem {
+  id: number;
+  title: string;
+  slug: string;
+  excerpt: string;
+  coverImage: string | null;
+  readTime: number;
+  createdAt: string;
+  category: { id: number; name: string; slug: string };
+}
+
+interface BlogPostFull extends BlogPostListItem {
+  content: string;
+}
+
 interface SearchResult {
   id: number;
   name: string;
@@ -114,7 +139,9 @@ type PageView =
   | { type: 'brand'; brandId: number; brandName: string }
   | { type: 'product'; productId: number }
   | { type: 'search'; query: string }
-  | { type: 'about' };
+  | { type: 'about' }
+  | { type: 'blog'; categorySlug?: string }
+  | { type: 'blogPost'; slug: string };
 
 // ============================================================
 // HELPERS
@@ -296,6 +323,7 @@ function Header({
   };
 
   const navItems = [
+    { label: 'مقالات آموزشی', action: () => { setMobileOpen(false); onNavigate({ type: 'blog' }); } },
     { label: 'برندها', action: () => { setMobileOpen(false); onNavigate({ type: 'brand', brandId: 0, brandName: 'all' }); } },
     { label: 'درباره ما', action: () => { setMobileOpen(false); onNavigate({ type: 'about' }); } },
   ];
@@ -321,8 +349,8 @@ function Header({
             onClick={() => onNavigate({ type: 'home' })}
             className="flex-shrink-0 flex flex-col items-center cursor-pointer"
           >
-            <span className="text-lg sm:text-xl font-bold text-mersadent-dark tracking-tight">Mersadent</span>
-            <span className="text-[10px] sm:text-xs text-gray-400 -mt-1">آرکا مرصد</span>
+            <span className="text-lg sm:text-xl font-bold text-mersadent-dark tracking-tight">آرکا مرصاد</span>
+            <span className="text-[10px] sm:text-xs text-gray-400 -mt-1">Mersadent</span>
           </button>
 
           {/* Desktop Nav with Mega Menu */}
@@ -505,8 +533,8 @@ function Header({
                 <SheetTitle className="sr-only">منو</SheetTitle>
                 <div className="flex flex-col h-full">
                   <div className="p-4 border-b border-gray-100">
-                    <span className="text-lg font-bold text-mersadent-dark">Mersadent</span>
-                    <p className="text-xs text-gray-400">آرکا مرصد</p>
+                    <span className="text-lg font-bold text-mersadent-dark">آرکا مرصاد</span>
+                    <p className="text-xs text-gray-400">Mersadent</p>
                   </div>
                   <div className="flex-1 py-2">
                     {navItems.map((item) => (
@@ -520,7 +548,7 @@ function Header({
                     ))}
                   </div>
                   <div className="p-4 border-t border-gray-100 bg-mersadent-bg">
-                    <p className="text-xs text-gray-500 text-center">تمامی حقوق محفوظ است © مرصادنت</p>
+                    <p className="text-xs text-gray-500 text-center">تمامی حقوق محفوظ است © آرکا مرصاد</p>
                   </div>
                 </div>
               </SheetContent>
@@ -754,6 +782,9 @@ function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
           </motion.div>
         )}
       </section>
+
+      {/* ===== BLOG PREVIEW ===== */}
+      <BlogPreviewSection onNavigate={onNavigate} />
 
       {/* ===== CTA ===== */}
       <section className="bg-mersadent-dark text-white">
@@ -1800,9 +1831,9 @@ function AboutPage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
           <div className="w-20 h-20 rounded-full bg-mersadent-accent/10 flex items-center justify-center mx-auto mb-4">
             <Award className="w-10 h-10 text-mersadent-accent" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-mersadent-dark mb-3">درباره مرصادنت</h1>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-mersadent-dark mb-3">درباره آرکا مرصاد</h1>
           <p className="text-base text-gray-500 leading-7">
-            آرکا مرصد (مرصادنت) - یکی از معتبرترین تأمین‌کنندگان تجهیزات و مواد مصرفی دندانپزشکی در ایران
+            آرکا مرصاد (Mersadent) - یکی از معتبرترین تأمین‌کنندگان تجهیزات و مواد مصرفی دندانپزشکی در ایران
           </p>
         </div>
 
@@ -1817,7 +1848,7 @@ function AboutPage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
                 <div>
                   <h2 className="text-base font-bold text-mersadent-dark mb-2">تاریخچه و تجربه</h2>
                   <p className="text-sm text-gray-500 leading-7">
-                    شرکت آرکا مرصد با بیش از یک دهه تجربه در زمینه واردات و توزیع تجهیزات دندانپزشکی، همواره در تلاش بوده تا بهترین و باکیفیت‌ترین محصولات را در اختیار دندانپزشکان سراسر کشور قرار دهد. ما با ایجاد ارتباط مستقیم با تولیدکنندگان معتبر جهانی، محصولات اصل و با گارانتی را ارائه می‌دهیم.
+                    شرکت آرکا مرصاد با بیش از یک دهه تجربه در زمینه واردات و توزیع تجهیزات دندانپزشکی، همواره در تلاش بوده تا بهترین و باکیفیت‌ترین محصولات را در اختیار دندانپزشکان سراسر کشور قرار دهد. ما با ایجاد ارتباط مستقیم با تولیدکنندگان معتبر جهانی، محصولات اصل و با گارانتی را ارائه می‌دهیم.
                   </p>
                 </div>
               </div>
@@ -1847,7 +1878,7 @@ function AboutPage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
                   <Users className="w-6 h-6" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-mersadent-dark mb-2">چرا مرصادنت؟</h2>
+                  <h2 className="text-base font-bold text-mersadent-dark mb-2">چرا آرکا مرصاد؟</h2>
                   <ul className="text-sm text-gray-500 leading-7 flex flex-col gap-2">
                     <li className="flex items-start gap-2">
                       <CheckCircle2 className="w-4 h-4 text-mersadent-accent flex-shrink-0 mt-1" />
@@ -1881,6 +1912,511 @@ function AboutPage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
 }
 
 // ============================================================
+// BLOG PREVIEW SECTION (used in Homepage)
+// ============================================================
+function BlogPreviewSection({ onNavigate }: { onNavigate: (view: PageView) => void }) {
+  const [posts, setPosts] = useState<BlogPostListItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/blog?limit=3')
+      .then(r => r.json())
+      .then(data => {
+        setPosts(data.posts || []);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, []);
+
+  const persianDate = (dateStr: string) => {
+    return new Intl.DateTimeFormat('fa-IR', { month: 'short', day: 'numeric' }).format(new Date(dateStr));
+  };
+
+  if (loading) {
+    return (
+      <section className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-56 rounded-2xl" />
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  if (posts.length === 0) return null;
+
+  return (
+    <section className="max-w-7xl mx-auto px-4 sm:px-6">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h2 className="text-lg sm:text-xl font-bold text-mersadent-dark">مقالات آموزشی</h2>
+          <p className="text-sm text-gray-400 mt-1">آخرین آموزش‌ها و راهنمای تجهیزات دندانپزشکی</p>
+        </div>
+        <Button
+          variant="ghost"
+          onClick={() => onNavigate({ type: 'blog' })}
+          className="text-mersadent-accent text-sm"
+        >
+          همه مقالات
+          <ChevronLeft className="w-4 h-4 mr-1" />
+        </Button>
+      </div>
+
+      <motion.div
+        variants={staggerContainer}
+        initial="initial"
+        animate="animate"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+      >
+        {posts.map((post) => (
+          <motion.div
+            key={post.id}
+            variants={staggerItem}
+            whileHover={{ y: -4 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+          >
+            <Card
+              className="cursor-pointer group h-full border border-gray-100 hover:border-mersadent-accent/40 hover:shadow-lg transition-all duration-300 overflow-hidden"
+              onClick={() => onNavigate({ type: 'blogPost', slug: post.slug })}
+            >
+              <div className="relative w-full aspect-[16/9] bg-gradient-to-br from-mersadent-dark/5 to-mersadent-accent/10 flex items-center justify-center">
+                <BookOpen className="w-10 h-10 text-mersadent-accent/30 group-hover:text-mersadent-accent/50 transition-colors" />
+                <Badge className="absolute top-3 right-3 bg-white/90 text-mersadent-dark text-[10px] font-medium px-2 py-0.5 shadow-sm">
+                  {post.category.name}
+                </Badge>
+              </div>
+              <CardContent className="p-4 flex flex-col gap-2">
+                <h3 className="text-sm font-bold text-mersadent-dark leading-6 line-clamp-2 min-h-[2.5rem] group-hover:text-mersadent-accent transition-colors">
+                  {post.title}
+                </h3>
+                <p className="text-xs text-gray-500 leading-5 line-clamp-2">{post.excerpt}</p>
+                <div className="flex items-center justify-between pt-2 mt-auto border-t border-gray-50">
+                  <span className="text-[11px] text-gray-400 flex items-center gap-1">
+                    <Calendar className="w-3 h-3" />
+                    {persianDate(post.createdAt)}
+                  </span>
+                  <span className="text-xs text-mersadent-accent font-medium flex items-center gap-0.5">
+                    ادامه مطلب
+                    <ArrowLeft className="w-3 h-3" />
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        ))}
+      </motion.div>
+    </section>
+  );
+}
+
+// ============================================================
+// BLOG LIST PAGE
+// ============================================================
+function BlogListPage({ onNavigate, categorySlug }: { onNavigate: (view: PageView) => void; categorySlug?: string }) {
+  const [posts, setPosts] = useState<BlogPostListItem[]>([]);
+  const [categories, setCategories] = useState<BlogCategory[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [activeCategory, setActiveCategory] = useState(categorySlug || '');
+  const [loading, setLoading] = useState(true);
+
+  const PER_PAGE = 9;
+
+  useEffect(() => {
+    fetch('/api/blog-categories')
+      .then(r => r.json())
+      .then(data => setCategories(data))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    setLoading(true);
+    const params = new URLSearchParams({ page: String(page), limit: String(PER_PAGE) });
+    if (activeCategory) params.set('categoryId', activeCategory);
+    fetch(`/api/blog?${params}`)
+      .then(r => r.json())
+      .then(data => {
+        setPosts(data.posts || []);
+        setTotal(data.total || 0);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, [page, activeCategory]);
+
+  const totalPages = Math.ceil(total / PER_PAGE);
+  const persianDate = (dateStr: string) => {
+    return new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(dateStr));
+  };
+
+  const getCategoryIcon = (slug: string) => {
+    switch (slug) {
+      case 'maintenance': return <Wrench className="w-4 h-4" />;
+      case 'troubleshooting': return <AlertTriangle className="w-4 h-4" />;
+      case 'buying-guide': return <ShoppingCart className="w-4 h-4" />;
+      case 'safety-standards': return <HeartPulse className="w-4 h-4" />;
+      default: return <BookOpen className="w-4 h-4" />;
+    }
+  };
+
+  return (
+    <motion.div {...fadeIn} className="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
+      <Breadcrumb className="mb-6">
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink onClick={() => onNavigate({ type: 'home' })} className="cursor-pointer flex items-center gap-1 text-sm">
+              <Home className="w-3.5 h-3.5" />
+              خانه
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>مقالات آموزشی</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+
+      {/* Page Header */}
+      <div className="mb-8">
+        <div className="flex items-center gap-3 mb-2">
+          <div className="p-2.5 rounded-xl bg-mersadent-accent/10 text-mersadent-accent">
+            <BookOpen className="w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-bold text-mersadent-dark">مقالات آموزشی</h1>
+            <p className="text-sm text-gray-400 mt-0.5">راهنماها و آموزش‌های تخصصی تجهیزات دندانپزشکی</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-col lg:flex-row gap-8">
+        {/* Sidebar - Categories */}
+        <aside className="w-full lg:w-64 flex-shrink-0">
+          <div className="bg-white rounded-2xl border border-gray-100 p-4 lg:sticky lg:top-24">
+            <h3 className="text-sm font-bold text-mersadent-dark mb-3">دسته‌بندی مقالات</h3>
+            <div className="flex flex-col gap-1">
+              <button
+                onClick={() => { setActiveCategory(''); setPage(1); }}
+                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-colors ${!activeCategory ? 'bg-mersadent-accent/10 text-mersadent-accent font-semibold' : 'text-gray-600 hover:bg-mersadent-bg hover:text-mersadent-dark'}`}
+              >
+                <span className="flex items-center gap-2">
+                  <BookOpen className="w-4 h-4" />
+                  همه مقالات
+                </span>
+                <Badge variant="secondary" className="text-[10px] px-1.5">{total}</Badge>
+              </button>
+              {categories.map(cat => (
+                <button
+                  key={cat.id}
+                  onClick={() => { setActiveCategory(cat.slug); setPage(1); }}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-colors ${activeCategory === cat.slug ? 'bg-mersadent-accent/10 text-mersadent-accent font-semibold' : 'text-gray-600 hover:bg-mersadent-bg hover:text-mersadent-dark'}`}
+                >
+                  <span className="flex items-center gap-2">
+                    {getCategoryIcon(cat.slug)}
+                    <span className="text-right">{cat.name}</span>
+                  </span>
+                  <Badge variant="secondary" className="text-[10px] px-1.5">{cat._count.posts}</Badge>
+                </button>
+              ))}
+            </div>
+          </div>
+        </aside>
+
+        {/* Posts Grid */}
+        <div className="flex-1">
+          {loading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="h-72 rounded-2xl" />
+              ))}
+            </div>
+          ) : posts.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-20 text-center">
+              <BookOpen className="w-16 h-16 text-gray-200 mb-4" />
+              <h3 className="text-lg font-semibold text-gray-400 mb-2">مقاله‌ای یافت نشد</h3>
+              <p className="text-sm text-gray-400">در این دسته‌بندی هنوز مقاله‌ای منتشر نشده است</p>
+            </div>
+          ) : (
+            <>
+              <motion.div
+                variants={staggerContainer}
+                initial="initial"
+                animate="animate"
+                className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"
+              >
+                {posts.map((post) => (
+                  <motion.div
+                    key={post.id}
+                    variants={staggerItem}
+                    whileHover={{ y: -4 }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                  >
+                    <Card
+                      className="cursor-pointer group h-full border border-gray-100 hover:border-mersadent-accent/40 hover:shadow-lg transition-all duration-300 overflow-hidden"
+                      onClick={() => onNavigate({ type: 'blogPost', slug: post.slug })}
+                    >
+                      {/* Cover area */}
+                      <div className="relative w-full aspect-[16/10] bg-gradient-to-br from-mersadent-dark/5 to-mersadent-accent/10 flex items-center justify-center">
+                        <BookOpen className="w-10 h-10 text-mersadent-accent/30 group-hover:text-mersadent-accent/50 transition-colors" />
+                        <Badge className="absolute top-3 right-3 bg-white/90 text-mersadent-dark text-[10px] font-medium px-2 py-0.5 shadow-sm">
+                          {post.category.name}
+                        </Badge>
+                        <div className="absolute bottom-3 left-3 flex items-center gap-1.5 text-[11px] text-gray-500">
+                          <Clock className="w-3 h-3" />
+                          {post.readTime} دقیقه مطالعه
+                        </div>
+                      </div>
+                      <CardContent className="p-4 flex flex-col gap-2">
+                        <h3 className="text-sm font-bold text-mersadent-dark leading-6 line-clamp-2 min-h-[2.5rem] group-hover:text-mersadent-accent transition-colors">
+                          {post.title}
+                        </h3>
+                        <p className="text-xs text-gray-500 leading-5 line-clamp-2">
+                          {post.excerpt}
+                        </p>
+                        <div className="flex items-center justify-between pt-2 mt-auto border-t border-gray-50">
+                          <span className="text-[11px] text-gray-400 flex items-center gap-1">
+                            <Calendar className="w-3 h-3" />
+                            {persianDate(post.createdAt)}
+                          </span>
+                          <span className="text-xs text-mersadent-accent font-medium flex items-center gap-0.5 group-hover:gap-1.5 transition-all">
+                            ادامه مطلب
+                            <ArrowLeft className="w-3 h-3" />
+                          </span>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
+              </motion.div>
+
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <div className="flex items-center justify-center gap-2 mt-8">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={page <= 1}
+                    onClick={() => setPage(p => p - 1)}
+                    className="h-9 px-3"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </Button>
+                  {Array.from({ length: totalPages }).map((_, i) => (
+                    <Button
+                      key={i}
+                      variant={page === i + 1 ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setPage(i + 1)}
+                      className={page === i + 1 ? 'bg-mersadent-accent hover:bg-mersadent-accent/90 text-white' : 'w-9 h-9 p-0'}
+                    >
+                      {i + 1}
+                    </Button>
+                  ))}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={page >= totalPages}
+                    onClick={() => setPage(p => p + 1)}
+                    className="h-9 px-3"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+// ============================================================
+// BLOG POST PAGE
+// ============================================================
+function BlogPostPage({ onNavigate, slug }: { onNavigate: (view: PageView) => void; slug: string }) {
+  const [post, setPost] = useState<BlogPostFull | null>(null);
+  const [relatedPosts, setRelatedPosts] = useState<BlogPostListItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    fetch(`/api/blog/${slug}`)
+      .then(r => {
+        if (!r.ok) throw new Error('Not found');
+        return r.json();
+      })
+      .then(data => {
+        setPost(data.post);
+        setRelatedPosts(data.relatedPosts || []);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, [slug]);
+
+  const persianDate = (dateStr: string) => {
+    return new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(dateStr));
+  };
+
+  if (loading) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 pb-8">
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-8 w-3/4" />
+          <Skeleton className="h-4 w-1/3" />
+          <div className="flex gap-4 mt-4">
+            <Skeleton className="h-64 flex-1" />
+          </div>
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-2/3" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!post) {
+    return (
+      <motion.div {...fadeIn} className="max-w-4xl mx-auto px-4 sm:px-6 pb-8 text-center py-20">
+        <BookOpen className="w-16 h-16 text-gray-200 mx-auto mb-4" />
+        <h2 className="text-xl font-bold text-gray-400 mb-2">مقاله یافت نشد</h2>
+        <Button variant="outline" onClick={() => onNavigate({ type: 'blog' })} className="mt-4 text-mersadent-accent border-mersadent-accent/30 hover:bg-mersadent-accent/5">
+          بازگشت به مقالات
+        </Button>
+      </motion.div>
+    );
+  }
+
+  return (
+    <motion.div {...fadeIn} className="max-w-4xl mx-auto px-4 sm:px-6 pb-8">
+      <Breadcrumb className="mb-6">
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink onClick={() => onNavigate({ type: 'home' })} className="cursor-pointer flex items-center gap-1 text-sm">
+              <Home className="w-3.5 h-3.5" />
+              خانه
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbLink onClick={() => onNavigate({ type: 'blog' })} className="cursor-pointer text-sm">
+              مقالات آموزشی
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbLink
+              onClick={() => onNavigate({ type: 'blog', categorySlug: post.category.slug })}
+              className="cursor-pointer text-sm"
+            >
+              {post.category.name}
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage className="text-sm line-clamp-1 max-w-[200px]">{post.title}</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+
+      {/* Article Header */}
+      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        {/* Cover */}
+        <div className="w-full aspect-[21/9] bg-gradient-to-br from-mersadent-dark/5 to-mersadent-accent/10 flex items-center justify-center sm:aspect-[21/8]">
+          <BookOpen className="w-16 h-16 text-mersadent-accent/30" />
+        </div>
+
+        <div className="p-5 sm:p-8">
+          {/* Meta */}
+          <div className="flex flex-wrap items-center gap-3 mb-4">
+            <Badge className="bg-mersadent-accent/10 text-mersadent-accent border-mersadent-accent/20 text-xs">
+              {post.category.name}
+            </Badge>
+            <span className="flex items-center gap-1 text-xs text-gray-400">
+              <Calendar className="w-3.5 h-3.5" />
+              {persianDate(post.createdAt)}
+            </span>
+            <span className="flex items-center gap-1 text-xs text-gray-400">
+              <Clock className="w-3.5 h-3.5" />
+              {post.readTime} دقیقه مطالعه
+            </span>
+          </div>
+
+          {/* Title */}
+          <h1 className="text-lg sm:text-2xl font-extrabold text-mersadent-dark leading-9 mb-6">
+            {post.title}
+          </h1>
+
+          {/* Excerpt */}
+          <div className="bg-mersadent-bg rounded-xl p-4 mb-8 border-r-4 border-mersadent-accent">
+            <p className="text-sm text-gray-600 leading-7 font-medium">{post.excerpt}</p>
+          </div>
+
+          {/* Content */}
+          <article
+            className="blog-content"
+            dangerouslySetInnerHTML={{ __html: post.content }}
+          />
+
+          {/* CTA */}
+          <div className="mt-10 p-5 bg-mersadent-dark rounded-2xl text-center">
+            <h3 className="text-base font-bold text-white mb-2">نیاز به تجهیزات یا مشاوره دارید؟</h3>
+            <p className="text-sm text-gray-400 mb-4">کارشناسان آرکا مرصاد آماده راهنمایی شما هستند</p>
+            <div className="flex flex-wrap gap-3 justify-center">
+              <Button className="bg-mersadent-accent hover:bg-mersadent-accent/90 text-white rounded-xl px-6 h-10 font-semibold text-sm">
+                <Phone className="w-4 h-4 ml-2" />
+                تماس با کارشناس
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => onNavigate({ type: 'category', categoryId: 0, slug: 'all' })}
+                className="bg-transparent border-white/40 text-white hover:bg-white/10 rounded-xl px-6 h-10 font-semibold text-sm"
+              >
+                مشاهده محصولات
+                <ChevronLeft className="w-4 h-4 mr-1" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Related Posts */}
+      {relatedPosts.length > 0 && (
+        <div className="mt-10">
+          <h2 className="text-lg font-bold text-mersadent-dark mb-5">مقالات مرتبط</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {relatedPosts.map(rp => (
+              <Card
+                key={rp.id}
+                className="cursor-pointer group border border-gray-100 hover:border-mersadent-accent/40 hover:shadow-md transition-all overflow-hidden"
+                onClick={() => {
+                  onNavigate({ type: 'blogPost', slug: rp.slug });
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              >
+                <div className="w-full aspect-[16/10] bg-gradient-to-br from-mersadent-dark/5 to-mersadent-accent/10 flex items-center justify-center">
+                  <BookOpen className="w-8 h-8 text-mersadent-accent/30 group-hover:text-mersadent-accent/50 transition-colors" />
+                </div>
+                <CardContent className="p-3">
+                  <h3 className="text-xs font-bold text-mersadent-dark leading-5 line-clamp-2 group-hover:text-mersadent-accent transition-colors">
+                    {rp.title}
+                  </h3>
+                  <div className="flex items-center gap-2 mt-2 text-[10px] text-gray-400">
+                    <span>{rp.readTime} دقیقه</span>
+                    <span>•</span>
+                    <span>{persianDate(rp.createdAt)}</span>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+    </motion.div>
+  );
+}
+
+// ============================================================
 // FOOTER
 // ============================================================
 function Footer({ onNavigate }: { onNavigate: (view: PageView) => void }) {
@@ -1900,8 +2436,8 @@ function Footer({ onNavigate }: { onNavigate: (view: PageView) => void }) {
           {/* Company info */}
           <div className="col-span-2 md:col-span-1">
             <div className="mb-4">
-              <span className="text-lg font-bold">Mersadent</span>
-              <p className="text-xs text-gray-400 mt-0.5">آرکا مرصد</p>
+              <span className="text-lg font-bold">آرکا مرصاد</span>
+              <p className="text-xs text-gray-400 mt-0.5">Mersadent</p>
             </div>
             <p className="text-sm text-gray-400 leading-7">
               تأمین‌کننده انواع تجهیزات و مواد مصرفی دندانپزشکی با بهترین کیفیت و قیمت
@@ -1934,6 +2470,7 @@ function Footer({ onNavigate }: { onNavigate: (view: PageView) => void }) {
             <ul className="flex flex-col gap-2">
               {[
                 { label: 'صفحه اصلی', action: () => { onNavigate({ type: 'home' }); window.scrollTo(0, 0); } },
+                { label: 'مقالات آموزشی', action: () => { onNavigate({ type: 'blog' }); window.scrollTo(0, 0); } },
                 { label: 'برندها', action: () => { onNavigate({ type: 'brand', brandId: 0, brandName: 'all' }); window.scrollTo(0, 0); } },
                 { label: 'درباره ما', action: () => { onNavigate({ type: 'about' }); window.scrollTo(0, 0); } },
               ].map(item => (
@@ -1978,7 +2515,7 @@ function Footer({ onNavigate }: { onNavigate: (view: PageView) => void }) {
       <div className="border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="text-xs text-gray-500">
-            © ۱۴۰۴ مرصادنت - آرکا مرصد. تمامی حقوق محفوظ است.
+            © ۱۴۰۴ آرکا مرصاد. تمامی حقوق محفوظ است.
           </p>
           <p className="text-xs text-gray-500">
             طراحی و توسعه با ❤️
@@ -2038,6 +2575,10 @@ export default function MersadentApp() {
         return <SearchResultsPage query={searchQuery} onNavigate={navigate} />;
       case 'about':
         return <AboutPage onNavigate={navigate} />;
+      case 'blog':
+        return <BlogListPage onNavigate={navigate} categorySlug={currentView.categorySlug} />;
+      case 'blogPost':
+        return <BlogPostPage onNavigate={navigate} slug={currentView.slug} />;
       default:
         return <HomePage onNavigate={navigate} />;
     }
