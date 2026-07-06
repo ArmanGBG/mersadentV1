@@ -202,3 +202,32 @@ Stage Summary:
 - Product cards show thumbnails in grids (category pages, featured section, search)
 - Product detail page shows full image gallery with thumbnail selector
 - Verified: product 621 (with uploaded image) displays correctly in detail page
+---
+Task ID: brand-visibility-logo
+Agent: Main Agent
+Task: Fix admin typo, add brand visibility toggle & logo upload
+
+Work Log:
+- Fixed typo in AdminLayout.tsx: "مقالالات" → "مقالات"
+- Added `logo` (String?) and `visible` (Boolean, default true) fields to Brand model
+- Ran `db:push` and `prisma generate` to apply schema changes
+- Updated admin brands API (`/api/admin/brands/route.ts`): PUT now accepts `logo` and `visible` fields
+- Created `/api/admin/brands/upload/route.ts`: Logo upload endpoint (max 2MB, PNG/JPG/WebP/SVG)
+- Rewrote `AdminBrands.tsx` component with:
+  - Logo column in table showing brand logos or placeholder
+  - Visibility toggle switch per brand (Eye/EyeOff icons)
+  - Stats bar: total brands, visible count, hidden count
+  - Logo upload in edit dialog with preview, remove, and drag area
+  - Hidden brands shown with opacity-50 in the table
+- Updated public brands API (`/api/brands/route.ts`): Filters `where.visible = true` for showcase page
+- Updated `Brand` interface in page.tsx with `logo` and `visible` fields
+- Updated homepage brands section: Shows logo image when available, Package icon as fallback
+- Updated BrandAllPage: Shows logo in circle when available
+
+Stage Summary:
+- Admin typo fixed
+- Brands can be hidden from public showcase page via toggle switch (products still appear in categories)
+- Brand logos can be uploaded directly from admin panel (no need to send files)
+- Logo upload supports PNG, JPG, WebP, SVG up to 2MB
+- Public brands page and homepage respect visibility filter
+- When logo exists, it replaces the Package placeholder icon

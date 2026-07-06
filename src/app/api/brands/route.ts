@@ -17,6 +17,8 @@ async function resolveCategoryIds(categoryId: number): Promise<number[]> {
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const categoryId = searchParams.get('categoryId');
+  // If "all" is passed, return all brands (for filter sidebar)
+  const all = searchParams.get('all');
 
   let where: Prisma.BrandWhereInput = {};
 
@@ -24,6 +26,12 @@ export async function GET(request: NextRequest) {
     const catId = parseInt(categoryId);
     const ids = await resolveCategoryIds(catId);
     where.products = { some: { categoryId: { in: ids } } };
+  }
+
+  // On the brands showcase page, only show visible brands
+  // When filtering products by brand, show all brands that have products in that category
+  if (!categoryId && !all) {
+    where.visible = true;
   }
 
   const brands = await db.brand.findMany({

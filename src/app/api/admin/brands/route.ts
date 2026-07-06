@@ -33,11 +33,11 @@ export async function POST(request: NextRequest) {
   if (err) return err;
 
   try {
-    const { name, slug } = await request.json();
+    const { name, slug, visible } = await request.json();
     if (!name) return NextResponse.json({ error: 'نام برند الزامی است' }, { status: 400 });
 
     const brand = await db.brand.create({
-      data: { name, slug: slug || toSlug(name) },
+      data: { name, slug: slug || toSlug(name), visible: visible ?? true },
     });
 
     await logActivity('brand.create', `برند "${name}" ایجاد شد`);
@@ -53,12 +53,17 @@ export async function PUT(request: NextRequest) {
   if (err) return err;
 
   try {
-    const { id, name, slug } = await request.json();
+    const { id, name, slug, logo, visible } = await request.json();
     if (!id || !name) return NextResponse.json({ error: 'شناسه و نام الزامی هستند' }, { status: 400 });
 
     const brand = await db.brand.update({
       where: { id: parseInt(id) },
-      data: { name, slug: slug || undefined },
+      data: {
+        name,
+        slug: slug || undefined,
+        logo: logo !== undefined ? logo : undefined,
+        visible: visible !== undefined ? visible : undefined,
+      },
     });
 
     await logActivity('brand.update', `برند "${name}" بروزرسانی شد`);

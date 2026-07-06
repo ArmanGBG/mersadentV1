@@ -14,7 +14,7 @@ const NAV_ITEMS = [
   { id: 'products', label: 'محصولات', icon: Package },
   { id: 'categories', label: 'دسته‌بندی‌ها', icon: FolderOpen },
   { id: 'brands', label: 'برندها', icon: Award },
-  { id: 'blog', label: 'مقالالات', icon: FileText },
+  { id: 'blog', label: 'مقالات', icon: FileText },
   { id: 'blog-categories', label: 'دسته بلاگ', icon: FolderCog },
   { id: 'settings', label: 'تنظیمات', icon: Settings },
 ];

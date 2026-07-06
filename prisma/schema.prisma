@@ -22,6 +22,8 @@ model Brand {
   id       Int       @id @default(autoincrement())
   name     String    @unique
   slug     String    @unique
+  logo     String?   // Logo URL
+  visible  Boolean   @default(true) // Show on public brands page
   products Product[]
 }
 

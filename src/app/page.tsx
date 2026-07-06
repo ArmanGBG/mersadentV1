@@ -80,6 +80,8 @@ interface Brand {
   id: number;
   name: string;
   slug: string;
+  logo: string | null;
+  visible: boolean;
   _count: { products: number };
 }
 
@@ -894,7 +896,11 @@ function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
                 })}
                 className="flex flex-col items-center justify-center gap-1.5 p-2.5 bg-white rounded-xl border border-gray-100 hover:border-mersadent-accent/30 hover:shadow-sm transition-all group"
               >
-                <Package className="w-5 h-5 text-gray-300 group-hover:text-mersadent-accent transition-colors" />
+                {b.logo ? (
+                  <img src={b.logo} alt={b.name} className="w-6 h-6 object-contain" />
+                ) : (
+                  <Package className="w-5 h-5 text-gray-300 group-hover:text-mersadent-accent transition-colors" />
+                )}
                 <span className="text-[10px] sm:text-xs font-semibold text-mersadent-dark truncate w-full text-center">{b.name}</span>
               </motion.button>
             ))}
@@ -1400,8 +1406,12 @@ function BrandAllPage({ brands, onNavigate }: { brands: Brand[]; onNavigate: (vi
             onClick={() => onNavigate({ type: 'brand', brandId: b.id, brandName: b.name })}
             className="flex flex-col items-center justify-center gap-3 p-5 bg-white rounded-2xl border border-gray-100 hover:border-mersadent-accent/30 hover:shadow-lg transition-all group"
           >
-            <div className="w-16 h-16 rounded-full bg-mersadent-bg flex items-center justify-center group-hover:bg-mersadent-accent/10 transition-colors">
-              <Package className="w-8 h-8 text-gray-300 group-hover:text-mersadent-accent transition-colors" />
+            <div className="w-16 h-16 rounded-full bg-mersadent-bg flex items-center justify-center group-hover:bg-mersadent-accent/10 transition-colors overflow-hidden">
+              {b.logo ? (
+                <img src={b.logo} alt={b.name} className="w-full h-full object-contain p-1.5" />
+              ) : (
+                <Package className="w-8 h-8 text-gray-300 group-hover:text-mersadent-accent transition-colors" />
+              )}
             </div>
             <div className="text-center">
               <span className="text-sm font-bold text-mersadent-dark block">{b.name}</span>
