@@ -87,3 +87,21 @@ model BlogPost {
   @@index([categoryId])
   @@index([published])
 }
+
+model SiteSetting {
+  id    Int    @id @default(autoincrement())
+  key   String @unique
+  value String
+  updatedAt DateTime @updatedAt
+}
+
+model ActivityLog {
+  id        Int      @id @default(autoincrement())
+  action    String   // "product.create", "product.update", "product.delete", "category.create", etc.
+  detail    String?
+  userId    String?
+  createdAt DateTime @default(now())
+
+  @@index([action])
+  @@index([createdAt])
+}

@@ -1,0 +1,491 @@
+'use client';
+
+import { useState, useEffect, useCallback } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
+} from '@/components/ui/dialog';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
+  Search, Plus, Pencil, Trash2, Upload, X, ChevronLeft, ChevronRight, ImageIcon, Loader2
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { adminFetch, formatNumber, toSlug } from '@/lib/admin-utils';
+
+interface AdminProduct {
+  id: number; name: string; slug: string; model: string | null;
+  price: number | null; priceType: string; availability: string;
+  specs: string | null; featured: boolean; order: number;
+  category: { id: number; name: string; slug: string };
+  brand: { id: number; name: string; slug: string };
+  _count: { images: number };
+}
+
+interface SimpleCategory { id: number; name: string; slug: string; parentId: number | null; }
+interface SimpleBrand { id: number; name: string; slug: string; }
+
+const emptyProduct = { name: '', slug: '', model: '', price: '', priceType: 'fixed', availability: 'in_stock', specs: '', categoryId: '', brandId: '', featured: false };
+
+export function AdminProducts({ token }: { token: string }) {
+  const [products, setProducts] = useState<AdminProduct[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [q, setQ] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [searchTimeout, setSearchTimeout] = useState<NodeJS.Timeout | null>(null);
+
+  const [categories, setCategories] = useState<SimpleCategory[]>([]);
+  const [brands, setBrands] = useState<SimpleBrand[]>([]);
+
+  // Dialog state
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editing, setEditing] = useState<AdminProduct | null>(null);
+  const [form, setForm] = useState({ ...emptyProduct });
+  const [saving, setSaving] = useState(false);
+
+  // Delete state
+  const [deleteTarget, setDeleteTarget] = useState<AdminProduct | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  // Image dialog
+  const [imageProduct, setImageProduct] = useState<AdminProduct | null>(null);
+  const [images, setImages] = useState<{ id: number; url: string; alt: string | null; order: number }[]>([]);
+  const [uploading, setUploading] = useState(false);
+
+  const limit = 20;
+
+  const loadProducts = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await adminFetch(token, `/api/admin/products?page=${page}&limit=${limit}&q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      if (data.error) { toast.error(data.error); return; }
+      setProducts(data.products);
+      setTotal(data.total);
+    } catch { toast.error('خطا در دریافت محصولات'); }
+    finally { setLoading(false); }
+  }, [token, page, q]);
+
+  const loadLookups = useCallback(async () => {
+    try {
+      const [catRes, brandRes] = await Promise.all([
+        adminFetch(token, '/api/admin/categories?flat=true'),
+        adminFetch(token, '/api/admin/brands'),
+      ]);
+      const catData = await catRes.json();
+      const brandData = await brandRes.json();
+      if (catData.categories) setCategories(catData.categories);
+      if (brandData.brands) setBrands(brandData.brands);
+    } catch { /* ignore */ }
+  }, [token]);
+
+  useEffect(() => { loadLookups(); }, [loadLookups]);
+  useEffect(() => { loadProducts(); }, [loadProducts]);
+
+  const handleSearch = (value: string) => {
+    setQ(value);
+    setPage(1);
+    if (searchTimeout) clearTimeout(searchTimeout);
+    setSearchTimeout(setTimeout(() => {}, 100));
+  };
+
+  const openCreate = () => {
+    setEditing(null);
+    setForm({ ...emptyProduct });
+    setDialogOpen(true);
+  };
+
+  const openEdit = (p: AdminProduct) => {
+    setEditing(p);
+    setForm({
+      name: p.name,
+      slug: p.slug,
+      model: p.model || '',
+      price: p.price !== null ? String(p.price) : '',
+      priceType: p.priceType,
+      availability: p.availability,
+      specs: p.specs || '',
+      categoryId: String(p.category.id),
+      brandId: String(p.brand.id),
+      featured: p.featured,
+    });
+    setDialogOpen(true);
+  };
+
+  const handleSave = async () => {
+    if (!form.name || !form.categoryId || !form.brandId) {
+      toast.error('نام، دسته‌بندی و برند الزامی هستند');
+      return;
+    }
+    setSaving(true);
+    try {
+      const body = {
+        ...form,
+        price: form.price === '' ? null : Number(form.price),
+        slug: form.slug || toSlug(form.name),
+        categoryId: Number(form.categoryId),
+        brandId: Number(form.brandId),
+      };
+
+      if (editing) {
+        body.id = editing.id;
+        const res = await adminFetch(token, '/api/admin/products', { method: 'PUT', body: JSON.stringify(body) });
+        const data = await res.json();
+        if (data.error) { toast.error(data.error); return; }
+        toast.success('محصول بروزرسانی شد');
+      } else {
+        const res = await adminFetch(token, '/api/admin/products', { method: 'POST', body: JSON.stringify(body) });
+        const data = await res.json();
+        if (data.error) { toast.error(data.error); return; }
+        toast.success('محصول ایجاد شد');
+      }
+      setDialogOpen(false);
+      loadProducts();
+    } catch { toast.error('خطا در ذخیره محصول'); }
+    finally { setSaving(false); }
+  };
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await adminFetch(token, `/api/admin/products?id=${deleteTarget.id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.error) { toast.error(data.error); return; }
+      toast.success('محصول حذف شد');
+      setDeleteTarget(null);
+      loadProducts();
+    } catch { toast.error('خطا در حذف محصول'); }
+    finally { setDeleting(false); }
+  };
+
+  const openImages = async (p: AdminProduct) => {
+    setImageProduct(p);
+    try {
+      const res = await adminFetch(token, `/api/admin/products/${p.id}/images`);
+      const data = await res.json();
+      setImages(data.images || []);
+    } catch { setImages([]); }
+  };
+
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !imageProduct) return;
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('productId', String(imageProduct.id));
+      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data.error) { toast.error(data.error); return; }
+      toast.success('تصویر آپلود شد');
+      openImages(imageProduct);
+    } catch { toast.error('خطا در آپلود'); }
+    finally { setUploading(false); e.target.value = ''; }
+  };
+
+  const handleDeleteImage = async (imageId: number) => {
+    if (!imageProduct) return;
+    try {
+      const res = await adminFetch(token, `/api/admin/products/${imageProduct.id}/images?imageId=${imageId}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.error) { toast.error(data.error); return; }
+      toast.success('تصویر حذف شد');
+      setImages(prev => prev.filter(i => i.id !== imageId));
+    } catch { toast.error('خطا در حذف تصویر'); }
+  };
+
+  const toggleFeatured = async (p: AdminProduct) => {
+    try {
+      const res = await adminFetch(token, '/api/admin/products', {
+        method: 'PUT',
+        body: JSON.stringify({ id: p.id, name: p.name, featured: !p.featured }),
+      });
+      const data = await res.json();
+      if (data.error) { toast.error(data.error); return; }
+      toast.success(p.featured ? 'از ویژه‌ها حذف شد' : 'به ویژه‌ها اضافه شد');
+      loadProducts();
+    } catch { toast.error('خطا'); }
+  };
+
+  const availabilityLabel = (a: string) => {
+    if (a === 'in_stock') return <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100">موجود</Badge>;
+    if (a === 'out_of_stock') return <Badge className="bg-red-100 text-red-700 hover:bg-red-100">ناموجود</Badge>;
+    return <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100">تماس بگیرید</Badge>;
+  };
+
+  const totalPages = Math.ceil(total / limit);
+
+  return (
+    <div className="space-y-4" dir="rtl">
+      {/* Toolbar */}
+      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input
+            placeholder="جستجوی محصول..."
+            value={q}
+            onChange={e => handleSearch(e.target.value)}
+            className="pr-10"
+          />
+        </div>
+        <Button onClick={openCreate} className="bg-[#16233F] hover:bg-[#1e2d4d]">
+          <Plus className="w-4 h-4 ml-1" /> افزودن محصول
+        </Button>
+      </div>
+
+      {/* Table */}
+      <Card>
+        <CardContent className="p-0">
+          {loading ? (
+            <div className="p-6 space-y-3">
+              {[1,2,3,4,5].map(i => <Skeleton key={i} className="h-12 w-full" />)}
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b bg-gray-50 text-muted-foreground">
+                    <th className="text-right py-3 px-3 font-medium">شناسه</th>
+                    <th className="text-right py-3 px-3 font-medium">نام محصول</th>
+                    <th className="text-right py-3 px-3 font-medium hidden md:table-cell">برند</th>
+                    <th className="text-right py-3 px-3 font-medium hidden lg:table-cell">دسته‌بندی</th>
+                    <th className="text-right py-3 px-3 font-medium">قیمت</th>
+                    <th className="text-right py-3 px-3 font-medium">وضعیت</th>
+                    <th className="text-center py-3 px-3 font-medium">تصاویر</th>
+                    <th className="text-center py-3 px-3 font-medium">ویژه</th>
+                    <th className="text-center py-3 px-3 font-medium">عملیات</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {products.length === 0 && (
+                    <tr><td colSpan={9} className="text-center py-12 text-muted-foreground">محصولی یافت نشد</td></tr>
+                  )}
+                  {products.map(p => (
+                    <tr key={p.id} className="border-b last:border-0 hover:bg-gray-50/50">
+                      <td className="py-2.5 px-3 text-muted-foreground">#{p.id}</td>
+                      <td className="py-2.5 px-3 font-medium max-w-[200px] truncate">{p.name}</td>
+                      <td className="py-2.5 px-3 hidden md:table-cell text-gray-600">{p.brand.name}</td>
+                      <td className="py-2.5 px-3 hidden lg:table-cell text-gray-600">{p.category.name}</td>
+                      <td className="py-2.5 px-3">
+                        {p.price ? formatNumber(p.price) + ' ت' : <span className="text-muted-foreground">تماس</span>}
+                      </td>
+                      <td className="py-2.5 px-3">{availabilityLabel(p.availability)}</td>
+                      <td className="py-2.5 px-3 text-center">
+                        <button onClick={() => openImages(p)} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-[#2FC4C9] transition-colors">
+                          <ImageIcon className="w-3.5 h-3.5" /> {p._count.images}
+                        </button>
+                      </td>
+                      <td className="py-2.5 px-3 text-center">
+                        <Switch checked={p.featured} onCheckedChange={() => toggleFeatured(p)} className="mx-auto" />
+                      </td>
+                      <td className="py-2.5 px-3 text-center">
+                        <div className="flex items-center justify-center gap-1">
+                          <button onClick={() => openEdit(p)} className="p-1.5 rounded-md hover:bg-blue-50 text-blue-600 transition-colors">
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                          <button onClick={() => setDeleteTarget(p)} className="p-1.5 rounded-md hover:bg-red-50 text-red-500 transition-colors">
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-2">
+          <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>
+            <ChevronRight className="w-4 h-4" />
+          </Button>
+          <span className="text-sm text-muted-foreground">
+            صفحه {page} از {totalPages}
+          </span>
+          <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}>
+            <ChevronLeft className="w-4 h-4" />
+          </Button>
+        </div>
+      )}
+
+      {/* Create/Edit Dialog */}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
+          <DialogHeader>
+            <DialogTitle>{editing ? 'ویرایش محصول' : 'افزودن محصول جدید'}</DialogTitle>
+            <DialogDescription>اطلاعات محصول را وارد کنید</DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+            <div className="space-y-2 md:col-span-2">
+              <Label>نام محصول *</Label>
+              <Input
+                value={form.name}
+                onChange={e => { setForm(f => ({ ...f, name: e.target.value })); if (!editing) setForm(ff => ({ ...ff, slug: toSlug(e.target.value) })); }}
+                placeholder="نام محصول"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>اسلاگ (slug)</Label>
+              <Input value={form.slug} onChange={e => setForm(f => ({ ...f, slug: e.target.value }))} placeholder="auto-generated" dir="ltr" />
+            </div>
+            <div className="space-y-2">
+              <Label>مدل</Label>
+              <Input value={form.model} onChange={e => setForm(f => ({ ...f, model: e.target.value }))} placeholder="مدل محصول" />
+            </div>
+            <div className="space-y-2">
+              <Label>دسته‌بندی *</Label>
+              <Select value={form.categoryId} onValueChange={v => setForm(f => ({ ...f, categoryId: v }))}>
+                <SelectTrigger><SelectValue placeholder="انتخاب دسته‌بندی" /></SelectTrigger>
+                <SelectContent>
+                  {categories.map(c => (
+                    <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>برند *</Label>
+              <Select value={form.brandId} onValueChange={v => setForm(f => ({ ...f, brandId: v }))}>
+                <SelectTrigger><SelectValue placeholder="انتخاب برند" /></SelectTrigger>
+                <SelectContent>
+                  {brands.map(b => (
+                    <SelectItem key={b.id} value={String(b.id)}>{b.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>قیمت (تومان)</Label>
+              <Input
+                type="number"
+                value={form.price}
+                onChange={e => setForm(f => ({ ...f, price: e.target.value }))}
+                placeholder="خالی = تماس بگیرید"
+                dir="ltr"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>نوع قیمت</Label>
+              <Select value={form.priceType} onValueChange={v => setForm(f => ({ ...f, priceType: v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="fixed">قیمت ثابت</SelectItem>
+                  <SelectItem value="call">تماس بگیرید</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>موجودی</Label>
+              <Select value={form.availability} onValueChange={v => setForm(f => ({ ...f, availability: v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="in_stock">موجود</SelectItem>
+                  <SelectItem value="out_of_stock">ناموجود</SelectItem>
+                  <SelectItem value="call">تماس بگیرید</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center gap-2 pt-6">
+              <Switch checked={form.featured} onCheckedChange={v => setForm(f => ({ ...f, featured: v }))} />
+              <Label>محصول ویژه</Label>
+            </div>
+            <div className="space-y-2 md:col-span-2">
+              <Label>مشخصات (JSON)</Label>
+              <Textarea
+                value={form.specs}
+                onChange={e => setForm(f => ({ ...f, specs: e.target.value }))}
+                placeholder='[{"key":"وزن","value":"2 کیلوگرم"}]'
+                rows={4}
+                dir="ltr"
+                className="font-mono text-sm"
+              />
+            </div>
+          </div>
+          <div className="flex justify-end gap-3 mt-6">
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>انصراف</Button>
+            <Button onClick={handleSave} disabled={saving} className="bg-[#16233F] hover:bg-[#1e2d4d]">
+              {saving && <Loader2 className="w-4 h-4 ml-2 animate-spin" />}
+              {editing ? 'بروزرسانی' : 'ایجاد محصول'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation */}
+      <AlertDialog open={!!deleteTarget} onOpenChange={() => setDeleteTarget(null)}>
+        <AlertDialogContent dir="rtl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>حذف محصول</AlertDialogTitle>
+            <AlertDialogDescription>
+              آیا از حذف محصول &laquo;{deleteTarget?.name}&raquo; اطمینان دارید؟ این عمل غیرقابل بازگشت است.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>انصراف</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete} disabled={deleting} className="bg-red-600 hover:bg-red-700">
+              {deleting && <Loader2 className="w-4 h-4 ml-2 animate-spin" />}
+              حذف
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Image Gallery Dialog */}
+      <Dialog open={!!imageProduct} onOpenChange={() => setImageProduct(null)}>
+        <DialogContent className="max-w-3xl" dir="rtl">
+          <DialogHeader>
+            <DialogTitle>تصاویر محصول: {imageProduct?.name}</DialogTitle>
+            <DialogDescription>مدیریت گالری تصاویر</DialogDescription>
+          </DialogHeader>
+          <div className="mt-4">
+            <div className="flex items-center gap-3 mb-4">
+              <label className="cursor-pointer">
+                <input type="file" accept="image/*" className="hidden" onChange={handleUpload} />
+                <Button variant="outline" asChild disabled={uploading}>
+                  <span>
+                    {uploading ? <Loader2 className="w-4 h-4 ml-2 animate-spin" /> : <Upload className="w-4 h-4 ml-2" />}
+                    آپلود تصویر
+                  </span>
+                </Button>
+              </label>
+            </div>
+            {images.length === 0 ? (
+              <p className="text-center text-muted-foreground py-12">تصویری وجود ندارد</p>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                {images.map(img => (
+                  <div key={img.id} className="relative group rounded-lg overflow-hidden border bg-gray-50">
+                    <img src={img.url} alt={img.alt || ''} className="w-full h-32 object-cover" />
+                    <button
+                      onClick={() => handleDeleteImage(img.id)}
+                      className="absolute top-1 left-1 w-7 h-7 rounded-full bg-red-500 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

@@ -48,6 +48,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
+import {
+  AdminLogin, AdminLayout, AdminDashboard, AdminProducts,
+  AdminCategories, AdminBrands, AdminBlog, AdminBlogCategories, AdminSettings,
+} from '@/components/admin';
 
 // ============================================================
 // TYPES
@@ -141,7 +145,9 @@ type PageView =
   | { type: 'search'; query: string }
   | { type: 'about' }
   | { type: 'blog'; categorySlug?: string }
-  | { type: 'blogPost'; slug: string };
+  | { type: 'blogPost'; slug: string }
+  | { type: 'adminLogin' }
+  | { type: 'admin'; section?: string };
 
 // ============================================================
 // HELPERS
@@ -2610,6 +2616,13 @@ function Footer({ onNavigate }: { onNavigate: (view: PageView) => void }) {
           <p className="text-xs text-gray-500">
             طراحی و توسعه با ❤️
           </p>
+          <button
+            onClick={() => onNavigate({ type: 'adminLogin' })}
+            className="text-xs text-gray-600 hover:text-gray-400 transition-colors"
+            title="پنل مدیریت"
+          >
+            پنل مدیریت
+          </button>
         </div>
       </div>
     </footer>
@@ -2624,6 +2637,14 @@ export default function MersadentApp() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const [adminSection, setAdminSection] = useState('dashboard');
+
+  // Check for existing admin session
+  useEffect(() => {
+    const token = localStorage.getItem('admin_token');
+    if (token) setAdminToken(token);
+  }, []);
 
   // Load categories and brands on mount
   useEffect(() => {
@@ -2648,8 +2669,47 @@ export default function MersadentApp() {
     navigate({ type: 'search', query });
   }, [navigate]);
 
+  const handleAdminLogin = (token: string) => {
+    setAdminToken(token);
+    setCurrentView({ type: 'admin', section: 'dashboard' });
+  };
+
+  const handleAdminLogout = () => {
+    localStorage.removeItem('admin_token');
+    setAdminToken(null);
+    setCurrentView({ type: 'home' });
+  };
+
+  const renderAdminContent = (section: string) => {
+    if (!adminToken) return null;
+    switch (section) {
+      case 'products': return <AdminProducts token={adminToken} />;
+      case 'categories': return <AdminCategories token={adminToken} />;
+      case 'brands': return <AdminBrands token={adminToken} />;
+      case 'blog': return <AdminBlog token={adminToken} />;
+      case 'blog-categories': return <AdminBlogCategories token={adminToken} />;
+      case 'settings': return <AdminSettings token={adminToken} />;
+      default: return <AdminDashboard token={adminToken} />;
+    }
+  };
+
   const renderView = () => {
     switch (currentView.type) {
+      case 'adminLogin':
+        return <AdminLogin onLoginSuccess={handleAdminLogin} onBack={() => navigate({ type: 'home' })} />;
+      case 'admin':
+        if (!adminToken) {
+          return <AdminLogin onLoginSuccess={handleAdminLogin} onBack={() => navigate({ type: 'home' })} />;
+        }
+        return (
+          <AdminLayout
+            activeSection={adminSection}
+            onNavigate={setAdminSection}
+            onLogout={handleAdminLogout}
+          >
+            {renderAdminContent(adminSection)}
+          </AdminLayout>
+        );
       case 'home':
         return <HomePage onNavigate={navigate} />;
       case 'category':
@@ -2673,6 +2733,13 @@ export default function MersadentApp() {
         return <HomePage onNavigate={navigate} />;
     }
   };
+
+  // Admin views render without header/footer
+  const isAdminView = currentView.type === 'admin' || currentView.type === 'adminLogin';
+
+  if (isAdminView) {
+    return <AnimatePresence mode="wait">{renderView()}</AnimatePresence>;
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-mersadent-bg">

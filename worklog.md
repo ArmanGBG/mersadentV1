@@ -129,3 +129,45 @@ Stage Summary:
 - HeroSlider component added to page.tsx (replacing old static hero with trust badges)
 - 3 images saved to /public/hero-slide-{1,2,3}.png
 - Slider features: fade transition, auto-play, manual arrows/dots, swipe, responsive, pause on hover
+---
+Task ID: 4
+Agent: Main Agent
+Task: Build complete admin panel for MersaDent website
+
+Work Log:
+- Updated Prisma schema: Added SiteSetting (key-value) and ActivityLog models
+- Added JWT_SECRET, ADMIN_USERNAME, ADMIN_PASSWORD to .env
+- Created /src/lib/admin-auth.ts: Custom HMAC-based token auth (replaced jose which caused Turbopack crashes)
+- Created /src/lib/admin-utils.ts: Shared utilities (adminFetch, toSlug, formatNumber, formatDate, getActivityLabel)
+- Created 10 admin API routes:
+  - POST /api/admin/auth - Login with username/password
+  - GET/POST/PUT/DELETE /api/admin/products - Full CRUD with pagination, search
+  - GET/PUT/DELETE /api/admin/products/[id] - Single product operations
+  - GET/POST/PUT/DELETE /api/admin/categories - Category CRUD with hierarchy
+  - GET/POST/PUT/DELETE /api/admin/brands - Brand CRUD
+  - GET/POST /api/admin/blog + GET/PUT/DELETE /api/admin/blog/[id] - Blog CRUD
+  - GET/POST/PUT/DELETE /api/admin/blog-categories - Blog category CRUD
+  - GET /api/admin/dashboard - Dashboard statistics
+  - GET/PUT /api/admin/settings - Site settings (key-value store)
+- Created 9 admin frontend components in /src/components/admin/:
+  - AdminLogin: Dark theme login card with username/password
+  - AdminLayout: LTR sidebar layout (responsive, collapsible on mobile)
+  - AdminDashboard: Stats cards + recent activity table
+  - AdminProducts: Full CRUD table with search, pagination, image gallery, featured toggle
+  - AdminCategories: Tree view with expand/collapse, add child category
+  - AdminBrands: Simple CRUD table
+  - AdminBlog: CRUD with category filter, published/draft toggle, HTML editor
+  - AdminBlogCategories: Simple CRUD table
+  - AdminSettings: Site info, social media, hero slides configuration
+- Integrated admin into page.tsx SPA:
+  - Added 'adminLogin' and 'admin' to PageView type
+  - Admin views render without header/footer
+  - "پنل مدیریت" link in footer
+  - Session persisted via localStorage
+
+Stage Summary:
+- Admin panel fully functional with 7 sections: Dashboard, Products, Categories, Brands, Blog, Blog Categories, Settings
+- Auth: HMAC-based token (24h expiry), stored in localStorage
+- All APIs protected with Bearer token verification
+- Activity logging for all CRUD operations
+- E2E verified: Login → Dashboard (376 products, 41 categories, 35 brands, 12 posts) → Products table → Brands table → Blog table

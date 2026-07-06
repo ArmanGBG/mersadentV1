@@ -1,8 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { Prisma } from '@prisma/client';
+import { verifyAdminToken, unauthorizedResponse, logActivity } from '@/lib/admin-auth';
+
+function toSlug(text: string): string {
+  return text.trim().replace(/\s+/g, '-').replace(/[^a-zA-Z0-9\u0600-\u06FF-]/g, '').toLowerCase();
+}
+
+// Helper for auth check
+async function auth(req: NextRequest) {
+  const payload = await verifyAdminToken(req);
+  if (!payload) return unauthorizedResponse();
+  return null;
+}
 
 export async function GET(request: NextRequest) {
+  const err = await auth(request);
+  if (err) return err;
+
   try {
     const { searchParams } = new URL(request.url);
     const page = parseInt(searchParams.get('page') || '1');
@@ -25,8 +40,8 @@ export async function GET(request: NextRequest) {
       db.product.findMany({
         where,
         include: {
-          category: true,
-          brand: true,
+          category: { select: { id: true, name: true, slug: true } },
+          brand: { select: { id: true, name: true, slug: true } },
           _count: { select: { images: true } },
         },
         orderBy: { id: 'desc' },
@@ -34,13 +49,12 @@ export async function GET(request: NextRequest) {
         take: limit,
       }),
       db.product.count({ where }),
-      // Stats
       Promise.all([
         db.product.count(),
-        db.product.count({
-          where: { images: { some: {} } },
-        }),
+        db.product.count({ where: { images: { some: {} } } }),
         db.productImage.count(),
+        db.product.count({ where: { featured: true } }),
+        db.product.count({ where: { availability: 'out_of_stock' } }),
       ]),
     ]);
 
@@ -53,6 +67,8 @@ export async function GET(request: NextRequest) {
         totalProducts: stats[0],
         productsWithImages: stats[1],
         totalImages: stats[2],
+        featuredProducts: stats[3],
+        outOfStock: stats[4],
       },
     });
   } catch (error) {
@@ -61,10 +77,53 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function PUT(request: NextRequest) {
+export async function POST(request: NextRequest) {
+  const err = await auth(request);
+  if (err) return err;
+
   try {
     const body = await request.json();
-    const { id, name, price, priceType, availability, specs, featured, model } = body;
+    const { name, slug, model, price, priceType, availability, specs, categoryId, brandId, featured, order } = body;
+
+    if (!name || !categoryId || !brandId) {
+      return NextResponse.json({ error: 'نام، دسته‌بندی و برند الزامی هستند' }, { status: 400 });
+    }
+
+    const productSlug = slug || toSlug(name);
+
+    const product = await db.product.create({
+      data: {
+        name,
+        slug: productSlug,
+        model: model || null,
+        price: price !== null && price !== undefined && price !== '' ? parseInt(price) : null,
+        priceType: priceType || 'fixed',
+        availability: availability || 'in_stock',
+        specs: specs || null,
+        categoryId: parseInt(categoryId),
+        brandId: parseInt(brandId),
+        featured: !!featured,
+        order: order || 0,
+      },
+      include: { category: true, brand: true },
+    });
+
+    await logActivity('product.create', `محصول "${name}" ایجاد شد`);
+
+    return NextResponse.json({ product }, { status: 201 });
+  } catch (error) {
+    console.error('Admin product create error:', error);
+    return NextResponse.json({ error: 'خطا در ایجاد محصول' }, { status: 500 });
+  }
+}
+
+export async function PUT(request: NextRequest) {
+  const err = await auth(request);
+  if (err) return err;
+
+  try {
+    const body = await request.json();
+    const { id, name, slug, model, price, priceType, availability, specs, featured, categoryId, brandId, order } = body;
 
     if (!id || !name) {
       return NextResponse.json({ error: 'نام محصول الزامی است' }, { status: 400 });
@@ -72,13 +131,18 @@ export async function PUT(request: NextRequest) {
 
     const updateData: Prisma.ProductUpdateInput = {
       name,
+      slug: slug || undefined,
       model: model ?? null,
       price: price !== null && price !== undefined ? (price === '' ? null : parseInt(price)) : undefined,
       priceType: priceType || 'fixed',
       availability: availability || 'in_stock',
       specs: specs ?? null,
       featured: !!featured,
+      order: order ?? undefined,
     };
+
+    if (categoryId) updateData.category = { connect: { id: parseInt(categoryId) } };
+    if (brandId) updateData.brand = { connect: { id: parseInt(brandId) } };
 
     const product = await db.product.update({
       where: { id: parseInt(id) },
@@ -86,9 +150,54 @@ export async function PUT(request: NextRequest) {
       include: { category: true, brand: true },
     });
 
+    await logActivity('product.update', `محصول "${name}" بروزرسانی شد`);
+
     return NextResponse.json({ product });
   } catch (error) {
     console.error('Admin product update error:', error);
     return NextResponse.json({ error: 'خطا در بروزرسانی محصول' }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  const err = await auth(request);
+  if (err) return err;
+
+  try {
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get('id');
+    if (!id) {
+      return NextResponse.json({ error: 'شناسه محصول الزامی است' }, { status: 400 });
+    }
+
+    const product = await db.product.findUnique({
+      where: { id: parseInt(id) },
+      include: { images: true },
+    });
+
+    if (!product) {
+      return NextResponse.json({ error: 'محصول یافت نشد' }, { status: 404 });
+    }
+
+    // Delete image files
+    const { unlink, readdir, rmdir } = await import('fs/promises');
+    const path = await import('path');
+    for (const img of product.images) {
+      try {
+        const filepath = path.join(process.cwd(), 'public', img.url);
+        await unlink(filepath);
+        const dir = path.dirname(filepath);
+        const files = await readdir(dir);
+        if (files.length === 0) await rmdir(dir);
+      } catch { /* ignore */ }
+    }
+
+    await db.product.delete({ where: { id: parseInt(id) } });
+    await logActivity('product.delete', `محصول "${product.name}" حذف شد`);
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('Admin product delete error:', error);
+    return NextResponse.json({ error: 'خطا در حذف محصول' }, { status: 500 });
   }
 }
