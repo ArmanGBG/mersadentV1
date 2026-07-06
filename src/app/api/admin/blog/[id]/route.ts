@@ -6,18 +6,12 @@ function toSlug(text: string): string {
   return text.trim().replace(/\s+/g, '-').replace(/[^a-zA-Z0-9\u0600-\u06FF-]/g, '').toLowerCase();
 }
 
-async function auth(req: NextRequest) {
-  const payload = await verifyAdminToken(req);
-  if (payload) return null;
-  return unauthorizedResponse();
-}
-
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const err = await verifyAdminToken(request);
-  if (err) return err;
+  const payload = await verifyAdminToken(request);
+  if (!payload) return unauthorizedResponse();
 
   try {
     const { id } = await params;
@@ -38,8 +32,8 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const err = await verifyAdminToken(request);
-  if (err) return err;
+  const payload = await verifyAdminToken(request);
+  if (!payload) return unauthorizedResponse();
 
   try {
     const { id } = await params;
@@ -75,8 +69,8 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const err = await verifyAdminToken(request);
-  if (err) return err;
+  const payload = await verifyAdminToken(request);
+  if (!payload) return unauthorizedResponse();
 
   try {
     const { id } = await params;
