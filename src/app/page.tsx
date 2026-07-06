@@ -473,7 +473,7 @@ function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
               <Button
                 variant="outline"
                 onClick={() => onNavigate({ type: 'about' })}
-                className="border-white/60 text-white hover:bg-white/15 hover:border-white rounded-xl px-6 h-11 font-semibold"
+                className="bg-transparent border-white/60 text-white hover:bg-white/15 hover:border-white rounded-xl px-6 h-11 font-semibold"
               >
                 درباره ما
               </Button>
