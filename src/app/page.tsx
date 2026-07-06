@@ -47,7 +47,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { toast } from 'sonner';
+import { toast, Toaster } from 'sonner';
 import {
   AdminLogin, AdminLayout, AdminDashboard, AdminProducts,
   AdminCategories, AdminBrands, AdminBlog, AdminBlogCategories, AdminSettings,
@@ -761,6 +761,7 @@ function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [featured, setFeatured] = useState<Product[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
+  const [totalBrandCount, setTotalBrandCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -768,11 +769,13 @@ function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
       fetch('/api/categories').then(r => r.json()),
       fetch('/api/featured').then(r => r.json()),
       fetch('/api/brands').then(r => r.json()),
+      fetch('/api/brands?all=true').then(r => r.json()).catch(() => []),
     ])
-      .then(([cats, feat, brs]) => {
+      .then(([cats, feat, brs, allBrands]) => {
         setCategories(cats);
         setFeatured(feat);
         setBrands(brs);
+        setTotalBrandCount(Array.isArray(allBrands) ? allBrands.length : brs.length);
         setLoading(false);
       })
       .catch(() => setLoading(false));
@@ -904,6 +907,20 @@ function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
                 <span className="text-[10px] sm:text-xs font-semibold text-mersadent-dark truncate w-full text-center">{b.name}</span>
               </motion.button>
             ))}
+            {/* View All Brands */}
+            <motion.button
+              variants={staggerItem}
+              whileHover={{ scale: 1.04 }}
+              onClick={() => onNavigate({ type: 'brand', brandId: 0, brandName: 'all' })}
+              className="flex flex-col items-center justify-center gap-1.5 p-2.5 bg-mersadent-accent/5 rounded-xl border-2 border-dashed border-mersadent-accent/30 hover:border-mersadent-accent/60 hover:bg-mersadent-accent/10 transition-all group"
+            >
+              <ChevronLeft className="w-5 h-5 text-mersadent-accent" />
+              <span className="text-[10px] sm:text-xs font-bold text-mersadent-accent text-center leading-tight">
+                مشاهده همه
+                <br />
+                ({totalBrandCount} برند)
+              </span>
+            </motion.button>
           </motion.div>
         )}
       </section>
@@ -2817,7 +2834,12 @@ export default function MersadentApp() {
   const isAdminView = currentView.type === 'admin' || currentView.type === 'adminLogin';
 
   if (isAdminView) {
-    return <AnimatePresence mode="wait">{renderView()}</AnimatePresence>;
+    return (
+      <>
+        <Toaster position="top-center" richColors closeButton />
+        <AnimatePresence mode="wait">{renderView()}</AnimatePresence>
+      </>
+    );
   }
 
   return (
@@ -2829,6 +2851,7 @@ export default function MersadentApp() {
         </AnimatePresence>
       </main>
       <Footer onNavigate={navigate} />
+      <Toaster position="top-center" richColors closeButton />
     </div>
   );
 }

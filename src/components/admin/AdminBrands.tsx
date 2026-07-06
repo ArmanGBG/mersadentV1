@@ -123,7 +123,11 @@ export function AdminBrands({ token }: { token: string }) {
       const fd = new FormData();
       fd.append('file', file);
       fd.append('brandId', String(brandId));
-      const res = await fetch('/api/admin/brands/upload', { method: 'POST', body: fd });
+      const res = await fetch('/api/admin/brands/upload', {
+        method: 'POST',
+        body: fd,
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
       const data = await res.json();
       if (data.error) { toast.error(data.error); return; }
       toast.success('لوگو آپلود شد');
