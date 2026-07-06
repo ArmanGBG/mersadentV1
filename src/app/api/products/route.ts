@@ -2,6 +2,18 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { Prisma } from '@prisma/client';
 
+// Helper: resolve categoryId to include all child categories
+async function resolveCategoryIds(categoryId: number): Promise<number[]> {
+  const children = await db.category.findMany({
+    where: { parentId: categoryId },
+    select: { id: true },
+  });
+  if (children.length > 0) {
+    return [categoryId, ...children.map(c => c.id)];
+  }
+  return [categoryId];
+}
+
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const page = parseInt(searchParams.get('page') || '1');
@@ -16,7 +28,11 @@ export async function GET(request: NextRequest) {
 
   const where: Prisma.ProductWhereInput = {};
 
-  if (categoryId) where.categoryId = parseInt(categoryId);
+  if (categoryId) {
+    const catId = parseInt(categoryId);
+    const ids = await resolveCategoryIds(catId);
+    where.categoryId = { in: ids };
+  }
   if (brandId) {
     const ids = brandId.split(',').map(Number).filter(n => !isNaN(n));
     if (ids.length === 1) {

@@ -90,11 +90,6 @@ const brands = [
   { name: 'RAY FOP', slug: 'ray-fop' },
 ] as const;
 
-// brand slug lookup (0-indexed)
-const B = (name: string) => brands.findIndex(b => b.slug === name) + 1;
-// category slug lookup (0-indexed)
-const C = (slug: string) => categories.findIndex(c => c.slug === slug) + 1;
-
 interface P {
   name: string; brand: string; cat: string; price: number | null;
   featured?: boolean; model?: string; specs?: Record<string, string>;
@@ -574,17 +569,36 @@ async function main() {
   await db.$executeRawUnsafe('DELETE FROM Brand');
   await db.$executeRawUnsafe('DELETE FROM Category');
 
-  // Create categories with raw SQL
+  // === Categories ===
   console.log('📁 Creating categories...');
-  for (const cat of categories) {
-    const pid = (cat as any).parentId ?? 'NULL';
+  const parentsOrdered = categories.filter(c => !(c as any).parentId);
+
+  // 1. Insert parent categories
+  for (const cat of parentsOrdered) {
     await db.$executeRawUnsafe(
-      `INSERT INTO Category (name, slug, "parentId", "order") VALUES ('${cat.name.replace(/'/g, "''")}', '${cat.slug}', ${pid}, ${cat.order})`
+      `INSERT INTO Category (name, slug, "parentId", "order") VALUES ('${cat.name.replace(/'/g, "''")}', '${cat.slug}', NULL, ${cat.order})`
     );
+  }
+
+  // 2. Read back parent IDs from DB
+  const parentCats = await db.category.findMany({ where: { parentId: null }, orderBy: { order: 'asc' } });
+  const idxToRealId: Record<number, number> = {};
+  for (let i = 0; i < parentCats.length; i++) {
+    idxToRealId[i + 1] = parentCats[i].id;
+  }
+
+  // 3. Insert child categories with correct parentId
+  for (const cat of categories) {
+    if ((cat as any).parentId) {
+      const realParentId = idxToRealId[(cat as any).parentId];
+      await db.$executeRawUnsafe(
+        `INSERT INTO Category (name, slug, "parentId", "order") VALUES ('${cat.name.replace(/'/g, "''")}', '${cat.slug}', ${realParentId}, ${cat.order})`
+      );
+    }
   }
   console.log(`   ✅ ${categories.length} categories created`);
 
-  // Create brands
+  // === Brands ===
   console.log('🏷️ Creating brands...');
   for (const brand of brands) {
     await db.$executeRawUnsafe(
@@ -593,14 +607,23 @@ async function main() {
   }
   console.log(`   ✅ ${brands.length} brands created`);
 
-  // Create products
+  // === Build slug→id maps from DB ===
+  const allCategories = await db.category.findMany({ select: { id: true, slug: true } });
+  const catMap: Record<string, number> = {};
+  for (const c of allCategories) catMap[c.slug] = c.id;
+
+  const allBrands = await db.brand.findMany({ select: { id: true, slug: true } });
+  const brandMap: Record<string, number> = {};
+  for (const b of allBrands) brandMap[b.slug] = b.id;
+
+  // === Products ===
   console.log('📦 Creating products...');
   let count = 0;
   for (const p of products) {
-    const brandId = B(p.brand);
-    const categoryId = C(p.cat);
-    if (brandId === 0) { console.warn(`  ⚠️ Brand not found: ${p.brand}`); continue; }
-    if (categoryId === 0) { console.warn(`  ⚠️ Category not found: ${p.cat}`); continue; }
+    const brandId = brandMap[p.brand];
+    const categoryId = catMap[p.cat];
+    if (!brandId) { console.warn(`  ⚠️ Brand not found: ${p.brand}`); continue; }
+    if (!categoryId) { console.warn(`  ⚠️ Category not found: ${p.cat}`); continue; }
 
     const name = p.name.replace(/'/g, "''");
     const slug = slugify(p.name, p.brand).replace(/'/g, "''");

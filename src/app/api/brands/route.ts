@@ -1,13 +1,29 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { Prisma } from '@prisma/client';
+
+// Helper: resolve categoryId to include all child categories
+async function resolveCategoryIds(categoryId: number): Promise<number[]> {
+  const children = await db.category.findMany({
+    where: { parentId: categoryId },
+    select: { id: true },
+  });
+  if (children.length > 0) {
+    return [categoryId, ...children.map(c => c.id)];
+  }
+  return [categoryId];
+}
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const categoryId = searchParams.get('categoryId');
 
-  const where: Record<string, unknown> = {};
+  let where: Prisma.BrandWhereInput = {};
+
   if (categoryId) {
-    where.products = { some: { categoryId: parseInt(categoryId) } };
+    const catId = parseInt(categoryId);
+    const ids = await resolveCategoryIds(catId);
+    where.products = { some: { categoryId: { in: ids } } };
   }
 
   const brands = await db.brand.findMany({
