@@ -41,7 +41,7 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
     { label: 'کل محصولات', value: data.products.total, icon: Package, color: 'bg-blue-500', sub: `${formatNumber(data.products.featured)} ویژه` },
     { label: 'دسته‌بندی‌ها', value: data.categories.total, icon: FolderOpen, color: 'bg-emerald-500', sub: `${data.categories.parentCategories} دسته اصلی` },
     { label: 'برندها', value: data.brands.total, icon: Award, color: 'bg-amber-500', sub: 'برند فعال' },
-    { label: 'مقالالات', value: data.blog.totalPosts, icon: FileText, color: 'bg-purple-500', sub: `${data.blog.publishedPosts} منتشر شده` },
+    { label: 'مقالات', value: data.blog.totalPosts, icon: FileText, color: 'bg-purple-500', sub: `${data.blog.publishedPosts} منتشر شده` },
   ];
 
   return (
