@@ -1,0 +1,638 @@
+     1→process.env.LOG_LEVELS = 'error';
+     2→import { db } from '../src/lib/db';
+     3→
+     4→const categories = [
+     5→  { name: 'اندو', slug: 'endo', order: 1 },
+     6→  { name: 'توربین و آنگل', slug: 'turbine-angle', order: 2 },
+     7→  { name: 'کیورینگ لایت و جرم‌گیر', slug: 'curing-scaler', order: 3 },
+     8→  { name: 'تصویربرداری', slug: 'imaging', order: 4 },
+     9→  { name: 'موتور و میکروموتور', slug: 'motors', order: 5 },
+    10→  { name: 'یونیت و تجهیزات مطب', slug: 'clinic-equipment', order: 6 },
+    11→  { name: 'استریلیزاسیون و لوازم مصرفی', slug: 'sterilization-consumables', order: 7 },
+    12→  // Sub: endo
+    13→  { name: 'فایل اندو', slug: 'endo-files', parentId: 1, order: 1 },
+    14→  { name: 'موتور اندو + لوکیتور', slug: 'endo-motor-locator', parentId: 1, order: 2 },
+    15→  { name: 'موتور اندو', slug: 'endo-motor', parentId: 1, order: 3 },
+    16→  { name: 'لوکیتور آپکس', slug: 'apex-locator', parentId: 1, order: 4 },
+    17→  { name: 'اکتیویتور و اریگیشن', slug: 'irrigation-activator', parentId: 1, order: 5 },
+    18→  { name: 'ابتریشن', slug: 'obturation', parentId: 1, order: 6 },
+    19→  { name: 'گوتا پرچا', slug: 'gutta-percha', parentId: 1, order: 7 },
+    20→  // Sub: turbine-angle
+    21→  { name: 'توربین', slug: 'turbine', parentId: 2, order: 1 },
+    22→  { name: 'آنگل', slug: 'angle', parentId: 2, order: 2 },
+    23→  { name: 'موتور ایر', slug: 'air-motor', parentId: 2, order: 3 },
+    24→  // Sub: curing-scaler
+    25→  { name: 'کیورینگ لایت', slug: 'curing-light', parentId: 3, order: 1 },
+    26→  { name: 'اسکیلر', slug: 'scaler', parentId: 3, order: 2 },
+    27→  { name: 'بلیچینگ', slug: 'bleaching', parentId: 3, order: 3 },
+    28→  // Sub: imaging
+    29→  { name: 'رادیوگرافی', slug: 'radiography', parentId: 4, order: 1 },
+    30→  { name: 'سنسور RVG', slug: 'rvg-sensor', parentId: 4, order: 2 },
+    31→  { name: 'فسفر پلیت', slug: 'phosphor-plate', parentId: 4, order: 3 },
+    32→  { name: 'CBCT', slug: 'cbct', parentId: 4, order: 4 },
+    33→  // Sub: motors
+    34→  { name: 'میکروموتور الکتریکی', slug: 'electric-micromotor', parentId: 5, order: 1 },
+    35→  { name: 'موتور جراحی', slug: 'surgical-motor', parentId: 5, order: 2 },
+    36→  { name: 'میکروموتور لابراتوار', slug: 'lab-micromotor', parentId: 5, order: 3 },
+    37→  { name: 'موتور پروتزی و کستینگ', slug: 'prosthetic-casting-motor', parentId: 5, order: 4 },
+    38→  { name: 'پیزوسرجری', slug: 'piezosurgery', parentId: 5, order: 5 },
+    39→  // Sub: clinic-equipment
+    40→  { name: 'یونیت دندانپزشکی', slug: 'dental-unit', parentId: 6, order: 1 },
+    41→  { name: 'چراغ یونیت', slug: 'unit-light', parentId: 6, order: 2 },
+    42→  { name: 'ساکشن', slug: 'suction', parentId: 6, order: 3 },
+    43→  { name: 'کمپرسور', slug: 'compressor', parentId: 6, order: 4 },
+    44→  // Sub: sterilization-consumables
+    45→  { name: 'اتوکلاو کلاس B', slug: 'autoclave-b', parentId: 7, order: 1 },
+    46→  { name: 'اتوکلاو و استریلایزر', slug: 'autoclave-sterilizer', parentId: 7, order: 2 },
+    47→  { name: 'التراسونیک کلینر', slug: 'ultrasonic-cleaner', parentId: 7, order: 3 },
+    48→  { name: 'آمالگاماتور', slug: 'amalgamator', parentId: 7, order: 4 },
+    49→  { name: 'پولیش و لوازم پولیش', slug: 'polish', parentId: 7, order: 5 },
+    50→  { name: 'سوند و فیس‌باو', slug: 'pluggers-facebow', parentId: 7, order: 6 },
+    51→  { name: 'ایر ابریشن', slug: 'air-abrasion', parentId: 7, order: 7 },
+    52→  { name: 'تاج‌ویز و لوازم لابراتوار', slug: 'crown-bridge', parentId: 7, order: 8 },
+    53→] as const;
+    54→
+    55→const brands = [
+    56→  { name: 'SD', slug: 'sd' },
+    57→  { name: 'Goldent', slug: 'goldent' },
+    58→  { name: 'COXO', slug: 'coxo' },
+    59→  { name: 'Woodpecker', slug: 'woodpecker' },
+    60→  { name: 'Wj Medical', slug: 'wj-medical' },
+    61→  { name: 'Eighteeth', slug: 'eighteeth' },
+    62→  { name: 'DTE', slug: 'dte' },
+    63→  { name: 'Marathon', slug: 'marathon' },
+    64→  { name: 'Micro NX', slug: 'micro-nx' },
+    65→  { name: 'DiaDent', slug: 'diadent' },
+    66→  { name: 'Owandy', slug: 'owandy' },
+    67→  { name: 'Euronda', slug: 'euronda' },
+    68→  { name: 'DENTUS', slug: 'dentus' },
+    69→  { name: 'Faraz', slug: 'faraz' },
+    70→  { name: 'Karen', slug: 'karen' },
+    71→  { name: 'ZEMER', slug: 'zemer' },
+    72→  { name: 'Danville', slug: 'danville' },
+    73→  { name: 'Aseptico', slug: 'aseptico' },
+    74→  { name: 'Tech Win', slug: 'tech-win' },
+    75→  { name: 'STS', slug: 'sts' },
+    76→  { name: 'SAMAN', slug: 'saman' },
+    77→  { name: 'Senator', slug: 'senator' },
+    78→  { name: 'YUWELL', slug: 'yuwell' },
+    79→  { name: 'Avico', slug: 'avico' },
+    80→  { name: 'Atrico', slug: 'atrico' },
+    81→  { name: 'Max Seal', slug: 'max-seal' },
+    82→  { name: 'FOMOS', slug: 'fomos' },
+    83→  { name: 'Codyson', slug: 'codyson' },
+    84→  { name: 'Kevin Peter', slug: 'kevin-peter' },
+    85→  { name: 'NewLife', slug: 'newlife' },
+    86→  { name: 'Tealth', slug: 'tealth' },
+    87→  { name: 'META', slug: 'meta' },
+    88→  { name: 'Castellini', slug: 'castellini' },
+    89→  { name: 'SUN', slug: 'sun' },
+    90→  { name: 'RAY FOP', slug: 'ray-fop' },
+    91→] as const;
+    92→
+    93→// brand slug lookup (0-indexed)
+    94→const B = (name: string) => brands.findIndex(b => b.slug === name) + 1;
+    95→// category slug lookup (0-indexed)
+    96→const C = (slug: string) => categories.findIndex(c => c.slug === slug) + 1;
+    97→
+    98→interface P {
+    99→  name: string; brand: string; cat: string; price: number | null;
+   100→  featured?: boolean; model?: string; specs?: Record<string, string>;
+   101→}
+   102→
+   103→const products: P[] = [
+   104→  // ===== توربین (15) =====
+   105→  { name: 'توربین مدل A', brand: 'goldent', cat: 'turbine', price: 7000000, model: 'A' },
+   106→  { name: 'توربین مدل B', brand: 'goldent', cat: 'turbine', price: 5300000, model: 'B' },
+   107→  { name: 'توربین سرایچی', brand: 'goldent', cat: 'turbine', price: 7100000 },
+   108→  { name: 'توربین نورنی', brand: 'goldent', cat: 'turbine', price: 7900000 },
+   109→  { name: 'توربین پشت‌باز (نور)', brand: 'goldent', cat: 'turbine', price: 18500000, featured: true },
+   110→  { name: 'توربین فایبر اپتیک 45 درجه', brand: 'goldent', cat: 'turbine', price: 10200000 },
+   111→  { name: 'توربین فایبر اپتیک 45 درجه (فالبیریبات)', brand: 'goldent', cat: 'turbine', price: null },
+   112→  { name: 'توربین مدل 207', brand: 'coxo', cat: 'turbine', price: 6900000, model: '207' },
+   113→  { name: 'توربین سرایچی 4', brand: 'coxo', cat: 'turbine', price: 8700000 },
+   114→  { name: 'توربین پشت‌باز (نور)', brand: 'coxo', cat: 'turbine', price: 13900000, featured: true },
+   115→  { name: 'توربین فایبر اپتیک 45 درجه', brand: 'coxo', cat: 'turbine', price: 13500000 },
+   116→  { name: 'توربین مدل HP33', brand: 'woodpecker', cat: 'turbine', price: 15500000, model: 'HP33' },
+   117→  { name: 'توربین سرایچی مد', brand: 'wj-medical', cat: 'turbine', price: 5900000 },
+   118→  { name: 'توربین سرایچی 4', brand: 'wj-medical', cat: 'turbine', price: 5900000 },
+   119→  { name: 'توربین نور', brand: 'wj-medical', cat: 'turbine', price: null },
+   120→
+   121→  // ===== آنگل (16) =====
+   122→  { name: 'آنگل آهن‌گیر', brand: 'goldent', cat: 'angle', price: 5300000 },
+   123→  { name: 'آنگل پوش‌هانتا', brand: 'goldent', cat: 'angle', price: null },
+   124→  { name: 'آنگل پوش‌هانتا با داخلا', brand: 'goldent', cat: 'angle', price: 16000000 },
+   125→  { name: 'آنگل پوش‌هانتا روتور 64:1', brand: 'goldent', cat: 'angle', price: 27000000 },
+   126→  { name: 'آنگل پوش‌هانتا ایمپلنت 20:1', brand: 'goldent', cat: 'angle', price: 27000000 },
+   127→  { name: 'آنگل آندلایت 10:1', brand: 'goldent', cat: 'angle', price: 23900000 },
+   128→  { name: 'آنگل آهن‌گیر', brand: 'coxo', cat: 'angle', price: 5500000 },
+   129→  { name: 'آنگل پوش‌هانتا', brand: 'coxo', cat: 'angle', price: 9800000 },
+   130→  { name: 'آنگل پوش‌هانتا روتور', brand: 'coxo', cat: 'angle', price: 24900000 },
+   131→  { name: 'آنگل پوش‌هانتا ایمپلنت', brand: 'coxo', cat: 'angle', price: 24900000 },
+   132→  { name: 'آنگل آندلایت 10:1', brand: 'coxo', cat: 'angle', price: 23900000 },
+   133→  { name: 'آنگل پوش‌هانتا ردوق COXO', brand: 'coxo', cat: 'angle', price: 61000000 },
+   134→  { name: 'آنگل پوش‌هانتا ایمپلنت', brand: 'woodpecker', cat: 'angle', price: 44900000 },
+   135→  { name: 'آنگل پوش‌هانتا ردوقریمو پاتک', brand: 'woodpecker', cat: 'angle', price: 72900000 },
+   136→  { name: 'آنگل آهن‌گیر', brand: 'wj-medical', cat: 'angle', price: 5900000 },
+   137→  { name: 'آنگل پوش‌هانتا', brand: 'wj-medical', cat: 'angle', price: 5900000 },
+   138→  { name: 'آنگل پوش‌هانتا پاتک با داخلا', brand: 'wj-medical', cat: 'angle', price: 14900000 },
+   139→  { name: 'آنگل پوش‌هانتا ایمپلنت', brand: 'wj-medical', cat: 'angle', price: null },
+   140→  { name: 'آنگل پوش‌هانتا ردوقریمو', brand: 'wj-medical', cat: 'angle', price: null },
+   141→
+   142→  // ===== موتور ایر (8) =====
+   143→  { name: 'موتور ایر سرایچی 2', brand: 'goldent', cat: 'air-motor', price: 8200000 },
+   144→  { name: 'موتور ایر سرایچی 4', brand: 'goldent', cat: 'air-motor', price: 8300000 },
+   145→  { name: 'موتور ایر سرایچی 2 با داخلا', brand: 'goldent', cat: 'air-motor', price: 13000000 },
+   146→  { name: 'آهن‌گیر مستقیم', brand: 'goldent', cat: 'air-motor', price: 5300000 },
+   147→  { name: 'آهن‌گیر مستقیم با داخلا', brand: 'goldent', cat: 'air-motor', price: 8000000 },
+   148→  { name: 'موتور ایر سرایچی 2', brand: 'coxo', cat: 'air-motor', price: 7600000 },
+   149→  { name: 'موتور ایر سرایچی 4', brand: 'coxo', cat: 'air-motor', price: 9400000 },
+   150→  { name: 'آهن‌گیر مستقیم', brand: 'coxo', cat: 'air-motor', price: 5900000 },
+   151→  { name: 'موتور ایر سرایچی مد', brand: 'wj-medical', cat: 'air-motor', price: null },
+   152→  { name: 'موتور ایر سرایچی 4', brand: 'wj-medical', cat: 'air-motor', price: 5900000 },
+   153→  { name: 'آهن‌گیر مستقیم', brand: 'wj-medical', cat: 'air-motor', price: 5900000 },
+   154→
+   155→  // ===== کیورینگ لایت (25) =====
+   156→  { name: 'الایت کیور ILED PLUS', brand: 'woodpecker', cat: 'curing-light', price: 20900000, model: 'ILED PLUS' },
+   157→  { name: 'الایت کیور ILED II', brand: 'woodpecker', cat: 'curing-light', price: 28900000, model: 'ILED II' },
+   158→  { name: 'الایت کیور O light Plus', brand: 'woodpecker', cat: 'curing-light', price: 18800000 },
+   159→  { name: 'الایت کیور O light II', brand: 'woodpecker', cat: 'curing-light', price: 34800000 },
+   160→  { name: 'الایت کیور U light', brand: 'woodpecker', cat: 'curing-light', price: 49800000 },
+   161→  { name: 'الایت کیور DTE LUX E Plus', brand: 'woodpecker', cat: 'curing-light', price: 15900000 },
+   162→  { name: 'الایت کیور Xcure', brand: 'woodpecker', cat: 'curing-light', price: null },
+   163→  { name: 'الایت کیور D.luxe Plus', brand: 'diadent', cat: 'curing-light', price: 78500000, featured: true },
+   164→  { name: 'الایت کیور LED_H', brand: 'woodpecker', cat: 'curing-light', price: 16800000 },
+   165→  { name: 'الایت کیور LED_H ortho', brand: 'woodpecker', cat: 'curing-light', price: null },
+   166→  { name: 'الایت کیور LED.F با رادار بلچینگ', brand: 'woodpecker', cat: 'curing-light', price: 28800000 },
+   167→  { name: 'الایت کیور LED.F sim', brand: 'woodpecker', cat: 'curing-light', price: 21800000 },
+   168→  { name: 'الایت کیور LED.D', brand: 'woodpecker', cat: 'curing-light', price: 10900000 },
+   169→  { name: 'الایت کیور B Cure (دیاگ شیشیه)', brand: 'woodpecker', cat: 'curing-light', price: 31900000 },
+   170→  { name: 'الایت کیور DTE B Cure Plus (دیاگ فلیتز)', brand: 'woodpecker', cat: 'curing-light', price: 33900000 },
+   171→  { name: 'الایت کیور O star', brand: 'woodpecker', cat: 'curing-light', price: 75900000 },
+   172→  { name: 'الایت کیور O star pro', brand: 'woodpecker', cat: 'curing-light', price: 79900000 },
+   173→  { name: 'الایت کیور LED Q (داخلی نور)', brand: 'woodpecker', cat: 'curing-light', price: 8800000 },
+   174→  { name: 'الایت کیور Mini S', brand: 'woodpecker', cat: 'curing-light', price: 7200000 },
+   175→  { name: 'الایت کیور Curing Pen (دسته مهندسی)', brand: 'eighteeth', cat: 'curing-light', price: 24000000 },
+   176→  { name: 'الایت کیور Curing Pen--E', brand: 'eighteeth', cat: 'curing-light', price: null },
+   177→  { name: 'الایت کیور NANO (رادار مهندسی)', brand: 'coxo', cat: 'curing-light', price: 30500000 },
+   178→  { name: 'الایت کیور SWIFT', brand: 'coxo', cat: 'curing-light', price: 22150000 },
+   179→  { name: 'الایت کیور AI', brand: 'sd', cat: 'curing-light', price: 9900000 },
+   180→  { name: 'الایت کیور', brand: 'sd', cat: 'curing-light', price: null },
+   181→
+   182→  // ===== اسکیلر (15) =====
+   183→  { name: 'اسکیلر ایر', brand: 'sd', cat: 'scaler', price: 6500000 },
+   184→  { name: 'دستگاه اسکیلر US UDSK', brand: 'woodpecker', cat: 'scaler', price: 28900000, model: 'UDSK' },
+   185→  { name: 'دستگاه اسکیلر US UDSK نور', brand: 'woodpecker', cat: 'scaler', price: 30900000 },
+   186→  { name: 'دستگاه اسکیلر US UDS_J2 Plus', brand: 'woodpecker', cat: 'scaler', price: null },
+   187→  { name: 'دستگاه اسکیلر US UDS_J2 Plus LED نور', brand: 'woodpecker', cat: 'scaler', price: null },
+   188→  { name: 'دستگاه اسکیلر US UDS J', brand: 'woodpecker', cat: 'scaler', price: null },
+   189→  { name: 'دستگاه اسکیلر US UDS_L Water Full option نور', brand: 'woodpecker', cat: 'scaler', price: null },
+   190→  { name: 'دستگاه اسکیلر US UDS_E LED Water نور', brand: 'woodpecker', cat: 'scaler', price: 42900000 },
+   191→  { name: 'دستگاه اسکیلر US U6 نور', brand: 'woodpecker', cat: 'scaler', price: 39900000, model: 'U6' },
+   192→  { name: 'دستگاه اسکیلر US U600 نور', brand: 'woodpecker', cat: 'scaler', price: 80200000, model: 'U600' },
+   193→  { name: 'دستگاه اسکیلر US DTE D600 نور', brand: 'woodpecker', cat: 'scaler', price: 69900000, model: 'D600' },
+   194→  { name: 'دستگاه اسکیلر US DTE S6 نور', brand: 'woodpecker', cat: 'scaler', price: null },
+   195→  { name: 'دستگاه اسکیلر US DTE D2 plus نور', brand: 'woodpecker', cat: 'scaler', price: 29900000 },
+   196→  { name: 'دستگاه اسکیلر US Eighteeth Ultra Mint نور', brand: 'eighteeth', cat: 'scaler', price: 34500000 },
+   197→  { name: 'دستگاه اسکیلر US SD Plus', brand: 'sd', cat: 'scaler', price: 16900000 },
+   198→  { name: 'دستگاه اسکیلر US LED بدون سیم', brand: 'sd', cat: 'scaler', price: 13900000 },
+   199→
+   200→  // ===== بلیچینگ (2) =====
+   201→  { name: 'بلیچینگ بدون سیم US LED', brand: 'sd', cat: 'bleaching', price: 27900000 },
+   202→  { name: 'بلیچینگ بدون سیم US LED (مدل دوم)', brand: 'sd', cat: 'bleaching', price: 29900000 },
+   203→
+   204→  // ===== فایل اندو (1) =====
+   205→  { name: 'تیک فاشاخ زااس CFR1', brand: 'goldent', cat: 'endo-files', price: 46900000, model: 'CFR1' },
+   206→
+   207→  // ===== لوکیتور آپکس (1 standalone) =====
+   208→  { name: 'لوکیتور آپکس Dr Talal', brand: 'woodpecker', cat: 'apex-locator', price: 13900000 },
+   209→
+   210→  // ===== موتور اندو + لوکیتور (13) =====
+   211→  { name: 'آپکس موتور C-Smart I Pilot', brand: 'coxo', cat: 'endo-motor-locator', price: null },
+   212→  { name: 'آپکس موتور C-Smart mini AP', brand: 'coxo', cat: 'endo-motor-locator', price: 83400000 },
+   213→  { name: 'آپکس موتور Econnect S', brand: 'eighteeth', cat: 'endo-motor-locator', price: 95000000 },
+   214→  { name: 'آپکس موتور Econnect S Plus', brand: 'eighteeth', cat: 'endo-motor-locator', price: null },
+   215→  { name: 'آپکس موتور Endo A plus نور', brand: 'marathon', cat: 'endo-motor-locator', price: null },
+   216→  { name: 'آپکس موتور Endo E plus نور', brand: 'marathon', cat: 'endo-motor-locator', price: null },
+   217→  { name: 'آپکس موتور DTE Moto Pex', brand: 'woodpecker', cat: 'endo-motor-locator', price: 89900000 },
+   218→  { name: 'آپکس موتور Endo Radar Pro', brand: 'woodpecker', cat: 'endo-motor-locator', price: 121900000, featured: true },
+   219→  { name: 'آپکس موتور MT 812 با التراسونیک', brand: 'woodpecker', cat: 'endo-motor-locator', price: 276000000 },
+   220→  { name: 'آپکس موتور Ai-Motor Black', brand: 'woodpecker', cat: 'endo-motor-locator', price: null },
+   221→  { name: 'آپکس موتور EndoMatic', brand: 'woodpecker', cat: 'endo-motor-locator', price: 98200000 },
+   222→  { name: 'آپکس موتور Endo Space', brand: 'woodpecker', cat: 'endo-motor-locator', price: 99500000 },
+   223→  { name: 'آپکس موتور Endo Smart Pro', brand: 'woodpecker', cat: 'endo-motor-locator', price: 135000000 },
+   224→
+   225→  // ===== موتور اندو (15) =====
+   226→  { name: 'روتور اندو Black', brand: 'sd', cat: 'endo-motor', price: 19900000 },
+   227→  { name: 'روتور اندو', brand: 'sd', cat: 'endo-motor', price: null },
+   228→  { name: 'موتور اندو Endo Pace', brand: 'woodpecker', cat: 'endo-motor', price: 65900000 },
+   229→  { name: 'موتور اندو DTE Endo FREE', brand: 'woodpecker', cat: 'endo-motor', price: null },
+   230→  { name: 'موتور اندو Endo Gold', brand: 'woodpecker', cat: 'endo-motor', price: null },
+   231→  { name: 'موتور اندو Micro NX', brand: 'micro-nx', cat: 'endo-motor', price: 67900000 },
+   232→  { name: 'موتور اندو Endo A class نور', brand: 'marathon', cat: 'endo-motor', price: 90000000 },
+   233→  { name: 'موتور اندو Endo E class', brand: 'marathon', cat: 'endo-motor', price: null },
+   234→  { name: 'موتور اندو E-connect_Pro', brand: 'eighteeth', cat: 'endo-motor', price: null },
+   235→  { name: 'موتور اندو E-connect_SE', brand: 'eighteeth', cat: 'endo-motor', price: 44000000 },
+   236→  { name: 'موتور اندو E Value', brand: 'eighteeth', cat: 'endo-motor', price: null },
+   237→  { name: 'موتور اندو E-xtreme', brand: 'eighteeth', cat: 'endo-motor', price: null },
+   238→  { name: 'موتور اندو Endo Smart Gold', brand: 'woodpecker', cat: 'endo-motor', price: null },
+   239→  { name: 'موتور اندو Endo Smart', brand: 'woodpecker', cat: 'endo-motor', price: 69500000 },
+   240→  { name: 'موتور اندو Endo smart plus', brand: 'woodpecker', cat: 'endo-motor', price: 89500000 },
+   241→
+   242→  // ===== لوکیتور آپکس (13) =====
+   243→  { name: 'لوکیتور آپکس DTE DPEX V', brand: 'woodpecker', cat: 'apex-locator', price: null },
+   244→  { name: 'لوکیتور آپکس Woodpex V', brand: 'woodpecker', cat: 'apex-locator', price: 30900000 },
+   245→  { name: 'لوکیتور آپکس Mini Pex', brand: 'woodpecker', cat: 'apex-locator', price: null },
+   246→  { name: 'لوکیتور آپکس Ai-Pex (دوار با کلیکور)', brand: 'woodpecker', cat: 'apex-locator', price: 76800000 },
+   247→  { name: 'لوکیتور آپکس E Pex Pro', brand: 'eighteeth', cat: 'apex-locator', price: null },
+   248→  { name: 'لوکیتور آپکس AirPex', brand: 'eighteeth', cat: 'apex-locator', price: null },
+   249→  { name: 'لوکیتور آپکس Find Pex', brand: 'eighteeth', cat: 'apex-locator', price: null },
+   250→  { name: 'لوکیتور آپکس Woodpex X', brand: 'woodpecker', cat: 'apex-locator', price: null },
+   251→  { name: 'لوکیتور آپکس Woodpex X MHN', brand: 'woodpecker', cat: 'apex-locator', price: null },
+   252→  { name: 'لوکیتور آپکس DPEX X', brand: 'dte', cat: 'apex-locator', price: null },
+   253→  { name: 'لوکیتور آپکس DPEX X MHN', brand: 'dte', cat: 'apex-locator', price: null },
+   254→  { name: 'لوکیتور آپکس Dempex', brand: 'dte', cat: 'apex-locator', price: null },
+   255→  { name: 'لوکیتور آپکس EQ-PEX', brand: 'meta', cat: 'apex-locator', price: null },
+   256→
+   257→  // ===== اکتیویتور و اریگیشن (7) =====
+   258→  { name: 'اکتیویتور Ultra Smart', brand: 'coxo', cat: 'irrigation-activator', price: null },
+   259→  { name: 'اکتیویتور Ultra Smart Ai', brand: 'coxo', cat: 'irrigation-activator', price: null },
+   260→  { name: 'اکتیویتور Endo 1', brand: 'woodpecker', cat: 'irrigation-activator', price: null },
+   261→  { name: 'اکتیویتور Endo 3', brand: 'woodpecker', cat: 'irrigation-activator', price: null },
+   262→  { name: 'اکتیویتور Ultra X با التراسونیک', brand: 'eighteeth', cat: 'irrigation-activator', price: null },
+   263→  { name: 'اکتیویتور SurfyOne با سونیک', brand: 'eighteeth', cat: 'irrigation-activator', price: 30000000 },
+   264→  { name: 'اکتیویتور Endo Ultra Activator', brand: 'woodpecker', cat: 'irrigation-activator', price: null },
+   265→
+   266→  // ===== ابتریشن (13) =====
+   267→  { name: 'ابتریشن C-Fill Vertical (فیل و پک)', brand: 'coxo', cat: 'obturation', price: 111200000, featured: true },
+   268→  { name: 'ابتریشن Duo-GUN + Duo-PEN', brand: 'diadent', cat: 'obturation', price: 139000000 },
+   269→  { name: 'ابتریشن Duo-GUN Fill', brand: 'diadent', cat: 'obturation', price: 83500000 },
+   270→  { name: 'ابتریشن Duo-PEN pack (گوتاکاتوگ)', brand: 'diadent', cat: 'obturation', price: 57500000 },
+   271→  { name: 'ابتریشن Fi-E Fill', brand: 'woodpecker', cat: 'obturation', price: 84900000 },
+   272→  { name: 'ابتریشن Fi-G Fill', brand: 'woodpecker', cat: 'obturation', price: 86800000 },
+   273→  { name: 'ابتریشن Fi-P Pack (گوتاکاتوگ)', brand: 'woodpecker', cat: 'obturation', price: 59900000 },
+   274→  { name: 'ابتریشن Fi-E Fill', brand: 'dte', cat: 'obturation', price: 84900000 },
+   275→  { name: 'ابتریشن Fi-P Pack (گوتاکاتوگ)', brand: 'dte', cat: 'obturation', price: 59900000 },
+   276→  { name: 'ابتریشن Fast Fill', brand: 'eighteeth', cat: 'obturation', price: 75000000 },
+   277→  { name: 'ابتریشن Fast Pack (گوتاکاتوگ)', brand: 'eighteeth', cat: 'obturation', price: 55000000 },
+   278→  { name: 'ابتریشن Space Fill', brand: 'eighteeth', cat: 'obturation', price: 82500000 },
+   279→  { name: 'ابتریشن Space Pack (گوتاکاتوگ)', brand: 'eighteeth', cat: 'obturation', price: 58500000 },
+   280→
+   281→  // ===== گوتا پرچا (9) =====
+   282→  { name: 'گوتاکاتوگ Pack Type Mini C Fill', brand: 'coxo', cat: 'gutta-percha', price: null },
+   283→  { name: 'گوتاکاتوگ بابلس جعبه‌دات', brand: 'coxo', cat: 'gutta-percha', price: 10500000 },
+   284→  { name: 'گوتاکاتوگ بابلس تک لندنت جعبه‌دات', brand: 'coxo', cat: 'gutta-percha', price: 8500000 },
+   285→  { name: 'گوتاکاتوگ بابلس دو لندنت جعبه‌دات', brand: 'coxo', cat: 'gutta-percha', price: 9500000 },
+   286→  { name: 'گوتاکاتوگ Duo-PEN pack', brand: 'diadent', cat: 'gutta-percha', price: 57500000 },
+   287→  { name: 'گوتاکاتوگ Fi-P Pack', brand: 'woodpecker', cat: 'gutta-percha', price: 59900000 },
+   288→  { name: 'گوتاکاتوگ Fi-P Pack', brand: 'dte', cat: 'gutta-percha', price: 59900000 },
+   289→  { name: 'گوتاکاتوگ Fast Pack', brand: 'eighteeth', cat: 'gutta-percha', price: 55000000 },
+   290→  { name: 'گوتاکاتوگ Space Pack', brand: 'eighteeth', cat: 'gutta-percha', price: 55000000 },
+   291→
+   292→  // ===== آمالگاماتور (12) =====
+   293→  { name: 'آمالگاماتور Dentalium-D (تک ملتور)', brand: 'danville', cat: 'amalgamator', price: 12700000, model: 'Dentalium-D' },
+   294→  { name: 'آمالگاماتور Dentalium-D Plus (دو ملتور)', brand: 'danville', cat: 'amalgamator', price: 23900000, model: 'Dentalium-D Plus' },
+   295→  { name: 'آمالگاماتور Dentalium-D TURBO-HL', brand: 'danville', cat: 'amalgamator', price: 15200000 },
+   296→  { name: 'آمالگاماتور Dentalium-E نقاله', brand: 'danville', cat: 'amalgamator', price: 11200000, model: 'Dentalium-E' },
+   297→  { name: 'آمالگاماتور Dentia-2D دوکود', brand: 'danville', cat: 'amalgamator', price: 49500000 },
+   298→  { name: 'آمالگاماتور Dentia-3D دوپودی', brand: 'danville', cat: 'amalgamator', price: 40400000 },
+   299→  { name: 'آمالگاماتور نقاله', brand: 'woodpecker', cat: 'amalgamator', price: null },
+   300→  { name: 'آمالگاماتور', brand: 'goldent', cat: 'amalgamator', price: 19900000 },
+   301→  { name: 'آمالگاماتور متغیر ملتور', brand: 'sd', cat: 'amalgamator', price: null },
+   302→  { name: 'آمالگاماتور نقاله آنالوگ M2000', brand: 'danville', cat: 'amalgamator', price: null },
+   303→  { name: 'آمالگاماتور پیکسل M4000', brand: 'danville', cat: 'amalgamator', price: null },
+   304→  { name: 'آمالگاماتور UltraMix', brand: 'danville', cat: 'amalgamator', price: 69900000 },
+   305→
+   306→  // ===== پولیش (2) =====
+   307→  { name: 'دستگاه آپکو با بندست آبی', brand: 'sd', cat: 'polish', price: 26900000 },
+   308→  { name: 'دستگاه آپکو با بندست ABS', brand: 'sd', cat: 'polish', price: 26400000 },
+   309→
+   310→  // ===== سوند و فیس‌باو (13) =====
+   311→  { name: 'لول 3.5 (320-420mm)', brand: 'sd', cat: 'pluggers-facebow', price: 14900000 },
+   312→  { name: 'لول 2.5 (420-620mm)', brand: 'sd', cat: 'pluggers-facebow', price: 14900000, model: 'SD620' },
+   313→  { name: 'پولیش حرط Dr Kim', brand: 'sd', cat: 'pluggers-facebow', price: 24900000 },
+   314→  { name: 'پوش‌هانتا پولیشر رزبری', brand: 'coxo', cat: 'pluggers-facebow', price: 14000000 },
+   315→  { name: 'پوش‌هانتا پولیشر کدوک', brand: 'coxo', cat: 'pluggers-facebow', price: 12000000 },
+   316→  { name: 'شیپ پولیشر رزبری', brand: 'coxo', cat: 'pluggers-facebow', price: 12000000 },
+   317→  { name: 'شیپ پولیشر کدوک', brand: 'coxo', cat: 'pluggers-facebow', price: 10000000 },
+   318→  { name: 'تریتورد شیپ پولیشر رزبری بدون پوش', brand: 'coxo', cat: 'pluggers-facebow', price: 5000000 },
+   319→  { name: 'تریتورد شیپ پولیشر کدوک بدون پوش', brand: 'coxo', cat: 'pluggers-facebow', price: 3000000 },
+   320→  { name: 'تریتورد شیپ پولیشر رزبری', brand: 'coxo', cat: 'pluggers-facebow', price: 3500000 },
+   321→  { name: 'تریتورد شیپ پولیشر کدوک', brand: 'coxo', cat: 'pluggers-facebow', price: 2500000 },
+   322→  { name: 'پولیشر مینای داماد', brand: 'coxo', cat: 'pluggers-facebow', price: 7000000 },
+   323→  { name: 'گانگ پولیشر', brand: 'coxo', cat: 'pluggers-facebow', price: 5000000 },
+   324→
+   325→  // ===== ایر ابریشن (5) =====
+   326→  { name: 'سندبلستر C-A1 Air Abrasion', brand: 'coxo', cat: 'air-abrasion', price: null },
+   327→  { name: 'سندبلستر C-A1', brand: 'goldent', cat: 'air-abrasion', price: 25900000 },
+   328→  { name: 'مایکرو اچر MicroEtcher IIA', brand: 'danville', cat: 'air-abrasion', price: null },
+   329→  { name: 'آیریال فلو', brand: 'sd', cat: 'air-abrasion', price: null },
+   330→  { name: 'آیریال فلو AP-P', brand: 'woodpecker', cat: 'air-abrasion', price: 48900000 },
+   331→  { name: 'پودر آیریال فلو', brand: 'woodpecker', cat: 'air-abrasion', price: 2650000 },
+   332→
+   333→  // ===== التراسونیک کلینر (6) =====
+   334→  { name: 'التراسونیک کلینر 1.5 لیتر', brand: 'coxo', cat: 'ultrasonic-cleaner', price: 22900000 },
+   335→  { name: 'التراسونیک کلینر 2.5 لیتر (دو شلف)', brand: 'coxo', cat: 'ultrasonic-cleaner', price: 35900000 },
+   336→  { name: 'التراسونیک کلینر CD4820', brand: 'codyson', cat: 'ultrasonic-cleaner', price: 27900000 },
+   337→  { name: 'التراسونیک کلینر CD4830', brand: 'codyson', cat: 'ultrasonic-cleaner', price: 39900000 },
+   338→  { name: 'التراسونیک کلینر CD4831 جعبه‌دات', brand: 'codyson', cat: 'ultrasonic-cleaner', price: 49900000 },
+   339→  { name: 'التراسونیک کلینر CD4860', brand: 'codyson', cat: 'ultrasonic-cleaner', price: 85900000 },
+   340→
+   341→  // ===== تاج‌ویز (4) =====
+   342→  { name: 'گناتواستات MD-D (21×29)', brand: 'coxo', cat: 'crown-bridge', price: 11200000 },
+   343→  { name: 'گناتواستات PG (39×40)', brand: 'coxo', cat: 'crown-bridge', price: 11200000 },
+   344→  { name: 'گناتواستات PG-D (39×40) با رومتر', brand: 'coxo', cat: 'crown-bridge', price: 12200000 },
+   345→  { name: 'گناتواستات PG-D-Dual (39×40) رومتر دوکنتور', brand: 'coxo', cat: 'crown-bridge', price: 13200000 },
+   346→
+   347→  // ===== میکروموتور الکتریکی (4) =====
+   348→  { name: 'میکروموتور Star Pen', brand: 'woodpecker', cat: 'electric-micromotor', price: 57600000, featured: true },
+   349→  { name: 'میکروموتور Super Pen (برش بلاس)', brand: 'woodpecker', cat: 'electric-micromotor', price: 57100000 },
+   350→  { name: 'میکروموتور Geni Pro', brand: 'goldent', cat: 'electric-micromotor', price: 54900000 },
+   351→  { name: 'میکروموتور', brand: 'sd', cat: 'electric-micromotor', price: 19900000 },
+   352→
+   353→  // ===== میکروموتور لابراتوار (4) =====
+   354→  { name: 'میکروموتور لابراتوار C-Puma Master (5 هد)', brand: 'coxo', cat: 'lab-micromotor', price: null },
+   355→  { name: 'میکروموتور لابراتوار Motor Turbo', brand: 'eighteeth', cat: 'lab-micromotor', price: 127000000, featured: true },
+   356→  { name: 'میکروموتور لابراتوار MT3', brand: 'woodpecker', cat: 'lab-micromotor', price: 195900000 },
+   357→  { name: 'میکروموتور لابراتوار M2 Pro (ورودی نور)', brand: 'woodpecker', cat: 'lab-micromotor', price: 169900000 },
+   358→
+   359→  // ===== موتور جراحی (14) =====
+   360→  { name: 'موتور جراحی Motor Surg', brand: 'eighteeth', cat: 'surgical-motor', price: 235000000 },
+   361→  { name: 'موتور جراحی C-sailor pro', brand: 'coxo', cat: 'surgical-motor', price: null },
+   362→  { name: 'موتور جراحی Micro NX', brand: 'micro-nx', cat: 'surgical-motor', price: 274900000 },
+   363→  { name: 'موتور جراحی EM-3', brand: 'tealth', cat: 'surgical-motor', price: null },
+   364→  { name: 'موتور جراحی C-sailor Pro', brand: 'goldent', cat: 'surgical-motor', price: 179900000 },
+   365→  { name: 'موتور جراحی Implanter (میکروموتور روتاری)', brand: 'woodpecker', cat: 'surgical-motor', price: 255000000 },
+   366→  { name: 'موتور جراحی Implanter (سوسئوس)', brand: 'woodpecker', cat: 'surgical-motor', price: 330000000 },
+   367→  { name: 'موتور جراحی Implant air', brand: 'woodpecker', cat: 'surgical-motor', price: 245900000 },
+   368→  { name: 'موتور جراحی DTE Implant air', brand: 'woodpecker', cat: 'surgical-motor', price: 285900000 },
+   369→  { name: 'موتور جراحی DRIVE X', brand: 'woodpecker', cat: 'surgical-motor', price: 235000000 },
+   370→  { name: 'موتور جراحی KI-20 نور', brand: 'marathon', cat: 'surgical-motor', price: 270000000 },
+   371→  { name: 'موتور جراحی KI-20 نور (حفص شمین)', brand: 'marathon', cat: 'surgical-motor', price: 295000000 },
+   372→  { name: 'موتور جراحی AEU 1000 (اسپتیکو)', brand: 'aseptico', cat: 'surgical-motor', price: 230000000 },
+   373→  { name: 'موتور جراحی SurgicHero', brand: 'tech-win', cat: 'surgical-motor', price: 231000000 },
+   374→
+   375→  // ===== موتور پروتزی و کستینگ (15) =====
+   376→  { name: 'میکروموتور پروتزی Mighty', brand: 'marathon', cat: 'prosthetic-casting-motor', price: null },
+   377→  { name: 'میکروموتور پروتزی champion', brand: 'marathon', cat: 'prosthetic-casting-motor', price: 24000000 },
+   378→  { name: 'میکروموتور پروتزی scort 2', brand: 'marathon', cat: 'prosthetic-casting-motor', price: null },
+   379→  { name: 'میکروموتور پروتزی 201N', brand: 'micro-nx', cat: 'prosthetic-casting-motor', price: 20900000 },
+   380→  { name: 'میکروموتور پروتزی 300B', brand: 'micro-nx', cat: 'prosthetic-casting-motor', price: 21900000 },
+   381→  { name: 'میکروموتور پروتزی 300S', brand: 'micro-nx', cat: 'prosthetic-casting-motor', price: null },
+   382→  { name: 'میکروموتور کستینگ JD200', brand: 'coxo', cat: 'prosthetic-casting-motor', price: 9100000 },
+   383→  { name: 'میکروموتور کستینگ Mighty', brand: 'marathon', cat: 'prosthetic-casting-motor', price: null },
+   384→  { name: 'میکروموتور کستینگ champion', brand: 'marathon', cat: 'prosthetic-casting-motor', price: 24000000 },
+   385→  { name: 'میکروموتور کستینگ K35 Digital', brand: 'marathon', cat: 'prosthetic-casting-motor', price: null },
+   386→  { name: 'میکروموتور کستینگ scort 2', brand: 'marathon', cat: 'prosthetic-casting-motor', price: null },
+   387→  { name: 'میکروموتور کستینگ M1 (شارژ)', brand: 'micro-nx', cat: 'prosthetic-casting-motor', price: 36200000 },
+   388→  { name: 'میکروموتور کستینگ 201N', brand: 'micro-nx', cat: 'prosthetic-casting-motor', price: 25500000 },
+   389→  { name: 'میکروموتور کستینگ 300B', brand: 'micro-nx', cat: 'prosthetic-casting-motor', price: 27500000 },
+   390→  { name: 'میکروموتور کستینگ 300S', brand: 'micro-nx', cat: 'prosthetic-casting-motor', price: null },
+   391→
+   392→  // ===== پیزوسرجری (6) =====
+   393→  { name: 'پیزوسرجری AR-70 آریا', brand: 'coxo', cat: 'piezosurgery', price: 38500000 },
+   394→  { name: 'پیزوسرجری KASAN MASKAN', brand: 'saman', cat: 'piezosurgery', price: 46000000 },
+   395→  { name: 'پیزوسرجری الایدیو US-ll', brand: 'coxo', cat: 'piezosurgery', price: null },
+   396→  { name: 'پیزوسرجری Surgic Touch', brand: 'coxo', cat: 'piezosurgery', price: 569900000 },
+   397→  { name: 'پیزوسرجری US-ll Eco', brand: 'coxo', cat: 'piezosurgery', price: 398000000 },
+   398→  { name: 'پیزوسرجری DTE DS-ll', brand: 'dte', cat: 'piezosurgery', price: 548700000 },
+   399→
+   400→  // ===== ساکشن (11) =====
+   401→  { name: 'ساکشن STS ریا (گاز)', brand: 'sts', cat: 'suction', price: 43500000 },
+   402→  { name: 'ساکشن STS خارچ (گاز)', brand: 'sts', cat: 'suction', price: 48500000 },
+   403→  { name: 'ساکشن STS خارچ New Face', brand: 'sts', cat: 'suction', price: 43500000 },
+   404→  { name: 'ساکشن STS Mini', brand: 'sts', cat: 'suction', price: 42500000 },
+   405→  { name: 'ساکشن 4U', brand: 'sts', cat: 'suction', price: null },
+   406→  { name: 'ساکشن SAMAN', brand: 'saman', cat: 'suction', price: 44000000 },
+   407→  { name: 'ساکشن Senator', brand: 'senator', cat: 'suction', price: 45000000 },
+   408→  { name: 'ساکشن پرتوک YUWELL (باتری)', brand: 'yuwell', cat: 'suction', price: 56000000 },
+   409→  { name: 'ساکشن پرتوک YUWELL (دیجیتال)', brand: 'yuwell', cat: 'suction', price: null },
+   410→  { name: 'ساکشن بالنی YUWELL (باتری)', brand: 'yuwell', cat: 'suction', price: 62000000 },
+   411→  { name: 'ساکشن مرکزی 2 لیوان Corpus Vac', brand: 'coxo', cat: 'suction', price: null },
+   412→
+   413→  // ===== کمپرسور (4) =====
+   414→  { name: 'کمپرسور 50 ملتور با پنل شلخت', brand: 'sd', cat: 'compressor', price: 28900000 },
+   415→  { name: 'کمپرسور 80 ملتور دو با پنل شلخت', brand: 'sd', cat: 'compressor', price: 46900000 },
+   416→  { name: 'کمپرسور 100 ملتور دو با پنل شلخت', brand: 'sd', cat: 'compressor', price: 48900000 },
+   417→  { name: 'کمپرسور 150 ملتور دو با پنل شلخت', brand: 'sd', cat: 'compressor', price: 66500000 },
+   418→
+   419→  // ===== سنسور RVG (13) =====
+   420→  { name: 'سنسور I-Sensor مد 1 (20×30mm)', brand: 'woodpecker', cat: 'rvg-sensor', price: 130900000, featured: true },
+   421→  { name: 'سنسور i-Sensor مد 1.5 (24×33mm)', brand: 'woodpecker', cat: 'rvg-sensor', price: 135900000, featured: true },
+   422→  { name: 'سنسور I-Sensor مد 2 (26×36mm)', brand: 'woodpecker', cat: 'rvg-sensor', price: null },
+   423→  { name: 'سنسور One T1', brand: 'owandy', cat: 'rvg-sensor', price: null },
+   424→  { name: 'سنسور Opteo T1', brand: 'owandy', cat: 'rvg-sensor', price: null },
+   425→  { name: 'سنسور Opteo T2', brand: 'owandy', cat: 'rvg-sensor', price: null },
+   426→  { name: 'سنسور NANOPIX 1', brand: 'eighteeth', cat: 'rvg-sensor', price: 120000000 },
+   427→  { name: 'سنسور NANOPIX 1.3', brand: 'eighteeth', cat: 'rvg-sensor', price: null },
+   428→  { name: 'سنسور NANOPIX 1.5', brand: 'eighteeth', cat: 'rvg-sensor', price: 129000000 },
+   429→  { name: 'سنسور NANOPIX 2', brand: 'eighteeth', cat: 'rvg-sensor', price: null },
+   430→  { name: 'سنسور REMEDI مد 1', brand: 'coxo', cat: 'rvg-sensor', price: null },
+   431→  { name: 'سنسور REMEDI مد 2', brand: 'coxo', cat: 'rvg-sensor', price: null },
+   432→  { name: 'سنسور هوله (نگرداه)', brand: 'sd', cat: 'rvg-sensor', price: 5900000 },
+   433→
+   434→  // ===== فسفر پلیت (5) =====
+   435→  { name: 'فسفر پلیت Scan X EDGE', brand: 'danville', cat: 'phosphor-plate', price: 430000000 },
+   436→  { name: 'فسفر پلیت CR2', brand: 'owandy', cat: 'phosphor-plate', price: 787000000 },
+   437→  { name: 'فسفر پلیت FreeScan', brand: 'woodpecker', cat: 'phosphor-plate', price: 429000000 },
+   438→  { name: 'فسفر پلیت I Scan', brand: 'woodpecker', cat: 'phosphor-plate', price: null },
+   439→  { name: 'فسفر پلیت هوله و پلت', brand: 'coxo', cat: 'phosphor-plate', price: null },
+   440→
+   441→  // ===== CBCT (3) =====
+   442→  { name: 'اسکنر CBCT Smile 2', brand: 'kevin-peter', cat: 'cbct', price: 949000000, featured: true },
+   443→  { name: 'اسکنر CBCT Owandy IOS', brand: 'owandy', cat: 'cbct', price: 1350000000, featured: true },
+   444→  { name: 'اسکنر CBCT Owandy IOS Wireless', brand: 'owandy', cat: 'cbct', price: null },
+   445→
+   446→  // ===== اتوکلاو و استریلایزر (2) =====
+   447→  { name: 'اتوکلاو Dentex', brand: 'coxo', cat: 'autoclave-sterilizer', price: null },
+   448→  { name: 'اتوکلاو d-box جعبه‌دات', brand: 'coxo', cat: 'autoclave-sterilizer', price: 10200000 },
+   449→
+   450→  // ===== رادیوگرافی (15) =====
+   451→  { name: 'رادیوگرافی پرتفلی فیرشک (دیواری)', brand: 'coxo', cat: 'radiography', price: 215000000 },
+   452→  { name: 'رادیوگرافی پرتفلی فیرشک (سقفی)', brand: 'coxo', cat: 'radiography', price: 209900000 },
+   453→  { name: 'رادیوگرافی Best-X-DC (دیواری)', brand: 'newlife', cat: 'radiography', price: null },
+   454→  { name: 'رادیوگرافی Best-X-DC دیواری', brand: 'newlife', cat: 'radiography', price: null },
+   455→  { name: 'رادیوگرافی آیاراد فیدالی (دیواری)', brand: 'coxo', cat: 'radiography', price: null },
+   456→  { name: 'رادیوگرافی Owandy-RX DC دیواری', brand: 'owandy', cat: 'radiography', price: 498000000 },
+   457→  { name: 'رادیوگرافی Owandy-RX DC Mobile', brand: 'owandy', cat: 'radiography', price: 538000000 },
+   458→  { name: 'رادیوگرافی آیلگال دیواری (سقف)', brand: 'coxo', cat: 'radiography', price: 215000000 },
+   459→  { name: 'رادیوگرافی آیلگال پرتابل (سقف)', brand: 'coxo', cat: 'radiography', price: 220000000 },
+   460→  { name: 'رادیوگرافی پورتابل Mini Ray', brand: 'woodpecker', cat: 'radiography', price: 185900000 },
+   461→  { name: 'رادیوگرافی پورتابل DTE Mini Ray', brand: 'woodpecker', cat: 'radiography', price: null },
+   462→  { name: 'رادیوگرافی پورتابل Smart Ray', brand: 'woodpecker', cat: 'radiography', price: 219000000 },
+   463→  { name: 'رادیوگرافی پورتابل Hyper Light', brand: 'eighteeth', cat: 'radiography', price: 185000000 },
+   464→  { name: 'رادیوگرافی پورتابل PROX', brand: 'micro-nx', cat: 'radiography', price: 530000000 },
+   465→  { name: 'رادیوگرافی پورتابل Owandy-RX Portable', brand: 'owandy', cat: 'radiography', price: null },
+   466→
+   467→  // ===== اتوکلاو کلاس B (32) =====
+   468→  { name: 'اتوکلاو B Euronda 24 لیتری', brand: 'euronda', cat: 'autoclave-b', price: 622000000 },
+   469→  { name: 'اتوکلاو B Euronda 24 لیتری MED', brand: 'euronda', cat: 'autoclave-b', price: null },
+   470→  { name: 'اتوکلاو B تکنیکو 18 لیتری', brand: 'coxo', cat: 'autoclave-b', price: null },
+   471→  { name: 'اتوکلاو B تکنیکو 24 لیتری', brand: 'coxo', cat: 'autoclave-b', price: null },
+   472→  { name: 'اتوکلاو B Castellini 17 لیتری', brand: 'castellini', cat: 'autoclave-b', price: null },
+   473→  { name: 'اتوکلاو B Castellini 22 لیتری', brand: 'castellini', cat: 'autoclave-b', price: null },
+   474→  { name: 'اتوکلاو B Osono 18 لیتری', brand: 'coxo', cat: 'autoclave-b', price: 340000000 },
+   475→  { name: 'اتوکلاو B Osono 23 لیتری', brand: 'coxo', cat: 'autoclave-b', price: 360000000 },
+   476→  { name: 'اتوکلاو B Osono 23 لیتری plus', brand: 'coxo', cat: 'autoclave-b', price: 365000000 },
+   477→  { name: 'اتوکلاو B Atrico 22 لیتری رامبت', brand: 'atrico', cat: 'autoclave-b', price: 420000000 },
+   478→  { name: 'اتوکلاو B Avico 18 لیتری Osuo', brand: 'avico', cat: 'autoclave-b', price: 410000000 },
+   479→  { name: 'اتوکلاو B Avico 23 لیتری Osuo', brand: 'avico', cat: 'autoclave-b', price: 420000000 },
+   480→  { name: 'اتوکلاو B Avico 18 لیتری Busbo', brand: 'avico', cat: 'autoclave-b', price: 430000000 },
+   481→  { name: 'اتوکلاو B Avico 23 لیتری Busbo', brand: 'avico', cat: 'autoclave-b', price: 440000000 },
+   482→  { name: 'اتوکلاو B Avico 18 لیتری Matise', brand: 'avico', cat: 'autoclave-b', price: 440000000 },
+   483→  { name: 'اتوکلاو B Avico 22 لیتری Matise', brand: 'avico', cat: 'autoclave-b', price: 450000000 },
+   484→  { name: 'اتوکلاو B کوبک 15 لیتری', brand: 'coxo', cat: 'autoclave-b', price: 500000000 },
+   485→  { name: 'اتوکلاو B کوبک 18 لیتری', brand: 'coxo', cat: 'autoclave-b', price: 510000000 },
+   486→  { name: 'اتوکلاو B کوبک 22 لیتری', brand: 'coxo', cat: 'autoclave-b', price: 520000000 },
+   487→  { name: 'اتوکلاو B کوبک 25 لیتری', brand: 'coxo', cat: 'autoclave-b', price: 530000000 },
+   488→  { name: 'اتوکلاو B PICO Cubic 18 لیتری', brand: 'coxo', cat: 'autoclave-b', price: 335000000 },
+   489→  { name: 'اتوکلاو B PICO Cubic 18 لیتری (پرینتر)', brand: 'coxo', cat: 'autoclave-b', price: 350000000 },
+   490→  { name: 'اتوکلاو B PICO Cubic 23 لیتری', brand: 'coxo', cat: 'autoclave-b', price: 340000000 },
+   491→  { name: 'اتوکلاو B PICO Cubic 23 لیتری (پرینتر)', brand: 'coxo', cat: 'autoclave-b', price: 355000000 },
+   492→  { name: 'اتوکلاو B PICO Cubic 30 لیتری', brand: 'coxo', cat: 'autoclave-b', price: 350000000 },
+   493→  { name: 'اتوکلاو B PICO Cubic 30 لیتری (پرینتر)', brand: 'coxo', cat: 'autoclave-b', price: 365000000 },
+   494→  { name: 'اتوکلاو B PICO Cylinder 18 لیتری', brand: 'coxo', cat: 'autoclave-b', price: 255000000 },
+   495→  { name: 'اتوکلاو B PICO Cylinder 18 لیتری (پرینتر)', brand: 'coxo', cat: 'autoclave-b', price: 270000000 },
+   496→  { name: 'اتوکلاو B PICO Cylinder 23 لیتری', brand: 'coxo', cat: 'autoclave-b', price: 260000000 },
+   497→  { name: 'اتوکلاو B PICO Cylinder 23 لیتری (پرینتر)', brand: 'coxo', cat: 'autoclave-b', price: 275000000 },
+   498→  { name: 'اتوکلاو B PICO Cylinder 30 لیتری', brand: 'coxo', cat: 'autoclave-b', price: 280000000 },
+   499→  { name: 'اتوکلاو B PICO Cylinder 30 لیتری (پرینتر)', brand: 'coxo', cat: 'autoclave-b', price: 295000000 },
+   500→
+   501→  // ===== چراغ یونیت (26) =====
+   502→  { name: 'چراغ یونیت Neweight S500', brand: 'sun', cat: 'unit-light', price: 449900000 },
+   503→  { name: 'چراغ یونیت ZEMER آیینه LED', brand: 'zemer', cat: 'unit-light', price: 720000000 },
+   504→  { name: 'چراغ یونیت ZEMER بولب LED', brand: 'zemer', cat: 'unit-light', price: 820000000 },
+   505→  { name: 'چراغ یونیت Karen 505 آیینه LED', brand: 'karen', cat: 'unit-light', price: 415000000 },
+   506→  { name: 'چراغ یونیت Karen 505 بولب LED', brand: 'karen', cat: 'unit-light', price: 500000000 },
+   507→  { name: 'چراغ یونیت Karen 509 آیینه LED بغل‌کام', brand: 'karen', cat: 'unit-light', price: 435000000 },
+   508→  { name: 'چراغ یونیت Karen 509 بولب LED بغل‌کام', brand: 'karen', cat: 'unit-light', price: 500000000 },
+   509→  { name: 'چراغ یونیت Karen 609 آیینه LED دیتن', brand: 'karen', cat: 'unit-light', price: 480000000 },
+   510→  { name: 'چراغ یونیت Karen 609 بولب LED دیتن', brand: 'karen', cat: 'unit-light', price: 500000000 },
+   511→  { name: 'چراغ یونیت Karen 709 بولب LED', brand: 'karen', cat: 'unit-light', price: null },
+   512→  { name: 'چراغ یونیت پاراز فرینوس SU', brand: 'coxo', cat: 'unit-light', price: null },
+   513→  { name: 'چراغ یونیت پاراز فرینوس SD', brand: 'sd', cat: 'unit-light', price: null },
+   514→  { name: 'چراغ یونیت پالیز فابریک L24 آیینه', brand: 'coxo', cat: 'unit-light', price: 429000000 },
+   515→  { name: 'چراغ یونیت پالیز فابریک L24 بولب', brand: 'coxo', cat: 'unit-light', price: 499900000 },
+   516→  { name: 'چراغ یونیت فابریک H24 آیینه', brand: 'coxo', cat: 'unit-light', price: 449900000 },
+   517→  { name: 'چراغ یونیت فابریک H24 بولب', brand: 'coxo', cat: 'unit-light', price: 429000000 },
+   518→  { name: 'چراغ یونیت پالس اند K24', brand: 'faraz', cat: 'unit-light', price: 434500000 },
+   519→  { name: 'چراغ یونیت اند R/RB', brand: 'faraz', cat: 'unit-light', price: 412500000 },
+   520→  { name: 'چراغ یونیت 8000S', brand: 'faraz', cat: 'unit-light', price: 451000000 },
+   521→  { name: 'چراغ یونیت صدف', brand: 'faraz', cat: 'unit-light', price: 467500000 },
+   522→  { name: 'چراغ یونیت مسکان', brand: 'faraz', cat: 'unit-light', price: 489500000 },
+   523→  { name: 'چراغ یونیت شلخت پالس', brand: 'faraz', cat: 'unit-light', price: 533500000 },
+   524→  { name: 'چراغ یونیت سروش', brand: 'faraz', cat: 'unit-light', price: 533500000 },
+   525→  { name: 'چراغ یونیت سیلان', brand: 'faraz', cat: 'unit-light', price: 643500000 },
+   526→  { name: 'چراغ یونیت 5 پنلتی', brand: 'faraz', cat: 'unit-light', price: 253000000 },
+   527→
+   528→  // ===== یونیت دندانپزشکی (14) =====
+   529→  { name: 'یونیت دندانپزشکی 3006C (آیینه)', brand: 'dentus', cat: 'dental-unit', price: 1100000000 },
+   530→  { name: 'یونیت دندانپزشکی 3006CF (آیینه Full Option)', brand: 'dentus', cat: 'dental-unit', price: 1150000000 },
+   531→  { name: 'یونیت دندانپزشکی 3006R (بولب)', brand: 'dentus', cat: 'dental-unit', price: 1150000000 },
+   532→  { name: 'یونیت دندانپزشکی 3006RF (بولب Full Option)', brand: 'dentus', cat: 'dental-unit', price: 1200000000 },
+   533→  { name: 'یونیت دندانپزشکی 3006CHC (آتالف)', brand: 'dentus', cat: 'dental-unit', price: 1102000000 },
+   534→  { name: 'یونیت دندانپزشکی 3006CHR (آتالف)', brand: 'dentus', cat: 'dental-unit', price: 1152000000 },
+   535→  { name: 'یونیت دندانپزشکی 3006ORTHO (ارتودنسی)', brand: 'dentus', cat: 'dental-unit', price: 871200000 },
+   536→  { name: 'یونیت دندانپزشکی 3006T5', brand: 'dentus', cat: 'dental-unit', price: 750000000 },
+   537→  { name: 'یونیت دندانپزشکی نیمه MS 600 E', brand: 'dentus', cat: 'dental-unit', price: 148000000 },
+   538→  { name: 'یونیت دندانپزشکی نیمه MS 300 C', brand: 'dentus', cat: 'dental-unit', price: 99000000 },
+   539→  { name: 'روتور یونیت 2 چراغ', brand: 'coxo', cat: 'dental-unit', price: 19500000 },
+   540→  { name: 'روتور یونیت 3 چراغ', brand: 'coxo', cat: 'dental-unit', price: 26500000 },
+   541→  { name: 'یونیت نیمه چمنی', brand: 'coxo', cat: 'dental-unit', price: 100000000 },
+   542→  { name: 'تربات رومیز مهن', brand: 'coxo', cat: 'dental-unit', price: 10500000 },
+   543→
+   544→  // ===== misc from SD brand =====
+   545→  { name: 'تورکارد رو', brand: 'sd', cat: 'crown-bridge', price: 49900000 },
+   546→  { name: 'Ortho Prophy X (سرایچی دستبند)', brand: 'sd', cat: 'polish', price: 39900000 },
+   547→  { name: 'ست آچار پمیلانت', brand: 'sd', cat: 'surgical-motor', price: 6900000 },
+   548→  { name: 'مانیتورینگ و نتورینگ wifi', brand: 'sd', cat: 'surgical-motor', price: 59900000 },
+   549→  { name: 'فلات شیلط حرط بلخ', brand: 'sd', cat: 'ultrasonic-cleaner', price: 13900000 },
+   550→  { name: 'کیت فلکروس کارگاهی', brand: 'sd', cat: 'scaler', price: 9900000 },
+   551→  { name: 'هد الایت کیور', brand: 'sd', cat: 'curing-light', price: 8500000 },
+   552→  { name: 'دستگاه تزریق', brand: 'sd', cat: 'electric-micromotor', price: 49900000 },
+   553→  { name: 'دروبنیکسیم (کمپکت اندو)', brand: 'sd', cat: 'endo-motor', price: null },
+   554→  { name: 'پولیشر پاراوران', brand: 'coxo', cat: 'pluggers-facebow', price: 23000000 },
+   555→  { name: 'دستگاه آپکو بندست آبی (دوم)', brand: 'sd', cat: 'crown-bridge', price: 29900000 },
+   556→];
+   557→
+   558→function slugify(name: string, brand: string): string {
+   559→  const clean = name
+   560→    .replace(/[\u0600-\u06FF]/g, '') // remove persian chars
+   561→    .replace(/[^a-zA-Z0-9\s-]/g, '')
+   562→    .trim()
+   563→    .toLowerCase()
+   564→    .replace(/\s+/g, '-');
+   565→  return `${brand}-${clean || 'product'}`.slice(0, 200);
+   566→}
+   567→
+   568→async function main() {
+   569→  console.log('🌱 Seeding database...\n');
+   570→
+   571→  // Clear and recreate with raw SQL for speed
+   572→  await db.$executeRawUnsafe('PRAGMA foreign_keys = OFF');
+   573→  await db.$executeRawUnsafe('DELETE FROM Product');
+   574→  await db.$executeRawUnsafe('DELETE FROM Brand');
+   575→  await db.$executeRawUnsafe('DELETE FROM Category');
+   576→
+   577→  // Create categories with raw SQL
+   578→  console.log('📁 Creating categories...');
+   579→  for (const cat of categories) {
+   580→    const pid = (cat as any).parentId ?? 'NULL';
+   581→    await db.$executeRawUnsafe(
+   582→      `INSERT INTO Category (name, slug, "parentId", "order") VALUES ('${cat.name.replace(/'/g, "''")}', '${cat.slug}', ${pid}, ${cat.order})`
+   583→    );
+   584→  }
+   585→  console.log(`   ✅ ${categories.length} categories created`);
+   586→
+   587→  // Create brands
+   588→  console.log('🏷️ Creating brands...');
+   589→  for (const brand of brands) {
+   590→    await db.$executeRawUnsafe(
+   591→      `INSERT INTO Brand (name, slug) VALUES ('${brand.name}', '${brand.slug}')`
+   592→    );
+   593→  }
+   594→  console.log(`   ✅ ${brands.length} brands created`);
+   595→
+   596→  // Create products
+   597→  console.log('📦 Creating products...');
+   598→  let count = 0;
+   599→  for (const p of products) {
+   600→    const brandId = B(p.brand);
+   601→    const categoryId = C(p.cat);
+   602→    if (brandId === 0) { console.warn(`  ⚠️ Brand not found: ${p.brand}`); continue; }
+   603→    if (categoryId === 0) { console.warn(`  ⚠️ Category not found: ${p.cat}`); continue; }
+   604→
+   605→    const name = p.name.replace(/'/g, "''");
+   606→    const slug = slugify(p.name, p.brand).replace(/'/g, "''");
+   607→    const model = p.model ? `'${p.model.replace(/'/g, "''")}'` : 'NULL';
+   608→    const price = p.price ?? 'NULL';
+   609→    const priceType = p.price ? "'fixed'" : "'call'";
+   610→    const availability = p.price ? "'in_stock'" : "'call'";
+   611→    const featured = p.featured ? 1 : 0;
+   612→
+   613→    await db.$executeRawUnsafe(
+   614→      `INSERT INTO Product (name, slug, model, price, "priceType", availability, "categoryId", "brandId", featured, "createdAt", "updatedAt") VALUES ('${name}', '${slug}', ${model}, ${price}, ${priceType}, ${availability}, ${categoryId}, ${brandId}, ${featured}, datetime('now'), datetime('now'))`
+   615→    );
+   616→    count++;
+   617→  }
+   618→  console.log(`   ✅ ${count} products created`);
+   619→
+   620→  await db.$executeRawUnsafe('PRAGMA foreign_keys = ON');
+   621→
+   622→  // Stats
+   623→  const totalProducts = await db.product.count();
+   624→  const featuredProducts = await db.product.count({ where: { featured: true } });
+   625→  const categoriesWithProducts = (await db.category.findMany({ where: { products: { some: {} } } })).length;
+   626→
+   627→  console.log('\n📊 Summary:');
+   628→  console.log(`   Total categories: ${categories.length}`);
+   629→  console.log(`   Total brands: ${brands.length}`);
+   630→  console.log(`   Total products: ${totalProducts}`);
+   631→  console.log(`   Featured products: ${featuredProducts}`);
+   632→  console.log(`   Categories with products: ${categoriesWithProducts}`);
+   633→  console.log('\n✅ Seed completed!');
+   634→}
+   635→
+   636→main()
+   637→  .catch((e) => { console.error('❌ Seed error:', e); process.exit(1); })
+   638→  .finally(() => db.$disconnect());
