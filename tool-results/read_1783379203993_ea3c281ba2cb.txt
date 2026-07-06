@@ -1,0 +1,2002 @@
+     1→'use client';
+     2→
+     3→// ============================================================
+     4→// IMPORTS
+     5→// ============================================================
+     6→import { useState, useEffect, useRef, useCallback } from 'react';
+     7→import { motion, AnimatePresence } from 'framer-motion';
+     8→import {
+     9→  Search, Menu, ChevronLeft, ChevronRight, ChevronDown, Home, Phone,
+    10→  Clock, MapPin, Mail, Star, Filter, SlidersHorizontal,
+    11→  Package, ShoppingBag, MessageCircle, Truck, Shield, Award,
+    12→  Users, FileText, Cog, Lightbulb, Camera, Zap, Settings, ShieldCheck,
+    13→  RotateCcw, Send, CheckCircle2, AlertCircle, BookOpen, Calendar, ArrowLeft,
+    14→  Wrench, AlertTriangle, ShoppingCart, HeartPulse, ExternalLink
+    15→} from 'lucide-react';
+    16→import { Button } from '@/components/ui/button';
+    17→import { Input } from '@/components/ui/input';
+    18→import { Badge } from '@/components/ui/badge';
+    19→import { Card, CardContent } from '@/components/ui/card';
+    20→import { Slider } from '@/components/ui/slider';
+    21→import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
+    22→import { Skeleton } from '@/components/ui/skeleton';
+    23→import { Separator } from '@/components/ui/separator';
+    24→import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
+    25→
+    26→import {
+    27→  Dialog,
+    28→  DialogContent,
+    29→  DialogHeader,
+    30→  DialogTitle,
+    31→  DialogDescription,
+    32→} from '@/components/ui/dialog';
+    33→import {
+    34→  Drawer,
+    35→  DrawerClose,
+    36→  DrawerContent,
+    37→  DrawerFooter,
+    38→  DrawerHeader,
+    39→  DrawerTitle,
+    40→  DrawerTrigger,
+    41→} from '@/components/ui/drawer';
+    42→import {
+    43→  Select,
+    44→  SelectContent,
+    45→  SelectItem,
+    46→  SelectTrigger,
+    47→  SelectValue,
+    48→} from '@/components/ui/select';
+    49→import { toast, Toaster } from 'sonner';
+    50→import {
+    51→  AdminLogin, AdminLayout, AdminDashboard, AdminProducts,
+    52→  AdminCategories, AdminBrands, AdminBlog, AdminBlogCategories, AdminSettings,
+    53→} from '@/components/admin';
+    54→
+    55→// ============================================================
+    56→// TYPES
+    57→// ============================================================
+    58→interface CategoryChild {
+    59→  id: number;
+    60→  name: string;
+    61→  slug: string;
+    62→  parentId: number;
+    63→  children: never[];
+    64→  productCount: number;
+    65→  order: number;
+    66→}
+    67→
+    68→interface Category {
+    69→  id: number;
+    70→  name: string;
+    71→  slug: string;
+    72→  parentId: number | null;
+    73→  children: CategoryChild[];
+    74→  productCount: number;
+    75→  order: number;
+    76→}
+    77→
+    78→interface Brand {
+    79→  id: number;
+    80→  name: string;
+    81→  slug: string;
+    82→  logo: string | null;
+    83→  visible: boolean;
+    84→  _count: { products: number };
+    85→}
+    86→
+    87→interface ProductImage {
+    88→  id: number;
+    89→  url: string;
+    90→  alt: string | null;
+    91→  order: number;
+    92→}
+    93→
+    94→interface Product {
+    95→  id: number;
+    96→  name: string;
+    97→  slug: string;
+    98→  model: string | null;
+    99→  price: number | null;
+   100→  priceType: string;
+   101→  availability: string;
+   102→  specs: string | null;
+   103→  categoryId: number;
+   104→  brandId: number;
+   105→  featured: boolean;
+   106→  brand: { id: number; name: string; slug: string };
+   107→  category: { id: number; name: string; slug: string; parent?: { id: number; name: string; slug: string } | null };
+   108→  images?: ProductImage[];
+   109→}
+   110→
+   111→interface BlogCategory {
+   112→  id: number;
+   113→  name: string;
+   114→  slug: string;
+   115→  description: string | null;
+   116→  _count: { posts: number };
+   117→  order: number;
+   118→}
+   119→
+   120→interface BlogPostListItem {
+   121→  id: number;
+   122→  title: string;
+   123→  slug: string;
+   124→  excerpt: string;
+   125→  coverImage: string | null;
+   126→  readTime: number;
+   127→  createdAt: string;
+   128→  category: { id: number; name: string; slug: string };
+   129→}
+   130→
+   131→interface BlogPostFull extends BlogPostListItem {
+   132→  content: string;
+   133→}
+   134→
+   135→interface SearchResult {
+   136→  id: number;
+   137→  name: string;
+   138→  brand: string;
+   139→  brandSlug: string;
+   140→  category: string;
+   141→  categorySlug: string;
+   142→  price: number | null;
+   143→  priceType: string;
+   144→  availability: string;
+   145→  model: string | null;
+   146→  featured: boolean;
+   147→}
+   148→
+   149→type PageView =
+   150→  | { type: 'home' }
+   151→  | { type: 'category'; categoryId: number; slug: string; parentName?: string; parentSlug?: string }
+   152→  | { type: 'brand'; brandId: number; brandName: string }
+   153→  | { type: 'product'; productId: number }
+   154→  | { type: 'search'; query: string }
+   155→  | { type: 'about' }
+   156→  | { type: 'blog'; categorySlug?: string }
+   157→  | { type: 'blogPost'; slug: string }
+   158→  | { type: 'adminLogin' }
+   159→  | { type: 'admin'; section?: string };
+   160→
+   161→// ============================================================
+   162→// HELPERS
+   163→// ============================================================
+   164→const formatPrice = (price: number | null) => {
+   165→  if (price === null) return 'استعلام قیمت';
+   166→  return new Intl.NumberFormat('fa-IR').format(price) + ' تومان';
+   167→};
+   168→
+   169→const useDebounce = (value: string, delay: number) => {
+   170→  const [debounced, setDebounced] = useState(value);
+   171→  useEffect(() => {
+   172→    const t = setTimeout(() => setDebounced(value), delay);
+   173→    return () => clearTimeout(t);
+   174→  }, [value, delay]);
+   175→  return debounced;
+   176→};
+   177→
+   178→// Category icon mapping
+   179→const getCategoryIcon = (slug: string) => {
+   180→  switch (slug) {
+   181→    case 'endo': return <FileText className="w-7 h-7" />;
+   182→    case 'turbine-angle': return <Cog className="w-7 h-7" />;
+   183→    case 'curing-scaler': return <Lightbulb className="w-7 h-7" />;
+   184→    case 'imaging': return <Camera className="w-7 h-7" />;
+   185→    case 'motors': return <Zap className="w-7 h-7" />;
+   186→    case 'clinic-equipment': return <Settings className="w-7 h-7" />;
+   187→    case 'sterilization-consumables': return <ShieldCheck className="w-7 h-7" />;
+   188→    default: return <Package className="w-7 h-7" />;
+   189→  }
+   190→};
+   191→
+   192→const availabilityLabel = (status: string) => {
+   193→  switch (status) {
+   194→    case 'in_stock': return { text: 'موجود', variant: 'default' as const, color: 'bg-emerald-100 text-emerald-700' };
+   195→    case 'out_of_stock': return { text: 'ناموجود', variant: 'secondary' as const, color: 'bg-red-100 text-red-600' };
+   196→    case 'call': return { text: 'تماس بگیرید', variant: 'outline' as const, color: 'bg-amber-100 text-amber-700' };
+   197→    default: return { text: 'نامشخص', variant: 'secondary' as const, color: 'bg-gray-100 text-gray-600' };
+   198→  }
+   199→};
+   200→
+   201→// ============================================================
+   202→// ANIMATION VARIANTS
+   203→// ============================================================
+   204→const fadeIn = {
+   205→  initial: { opacity: 0, y: 12 },
+   206→  animate: { opacity: 1, y: 0 },
+   207→  exit: { opacity: 0, y: -12 },
+   208→  transition: { duration: 0.25 },
+   209→};
+   210→
+   211→const staggerContainer = {
+   212→  animate: { transition: { staggerChildren: 0.05 } },
+   213→};
+   214→
+   215→const staggerItem = {
+   216→  initial: { opacity: 0, y: 16 },
+   217→  animate: { opacity: 1, y: 0 },
+   218→};
+   219→
+   220→// ============================================================
+   221→// PRODUCT CARD
+   222→// ============================================================
+   223→function ProductCard({ product, onClick }: { product: Product; onClick: () => void }) {
+   224→  const av = availabilityLabel(product.availability);
+   225→  return (
+   226→    <motion.div whileHover={{ y: -4 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}>
+   227→      <Card
+   228→        className="cursor-pointer group h-full border border-gray-100 hover:border-mersadent-accent/40 hover:shadow-lg transition-all duration-300 overflow-hidden"
+   229→        onClick={onClick}
+   230→      >
+   231→        <CardContent className="p-3 flex flex-col gap-2">
+   232→          {/* Image or placeholder */}
+   233→          <div className="relative w-full aspect-square bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg flex items-center justify-center group-hover:from-mersadent-accent/5 group-hover:to-mersadent-accent/10 transition-colors overflow-hidden">
+   234→            {product.images && product.images.length > 0 ? (
+   235→              <img
+   236→                src={product.images[0].url}
+   237→                alt={product.images[0].alt || product.name}
+   238→                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+   239→                loading="lazy"
+   240→              />
+   241→            ) : (
+   242→              <Package className="w-10 h-10 text-gray-300 group-hover:text-mersadent-accent/50 transition-colors" />
+   243→            )}
+   244→            {product.featured && (
+   245→              <Badge className="absolute top-1.5 left-1.5 bg-amber-500 text-white text-[9px] px-1 py-0">
+   246→                <Star className="w-2.5 h-2.5 ml-0.5" />
+   247→                ویژه
+   248→              </Badge>
+   249→            )}
+   250→            {product.availability === 'out_of_stock' && (
+   251→              <div className="absolute inset-0 bg-white/70 rounded-lg flex items-center justify-center">
+   252→                <Badge variant="secondary" className="text-red-500 text-xs">ناموجود</Badge>
+   253→              </div>
+   254→            )}
+   255→          </div>
+   256→
+   257→          {/* Info */}
+   258→          <div className="flex-1 flex flex-col gap-1 min-h-0">
+   259→            <span className="text-[10px] text-gray-400 font-medium">{product.brand.name}</span>
+   260→            <h3 className="text-xs font-semibold text-mersadent-dark leading-5 line-clamp-2">
+   261→              {product.name}
+   262→            </h3>
+   263→          </div>
+   264→
+   265→          {/* Price & availability */}
+   266→          <div className="flex flex-col gap-1 pt-1.5 border-t border-gray-100">
+   267→            {product.price !== null ? (
+   268→              <span className="text-sm font-bold text-mersadent-dark">
+   269→                {formatPrice(product.price)}
+   270→              </span>
+   271→            ) : (
+   272→              <Badge className="w-fit bg-mersadent-accent/10 text-mersadent-accent border-mersadent-accent/20 text-xs font-medium">
+   273→                استعلام قیمت
+   274→              </Badge>
+   275→            )}
+   276→            <span className={`text-[11px] px-2 py-0.5 rounded-full w-fit ${av.color}`}>
+   277→              {av.text}
+   278→            </span>
+   279→          </div>
+   280→        </CardContent>
+   281→      </Card>
+   282→    </motion.div>
+   283→  );
+   284→}
+   285→
+   286→// ============================================================
+   287→// HEADER
+   288→// ============================================================
+   289→function Header({
+   290→  onNavigate,
+   291→  onSearch,
+   292→  categories
+   293→}: {
+   294→  onNavigate: (view: PageView) => void;
+   295→  onSearch: (query: string) => void;
+   296→  categories: Category[];
+   297→}) {
+   298→  const [mobileOpen, setMobileOpen] = useState(false);
+   299→  const [catMenuOpen, setCatMenuOpen] = useState(false);
+   300→  const [activeCat, setActiveCat] = useState<Category | null>(null);
+   301→  const catTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+   302→  const [searchQuery, setSearchQuery] = useState('');
+   303→  const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
+   304→  const [searchOpen, setSearchOpen] = useState(false);
+   305→  const debounced = useDebounce(searchQuery, 300);
+   306→  const searchRef = useRef<HTMLDivElement>(null);
+   307→  const inputRef = useRef<HTMLInputElement>(null);
+   308→  const megaMenuRef = useRef<HTMLDivElement>(null);
+   309→
+   310→  useEffect(() => {
+   311→    if (debounced.length < 2) {
+   312→      setSearchResults([]);
+   313→      setSearchOpen(false);
+   314→      return;
+   315→    }
+   316→    fetch(`/api/search?q=${encodeURIComponent(debounced)}`)
+   317→      .then(r => r.json())
+   318→      .then(d => {
+   319→        setSearchResults(d.results || []);
+   320→        setSearchOpen(true);
+   321→      })
+   322→      .catch(() => {});
+   323→  }, [debounced]);
+   324→
+   325→  useEffect(() => {
+   326→    const handler = (e: MouseEvent) => {
+   327→      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+   328→        setSearchOpen(false);
+   329→      }
+   330→    };
+   331→    document.addEventListener('mousedown', handler);
+   332→    return () => document.removeEventListener('mousedown', handler);
+   333→  }, []);
+   334→
+   335→  const handleSearchSelect = (r: SearchResult) => {
+   336→    setSearchOpen(false);
+   337→    setSearchQuery('');
+   338→    onNavigate({ type: 'product', productId: r.id });
+   339→  };
+   340→
+   341→  const handleSearchSubmit = (e: React.FormEvent) => {
+   342→    e.preventDefault();
+   343→    if (searchQuery.trim()) {
+   344→      setSearchOpen(false);
+   345→      onSearch(searchQuery.trim());
+   346→    }
+   347→  };
+   348→
+   349→  const navItems = [
+   350→    { label: 'مقالات آموزشی', action: () => { setMobileOpen(false); onNavigate({ type: 'blog' }); } },
+   351→    { label: 'برندها', action: () => { setMobileOpen(false); onNavigate({ type: 'brand', brandId: 0, brandName: 'all' }); } },
+   352→    { label: 'درباره ما', action: () => { setMobileOpen(false); onNavigate({ type: 'about' }); } },
+   353→  ];
+   354→
+   355→  // Mega menu hover handlers with delay
+   356→  const handleCatEnter = (cat: Category | null) => {
+   357→    if (catTimeoutRef.current) clearTimeout(catTimeoutRef.current);
+   358→    setActiveCat(cat);
+   359→  };
+   360→  const handleCatLeave = () => {
+   361→    catTimeoutRef.current = setTimeout(() => {
+   362→      setActiveCat(null);
+   363→      setCatMenuOpen(false);
+   364→    }, 200);
+   365→  };
+   366→
+   367→  return (
+   368→    <header className="sticky top-0 z-50 bg-white border-b border-gray-200/80 shadow-sm">
+   369→      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+   370→        <div className="flex items-center justify-between h-14 gap-4">
+   371→          {/* Logo + Brand Name */}
+   372→          <button
+   373→            onClick={() => onNavigate({ type: 'home' })}
+   374→            className="flex-shrink-0 flex items-center gap-2.5 cursor-pointer group"
+   375→          >
+   376→            <img src="/logo.png" alt="MersaDent" className="h-8 sm:h-9 w-auto object-contain" />
+   377→            <div className="flex flex-col leading-none">
+   378→              <span className="text-xl sm:text-2xl font-extrabold tracking-tight text-mersadent-dark group-hover:text-mersadent-accent transition-colors" style={{ fontFamily: "'Geist Mono', monospace" }}>MersaDent</span>
+   379→              <span className="text-[11px] sm:text-xs font-bold text-mersadent-accent/70 mt-0.5">مرصادنت</span>
+   380→            </div>
+   381→          </button>
+   382→
+   383→          {/* Desktop Nav with Mega Menu */}
+   384→          <nav className="hidden md:flex items-center gap-1">
+   385→            {/* Categories Mega Menu */}
+   386→            <div
+   387→              ref={megaMenuRef}
+   388→              className="relative"
+   389→              onMouseEnter={() => { setCatMenuOpen(true); if (catTimeoutRef.current) clearTimeout(catTimeoutRef.current); }}
+   390→              onMouseLeave={handleCatLeave}
+   391→            >
+   392→              <button
+   393→                className={`flex items-center gap-1.5 text-sm font-medium px-3 py-2 rounded-lg transition-colors ${catMenuOpen ? 'text-mersadent-accent bg-mersadent-accent/5' : 'text-gray-600 hover:text-mersadent-accent'}`}
+   394→              >
+   395→                دسته‌بندی‌ها
+   396→                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${catMenuOpen ? 'rotate-180' : ''}`} />
+   397→              </button>
+   398→
+   399→              {/* Mega Menu Dropdown */}
+   400→              <AnimatePresence>
+   401→                {catMenuOpen && (
+   402→                  <motion.div
+   403→                    initial={{ opacity: 0, y: 8 }}
+   404→                    animate={{ opacity: 1, y: 0 }}
+   405→                    exit={{ opacity: 0, y: 8 }}
+   406→                    transition={{ duration: 0.15 }}
+   407→                    className="absolute top-full mt-2 right-0 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50"
+   408→                    style={{ minWidth: activeCat?.children?.length ? '520px' : '220px' }}
+   409→                    onMouseEnter={() => { if (catTimeoutRef.current) clearTimeout(catTimeoutRef.current); }}
+   410→                    onMouseLeave={handleCatLeave}
+   411→                  >
+   412→                    <div className="flex">
+   413→                      {/* Parent categories list */}
+   414→                      <div className="w-52 bg-mersadent-bg/50 py-2 border-l border-gray-100">
+   415→                        {categories.map((cat) => (
+   416→                          <button
+   417→                            key={cat.id}
+   418→                            onMouseEnter={() => handleCatEnter(cat)}
+   419→                            onClick={() => { onNavigate({ type: 'category', categoryId: cat.id, slug: cat.slug }); setCatMenuOpen(false); }}
+   420→                            className={`w-full flex items-center justify-between px-4 py-2.5 text-right text-sm transition-colors ${activeCat?.id === cat.id ? 'bg-white text-mersadent-accent font-semibold shadow-sm' : 'text-gray-700 hover:bg-white hover:text-mersadent-dark'}`}
+   421→                          >
+   422→                            <span>{cat.name}</span>
+   423→                            {cat.children?.length ? (
+   424→                              <ChevronLeft className="w-3.5 h-3.5 opacity-40" />
+   425→                            ) : null}
+   426→                          </button>
+   427→                        ))}
+   428→                        <div className="border-t border-gray-200 mt-1 pt-1">
+   429→                          <button
+   430→                            onClick={() => { onNavigate({ type: 'category', categoryId: 0, slug: 'all' }); setCatMenuOpen(false); }}
+   431→                            className="w-full flex items-center justify-between px-4 py-2.5 text-right text-sm text-mersadent-accent hover:bg-white transition-colors font-medium"
+   432→                          >
+   433→                            <span>مشاهده همه دسته‌بندی‌ها</span>
+   434→                            <ChevronLeft className="w-3.5 h-3.5" />
+   435→                          </button>
+   436→                        </div>
+   437→                      </div>
+   438→
+   439→                      {/* Subcategories panel */}
+   440→                      {activeCat?.children?.length ? (
+   441→                        <div className="flex-1 p-4 min-w-[260px]">
+   442→                          <button
+   443→                            onClick={() => { onNavigate({ type: 'category', categoryId: activeCat.id, slug: activeCat.slug }); setCatMenuOpen(false); }}
+   444→                            className="flex items-center gap-2 mb-3 text-sm font-bold text-mersadent-dark hover:text-mersadent-accent transition-colors"
+   445→                          >
+   446→                            {activeCat.name}
+   447→                            <span className="text-xs font-normal text-gray-400">
+   448→                              ({(activeCat._count?.products || 0) + (activeCat.children?.reduce((sum, c) => sum + (c._count?.products || 0), 0) || 0)} محصول)
+   449→                            </span>
+   450→                          </button>
+   451→                          <div className="grid grid-cols-1 gap-1">
+   452→                            {activeCat.children.map((child) => (
+   453→                              <button
+   454→                                key={child.id}
+   455→                                onClick={() => { onNavigate({ type: 'category', categoryId: child.id, slug: child.slug, parentName: activeCat.name, parentSlug: activeCat.slug }); setCatMenuOpen(false); }}
+   456→                                className="flex items-center justify-between px-3 py-2 rounded-lg text-sm text-gray-600 hover:bg-mersadent-accent/5 hover:text-mersadent-accent transition-colors group"
+   457→                              >
+   458→                                <span>{child.name}</span>
+   459→                                <span className="text-xs text-gray-400 group-hover:text-mersadent-accent/60">
+   460→                                  {child._count?.products || 0}
+   461→                                </span>
+   462→                              </button>
+   463→                            ))}
+   464→                          </div>
+   465→                        </div>
+   466→                      ) : activeCat ? (
+   467→                        <div className="flex-1 p-4 min-w-[260px] flex items-center justify-center">
+   468→                          <button
+   469→                            onClick={() => { onNavigate({ type: 'category', categoryId: activeCat.id, slug: activeCat.slug }); setCatMenuOpen(false); }}
+   470→                            className="flex flex-col items-center gap-3 p-6 rounded-xl bg-mersadent-bg/50 hover:bg-mersadent-accent/5 transition-colors"
+   471→                          >
+   472→                            <Package className="w-8 h-8 text-mersadent-accent/40" />
+   473→                            <span className="text-sm font-medium text-mersadent-dark">مشاهده {activeCat.name}</span>
+   474→                            <span className="text-xs text-gray-400">{(activeCat._count?.products || 0) + (activeCat.children?.reduce((sum, c) => sum + (c._count?.products || 0), 0) || 0)} محصول</span>
+   475→                          </button>
+   476→                        </div>
+   477→                      ) : (
+   478→                        <div className="flex-1 p-4 min-w-[260px] flex items-center justify-center">
+   479→                          <p className="text-sm text-gray-400">یکی از دسته‌بندی‌ها را انتخاب کنید</p>
+   480→                        </div>
+   481→                      )}
+   482→                    </div>
+   483→                  </motion.div>
+   484→                )}
+   485→              </AnimatePresence>
+   486→            </div>
+   487→
+   488→            {/* Other nav items */}
+   489→            {navItems.map((item) => (
+   490→              <button
+   491→                key={item.label}
+   492→                onClick={item.action}
+   493→                className="text-sm font-medium text-gray-600 hover:text-mersadent-accent transition-colors px-3 py-2"
+   494→              >
+   495→                {item.label}
+   496→              </button>
+   497→            ))}
+   498→          </nav>
+   499→
+   500→          {/* Search */}
+   501→          <div ref={searchRef} className="relative flex-1 max-w-xs sm:max-w-sm">
+   502→            <form onSubmit={handleSearchSubmit}>
+   503→              <div className="relative">
+   504→                <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+   505→                <Input
+   506→                  ref={inputRef}
+   507→                  value={searchQuery}
+   508→                  onChange={(e) => setSearchQuery(e.target.value)}
+   509→                  placeholder="جستجوی محصول..."
+   510→                  className="pr-9 pl-4 h-10 text-sm bg-gray-50 border-gray-200 focus:bg-white focus:border-mersadent-accent rounded-xl"
+   511→                  onFocus={() => { if (searchResults.length > 0) setSearchOpen(true); }}
+   512→                />
+   513→              </div>
+   514→            </form>
+   515→
+   516→            {/* Autocomplete dropdown */}
+   517→            <AnimatePresence>
+   518→              {searchOpen && searchResults.length > 0 && (
+   519→                <motion.div
+   520→                  initial={{ opacity: 0, y: -4 }}
+   521→                  animate={{ opacity: 1, y: 0 }}
+   522→                  exit={{ opacity: 0, y: -4 }}
+   523→                  className="absolute top-full mt-1 w-full bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-50 max-h-80 overflow-y-auto"
+   524→                >
+   525→                  {searchResults.map((r) => (
+   526→                    <button
+   527→                      key={r.id}
+   528→                      onClick={() => handleSearchSelect(r)}
+   529→                      className="w-full flex items-center gap-3 px-4 py-3 hover:bg-mersadent-bg transition-colors text-right"
+   530→                    >
+   531→                      <div className="flex-1 min-w-0">
+   532→                        <p className="text-sm font-medium text-mersadent-dark truncate">{r.name}</p>
+   533→                        <p className="text-xs text-gray-400">{r.brand} • {r.category}</p>
+   534→                      </div>
+   535→                      {r.price !== null ? (
+   536→                        <span className="text-xs font-medium text-mersadent-accent whitespace-nowrap">
+   537→                          {new Intl.NumberFormat('fa-IR').format(r.price)} تومان
+   538→                        </span>
+   539→                      ) : (
+   540→                        <Badge className="bg-mersadent-accent/10 text-mersadent-accent border-mersadent-accent/20 text-[10px]">
+   541→                          استعلام
+   542→                        </Badge>
+   543→                      )}
+   544→                    </button>
+   545→                  ))}
+   546→                </motion.div>
+   547→              )}
+   548→            </AnimatePresence>
+   549→          </div>
+   550→
+   551→          {/* Mobile menu */}
+   552→          <div className="md:hidden">
+   553→            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+   554→              <SheetTrigger asChild>
+   555→                <Button variant="ghost" size="icon" className="text-mersadent-dark">
+   556→                  <Menu className="w-5 h-5" />
+   557→                </Button>
+   558→              </SheetTrigger>
+   559→              <SheetContent side="right" className="w-72 p-0">
+   560→                <SheetTitle className="sr-only">منو</SheetTitle>
+   561→                <div className="flex flex-col h-full">
+   562→                  <div className="p-4 border-b border-gray-100 flex items-center gap-3">
+   563→                    <img src="/logo.png" alt="MersaDent" className="h-8 w-auto object-contain" />
+   564→                  </div>
+   565→                  <div className="flex-1 py-2">
+   566→                    {navItems.map((item) => (
+   567→                      <button
+   568→                        key={item.label}
+   569→                        onClick={item.action}
+   570→                        className="w-full text-right px-6 py-3 text-sm font-medium text-gray-700 hover:bg-mersadent-bg hover:text-mersadent-accent transition-colors"
+   571→                      >
+   572→                        {item.label}
+   573→                      </button>
+   574→                    ))}
+   575→                  </div>
+   576→                  <div className="p-4 border-t border-gray-100 bg-mersadent-bg">
+   577→                    <p className="text-xs text-gray-500 text-center">تمامی حقوق محفوظ است © MersaDent</p>
+   578→                  </div>
+   579→                </div>
+   580→              </SheetContent>
+   581→            </Sheet>
+   582→          </div>
+   583→        </div>
+   584→      </div>
+   585→    </header>
+   586→  );
+   587→}
+   588→
+   589→// ============================================================
+   590→// HERO SLIDER
+   591→// ============================================================
+   592→const heroSlides = [
+   593→  {
+   594→    image: '/hero-slide-1.png',
+   595→    title: 'یونیت دندانپزشکی',
+   596→    subtitle: 'بهترین برندهای یونیت با گارانتی اصالت و قیمت مناسب',
+   597→    objectPosition: 'center',
+   598→  },
+   599→  {
+   600→    image: '/hero-slide-2.png',
+   601→    title: 'تجهیزات دیجیتال',
+   602→    subtitle: 'اسکنر، سنسور و تجهیزات دیجیتال دندانپزشکی',
+   603→    objectPosition: 'center',
+   604→  },
+   605→  {
+   606→    image: '/hero-slide-3.png',
+   607→    title: 'سرویس و تعمیرات',
+   608→    subtitle: 'تعمیر تخصصی تمامی تجهیزات دندانپزشکی توسط تیم متخصص',
+   609→    objectPosition: 'center',
+   610→  },
+   611→];
+   612→
+   613→function HeroSlider({ onNavigate }: { onNavigate: (view: PageView) => void }) {
+   614→  const [current, setCurrent] = useState(0);
+   615→  const [isTransitioning, setIsTransitioning] = useState(false);
+   616→  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+   617→  const touchStartX = useRef(0);
+   618→
+   619→  const goTo = useCallback((index: number) => {
+   620→    if (isTransitioning) return;
+   621→    setIsTransitioning(true);
+   622→    setCurrent(index);
+   623→    setTimeout(() => setIsTransitioning(false), 700);
+   624→  }, [isTransitioning]);
+   625→
+   626→  const next = useCallback(() => goTo((current + 1) % heroSlides.length), [current, goTo]);
+   627→  const prev = useCallback(() => goTo((current - 1 + heroSlides.length) % heroSlides.length), [current, goTo]);
+   628→
+   629→  // Auto-play
+   630→  useEffect(() => {
+   631→    intervalRef.current = setInterval(() => {
+   632→      setCurrent((c) => (c + 1) % heroSlides.length);
+   633→    }, 6000);
+   634→    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
+   635→  }, []);
+   636→
+   637→  // Pause on hover
+   638→  const pause = () => { if (intervalRef.current) clearInterval(intervalRef.current); };
+   639→  const resume = () => {
+   640→    intervalRef.current = setInterval(() => {
+   641→      setCurrent((c) => (c + 1) % heroSlides.length);
+   642→    }, 6000);
+   643→  };
+   644→
+   645→  // Touch handlers for swipe
+   646→  const onTouchStart = (e: React.TouchEvent) => { touchStartX.current = e.touches[0].clientX; };
+   647→  const onTouchEnd = (e: React.TouchEvent) => {
+   648→    const diff = touchStartX.current - e.changedTouches[0].clientX;
+   649→    if (Math.abs(diff) > 50) { diff > 0 ? next() : prev(); }
+   650→  };
+   651→
+   652→  const slide = heroSlides[current];
+   653→
+   654→  return (
+   655→    <section
+   656→      className="relative w-full h-[50vw] sm:h-[42vw] md:h-[36vw] lg:h-[520px] xl:h-[560px] min-h-[280px] max-h-[600px] overflow-hidden select-none"
+   657→      onMouseEnter={pause}
+   658→      onMouseLeave={resume}
+   659→      onTouchStart={onTouchStart}
+   660→      onTouchEnd={onTouchEnd}
+   661→    >
+   662→      {/* Slides */}
+   663→      {heroSlides.map((s, i) => (
+   664→        <div
+   665→          key={i}
+   666→          className="absolute inset-0 transition-opacity duration-700 ease-in-out"
+   667→          style={{ opacity: i === current ? 1 : 0, zIndex: i === current ? 1 : 0 }}
+   668→        >
+   669→          <img
+   670→            src={s.image}
+   671→            alt={s.title}
+   672→            className="w-full h-full object-cover"
+   673→            style={{ objectPosition: s.objectPosition }}
+   674→            loading={i === 0 ? 'eager' : 'lazy'}
+   675→          />
+   676→        </div>
+   677→      ))}
+   678→
+   679→      {/* Dark gradient overlay */}
+   680→      <div className="absolute inset-0 bg-gradient-to-l from-black/70 via-black/50 to-transparent z-10" />
+   681→
+   682→      {/* Content */}
+   683→      <div className="absolute inset-0 z-20 flex items-center">
+   684→        <div className="max-w-7xl mx-auto w-full px-5 sm:px-8 lg:px-12">
+   685→          <AnimatePresence mode="wait">
+   686→            <motion.div
+   687→              key={current}
+   688→              initial={{ opacity: 0, y: 20 }}
+   689→              animate={{ opacity: 1, y: 0 }}
+   690→              exit={{ opacity: 0, y: -15 }}
+   691→              transition={{ duration: 0.5, ease: 'easeOut' }}
+   692→              className="max-w-xl"
+   693→            >
+   694→              <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold text-white leading-tight mb-3">
+   695→                {slide.title}
+   696→              </h1>
+   697→              <p className="text-sm sm:text-base text-white/80 leading-7 mb-6 max-w-md">
+   698→                {slide.subtitle}
+   699→              </p>
+   700→              <div className="flex flex-wrap gap-3">
+   701→                <Button
+   702→                  onClick={() => onNavigate({ type: 'category', categoryId: 0, slug: 'all' })}
+   703→                  className="bg-mersadent-accent hover:bg-mersadent-accent/90 text-white rounded-xl px-5 sm:px-6 h-10 sm:h-11 font-semibold text-sm sm:text-base"
+   704→                >
+   705→                  مشاهده تجهیزات
+   706→                  <ChevronLeft className="w-4 h-4 mr-2" />
+   707→                </Button>
+   708→                <Button
+   709→                  variant="outline"
+   710→                  onClick={() => onNavigate({ type: 'about' })}
+   711→                  className="bg-white/10 border-white/40 text-white hover:bg-white/20 hover:border-white/70 rounded-xl px-5 sm:px-6 h-10 sm:h-11 font-semibold text-sm sm:text-base backdrop-blur-sm"
+   712→                >
+   713→                  درباره ما
+   714→                </Button>
+   715→              </div>
+   716→            </motion.div>
+   717→          </AnimatePresence>
+   718→        </div>
+   719→      </div>
+   720→
+   721→      {/* Arrow buttons */}
+   722→      <button
+   723→        onClick={prev}
+   724→        className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/20 text-white flex items-center justify-center transition-colors"
+   725→        aria-label="اسلاید قبلی"
+   726→      >
+   727→        <ChevronRight className="w-5 h-5" />
+   728→      </button>
+   729→      <button
+   730→        onClick={next}
+   731→        className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/20 text-white flex items-center justify-center transition-colors"
+   732→        aria-label="اسلاید بعدی"
+   733→      >
+   734→        <ChevronLeft className="w-5 h-5" />
+   735→      </button>
+   736→
+   737→      {/* Dot indicators */}
+   738→      <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
+   739→        {heroSlides.map((_, i) => (
+   740→          <button
+   741→            key={i}
+   742→            onClick={() => goTo(i)}
+   743→            className={`rounded-full transition-all duration-300 ${
+   744→              i === current
+   745→                ? 'w-7 h-2.5 bg-mersadent-accent'
+   746→                : 'w-2.5 h-2.5 bg-white/50 hover:bg-white/80'
+   747→            }`}
+   748→            aria-label={`اسلاید ${i + 1}`}
+   749→          />
+   750→        ))}
+   751→      </div>
+   752→    </section>
+   753→  );
+   754→}
+   755→
+   756→// ============================================================
+   757→// HOMEPAGE
+   758→// ============================================================
+   759→function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
+   760→  const [categories, setCategories] = useState<Category[]>([]);
+   761→  const [featured, setFeatured] = useState<Product[]>([]);
+   762→  const [brands, setBrands] = useState<Brand[]>([]);
+   763→  const [totalBrandCount, setTotalBrandCount] = useState(0);
+   764→  const [loading, setLoading] = useState(true);
+   765→
+   766→  useEffect(() => {
+   767→    Promise.all([
+   768→      fetch('/api/categories').then(r => r.json()),
+   769→      fetch('/api/featured').then(r => r.json()),
+   770→      fetch('/api/brands').then(r => r.json()),
+   771→      fetch('/api/brands?all=true').then(r => r.json()).catch(() => []),
+   772→    ])
+   773→      .then(([cats, feat, brs, allBrands]) => {
+   774→        setCategories(cats);
+   775→        setFeatured(feat);
+   776→        setBrands(brs);
+   777→        setTotalBrandCount(Array.isArray(allBrands) ? allBrands.length : brs.length);
+   778→        setLoading(false);
+   779→      })
+   780→      .catch(() => setLoading(false));
+   781→  }, []);
+   782→
+   783→  return (
+   784→    <div className="flex flex-col gap-8 pb-8">
+   785→      {/* ===== HERO SLIDER ===== */}
+   786→      <HeroSlider onNavigate={onNavigate} />
+   787→
+   788→      {/* ===== MAIN CATEGORIES ===== */}
+   789→      <section className="max-w-7xl mx-auto px-4 sm:px-6">
+   790→        <div className="flex items-center justify-between mb-4">
+   791→          <div>
+   792→            <h2 className="text-base sm:text-lg font-bold text-mersadent-dark">دسته‌بندی محصولات</h2>
+   793→          </div>
+   794→          <Button
+   795→            variant="ghost"
+   796→            onClick={() => onNavigate({ type: 'category', categoryId: 0, slug: 'all' })}
+   797→            className="text-mersadent-accent text-sm"
+   798→          >
+   799→            مشاهده همه
+   800→            <ChevronLeft className="w-4 h-4 mr-1" />
+   801→          </Button>
+   802→        </div>
+   803→
+   804→        {loading ? (
+   805→          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+   806→            {Array.from({ length: 7 }).map((_, i) => (
+   807→              <Skeleton key={i} className="h-24 rounded-xl" />
+   808→            ))}
+   809→          </div>
+   810→        ) : (
+   811→          <motion.div
+   812→            variants={staggerContainer}
+   813→            initial="initial"
+   814→            animate="animate"
+   815→            className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-2.5"
+   816→          >
+   817→            {categories.map((cat) => (
+   818→              <motion.button
+   819→                key={cat.id}
+   820→                variants={staggerItem}
+   821→                whileHover={{ scale: 1.03 }}
+   822→                whileTap={{ scale: 0.97 }}
+   823→                onClick={() => onNavigate({
+   824→                  type: 'category',
+   825→                  categoryId: cat.id,
+   826→                  slug: cat.slug,
+   827→                })}
+   828→                className="flex flex-col items-center gap-2 p-3 sm:p-4 bg-white rounded-xl border border-gray-100 hover:border-mersadent-accent/30 hover:shadow-md transition-all group"
+   829→              >
+   830→                <div className="p-2.5 rounded-xl bg-mersadent-bg group-hover:bg-mersadent-accent/10 text-mersadent-dark group-hover:text-mersadent-accent transition-colors">
+   831→                  {getCategoryIcon(cat.slug)}
+   832→                </div>
+   833→                <div className="text-center">
+   834→                  <span className="text-[11px] sm:text-xs font-semibold text-mersadent-dark block">{cat.name}</span>
+   835→                  <span className="text-[9px] sm:text-[10px] text-gray-400 mt-0.5 block">{cat.children.length} زیردسته</span>
+   836→                </div>
+   837→              </motion.button>
+   838→            ))}
+   839→          </motion.div>
+   840→        )}
+   841→      </section>
+   842→
+   843→      {/* ===== FEATURED PRODUCTS ===== */}
+   844→      {featured.length > 0 && (
+   845→        <section className="max-w-7xl mx-auto px-4 sm:px-6">
+   846→          <div className="flex items-center justify-between mb-4">
+   847→            <h2 className="text-base sm:text-lg font-bold text-mersadent-dark">محصولات ویژه</h2>
+   848→          </div>
+   849→          <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 -mx-4 px-4 sm:mx-0 sm:px-0">
+   850→            {featured.map((p) => (
+   851→              <div key={p.id} className="flex-shrink-0 w-44 sm:w-52">
+   852→                <ProductCard
+   853→                  product={p}
+   854→                  onClick={() => onNavigate({ type: 'product', productId: p.id })}
+   855→                />
+   856→              </div>
+   857→            ))}
+   858→          </div>
+   859→        </section>
+   860→      )}
+   861→
+   862→      {/* ===== BRANDS ===== */}
+   863→      <section className="max-w-7xl mx-auto px-4 sm:px-6">
+   864→        <div className="flex items-center justify-between mb-4">
+   865→          <h2 className="text-base sm:text-lg font-bold text-mersadent-dark">برندها</h2>
+   866→          <Button
+   867→            variant="ghost"
+   868→            onClick={() => onNavigate({ type: 'brand', brandId: 0, brandName: 'all' })}
+   869→            className="text-mersadent-accent text-sm"
+   870→          >
+   871→            همه
+   872→            <ChevronLeft className="w-3.5 h-3.5 mr-0.5" />
+   873→          </Button>
+   874→        </div>
+   875→
+   876→        {loading ? (
+   877→          <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-7 gap-2">
+   878→            {Array.from({ length: 14 }).map((_, i) => (
+   879→              <Skeleton key={i} className="h-16 rounded-xl" />
+   880→            ))}
+   881→          </div>
+   882→        ) : (
+   883→          <motion.div
+   884→            variants={staggerContainer}
+   885→            initial="initial"
+   886→            animate="animate"
+   887→            className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-7 gap-2"
+   888→          >
+   889→            {brands.map((b) => (
+   890→              <motion.button
+   891→                key={b.id}
+   892→                variants={staggerItem}
+   893→                whileHover={{ scale: 1.04 }}
+   894→                onClick={() => onNavigate({
+   895→                  type: 'brand',
+   896→                  brandId: b.id,
+   897→                  brandName: b.name,
+   898→                })}
+   899→                className="flex flex-col items-center justify-center gap-1.5 p-2.5 bg-white rounded-xl border border-gray-100 hover:border-mersadent-accent/30 hover:shadow-sm transition-all group"
+   900→              >
+   901→                {b.logo ? (
+   902→                  <img src={b.logo} alt={b.name} className="w-6 h-6 object-contain" />
+   903→                ) : (
+   904→                  <Package className="w-5 h-5 text-gray-300 group-hover:text-mersadent-accent transition-colors" />
+   905→                )}
+   906→                <span className="text-[10px] sm:text-xs font-semibold text-mersadent-dark truncate w-full text-center">{b.name}</span>
+   907→              </motion.button>
+   908→            ))}
+   909→            {/* View All Brands */}
+   910→            <motion.button
+   911→              variants={staggerItem}
+   912→              whileHover={{ scale: 1.04 }}
+   913→              onClick={() => onNavigate({ type: 'brand', brandId: 0, brandName: 'all' })}
+   914→              className="flex flex-col items-center justify-center gap-1.5 p-2.5 bg-mersadent-accent/5 rounded-xl border-2 border-dashed border-mersadent-accent/30 hover:border-mersadent-accent/60 hover:bg-mersadent-accent/10 transition-all group"
+   915→            >
+   916→              <ChevronLeft className="w-5 h-5 text-mersadent-accent" />
+   917→              <span className="text-[10px] sm:text-xs font-bold text-mersadent-accent text-center leading-tight">
+   918→                مشاهده همه
+   919→                <br />
+   920→                ({totalBrandCount} برند)
+   921→              </span>
+   922→            </motion.button>
+   923→          </motion.div>
+   924→        )}
+   925→      </section>
+   926→
+   927→      {/* ===== BLOG PREVIEW ===== */}
+   928→      <BlogPreviewSection onNavigate={onNavigate} />
+   929→
+   930→      {/* ===== CTA ===== */}
+   931→      <section className="bg-mersadent-dark text-white">
+   932→        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 text-center">
+   933→          <h2 className="text-base sm:text-lg font-bold mb-2">نیاز به مشاوره دارید؟</h2>
+   934→          <p className="text-xs sm:text-sm text-gray-400 mb-4">
+   935→            کارشناسان ما آماده راهنمایی شما هستند
+   936→          </p>
+   937→          <Button
+   938→            asChild
+   939→            className="bg-mersadent-accent hover:bg-mersadent-accent/90 text-white rounded-xl px-6 h-10 font-semibold text-sm"
+   940→          >
+   941→            <a href="tel:02112345678">
+   942→              <Phone className="w-4 h-4 ml-1.5" />
+   943→              تماس با ما
+   944→            </a>
+   945→          </Button>
+   946→        </div>
+   947→      </section>
+   948→    </div>
+   949→  );
+   950→}
+   951→
+   952→// ============================================================
+   953→// CATEGORY ALL PAGE (shows all categories with subcategories)
+   954→// ============================================================
+   955→function CategoryAllPage({ categories, onNavigate }: { categories: Category[]; onNavigate: (view: PageView) => void }) {
+   956→  return (
+   957→    <motion.div {...fadeIn} className="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
+   958→      <Breadcrumb className="mb-6">
+   959→        <BreadcrumbList>
+   960→          <BreadcrumbItem>
+   961→            <BreadcrumbLink onClick={() => onNavigate({ type: 'home' })} className="cursor-pointer flex items-center gap-1 text-sm">
+   962→              <Home className="w-3.5 h-3.5" />
+   963→              خانه
+   964→            </BreadcrumbLink>
+   965→          </BreadcrumbItem>
+   966→          <BreadcrumbSeparator />
+   967→          <BreadcrumbItem>
+   968→            <BreadcrumbPage>دسته‌بندی‌ها</BreadcrumbPage>
+   969→          </BreadcrumbItem>
+   970→        </BreadcrumbList>
+   971→      </Breadcrumb>
+   972→
+   973→      <h1 className="text-xl sm:text-2xl font-bold text-mersadent-dark mb-8">همه دسته‌بندی‌ها</h1>
+   974→
+   975→      <div className="flex flex-col gap-6">
+   976→        {categories.map((cat) => (
+   977→          <div key={cat.id} className="bg-white rounded-2xl border border-gray-100 p-5 sm:p-6">
+   978→            <div className="flex items-center gap-3 mb-4">
+   979→              <div className="p-2.5 rounded-xl bg-mersadent-accent/10 text-mersadent-accent">
+   980→                {getCategoryIcon(cat.slug)}
+   981→              </div>
+   982→              <div>
+   983→                <h2 className="text-base sm:text-lg font-bold text-mersadent-dark">{cat.name}</h2>
+   984→                <p className="text-xs text-gray-400">{cat.productCount} محصول</p>
+   985→              </div>
+   986→            </div>
+   987→            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+   988→              {cat.children.map((child) => (
+   989→                <button
+   990→                  key={child.id}
+   991→                  onClick={() => onNavigate({
+   992→                    type: 'category',
+   993→                    categoryId: child.id,
+   994→                    slug: child.slug,
+   995→                    parentName: cat.name,
+   996→                    parentSlug: cat.slug,
+   997→                  })}
+   998→                  className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-mersadent-bg hover:bg-mersadent-accent/10 transition-colors text-sm text-gray-600 hover:text-mersadent-accent group"
+   999→                >
+  1000→                  <span>{child.name}</span>
+  1001→                  <span className="flex items-center gap-1 text-xs text-gray-400">
+  1002→                    <ChevronLeft className="w-3.5 h-3.5 group-hover:text-mersadent-accent" />
+  1003→                    {child.productCount}
+  1004→                  </span>
+  1005→                </button>
+  1006→              ))}
+  1007→            </div>
+  1008→          </div>
+  1009→        ))}
+  1010→      </div>
+  1011→    </motion.div>
+  1012→  );
+  1013→}
+  1014→
+  1015→// ============================================================
+  1016→// CATEGORY PRODUCTS PAGE
+  1017→// ============================================================
+  1018→function CategoryPage({
+  1019→  view,
+  1020→  onNavigate,
+  1021→  categories
+  1022→}: {
+  1023→  view: Extract<PageView, { type: 'category' }>;
+  1024→  onNavigate: (view: PageView) => void;
+  1025→  categories: Category[];
+  1026→}) {
+  1027→  const [products, setProducts] = useState<Product[]>([]);
+  1028→  const [total, setTotal] = useState(0);
+  1029→  const [page, setPage] = useState(1);
+  1030→  const [loading, setLoading] = useState(true);
+  1031→  const [brands, setBrands] = useState<Brand[]>([]);
+  1032→  const [selectedBrands, setSelectedBrands] = useState<number[]>([]);
+  1033→  const [priceRange, setPriceRange] = useState<[number, number]>([0, 100000000]);
+  1034→  const [sliderValue, setSliderValue] = useState<[number, number]>([0, 100000000]);
+  1035→  const [maxPrice, setMaxPrice] = useState(100000000);
+  1036→  const [availabilityFilter, setAvailabilityFilter] = useState<string>('');
+  1037→  const [sort, setSort] = useState('newest');
+  1038→  const [filterOpen, setFilterOpen] = useState(false);
+  1039→  const sliderTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  1040→
+  1041→  const PER_PAGE = 12;
+  1042→
+  1043→  const fetchProducts = useCallback(async () => {
+  1044→    if (view.categoryId === 0) return;
+  1045→    setLoading(true);
+  1046→    const params = new URLSearchParams({
+  1047→      categoryId: String(view.categoryId),
+  1048→      page: String(page),
+  1049→      limit: String(PER_PAGE),
+  1050→      sort,
+  1051→    });
+  1052→    if (selectedBrands.length > 0) params.set('brandId', selectedBrands.join(','));
+  1053→    if (priceRange[0] > 0) params.set('minPrice', String(priceRange[0]));
+  1054→    if (priceRange[1] < maxPrice) params.set('maxPrice', String(priceRange[1]));
+  1055→    if (availabilityFilter) params.set('availability', availabilityFilter);
+  1056→
+  1057→    try {
+  1058→      const res = await fetch(`/api/products?${params}`);
+  1059→      const data = await res.json();
+  1060→      setProducts(data.products || []);
+  1061→      setTotal(data.total || 0);
+  1062→    } catch {
+  1063→      setProducts([]);
+  1064→      setTotal(0);
+  1065→    }
+  1066→    setLoading(false);
+  1067→  }, [view.categoryId, page, selectedBrands, priceRange, availabilityFilter, sort, maxPrice]);
+  1068→
+  1069→  // Cleanup debounce timer on unmount
+  1070→  useEffect(() => {
+  1071→    return () => { if (sliderTimerRef.current) clearTimeout(sliderTimerRef.current); };
+  1072→  }, []);
+  1073→
+  1074→  useEffect(() => {
+  1075→    if (view.categoryId === 0) return;
+  1076→    // Fetch brands for this category
+  1077→    fetch(`/api/brands?categoryId=${view.categoryId}`)
+  1078→      .then(r => r.json())
+  1079→      .then((data: Brand[]) => {
+  1080→        setBrands(data);
+  1081→      })
+  1082→      .catch(() => {});
+  1083→  }, [view.categoryId]);
+  1084→
+  1085→  useEffect(() => {
+  1086→    fetchProducts();
+  1087→  }, [fetchProducts]);
+  1088→
+  1089→  // Find max price on first load
+  1090→  useEffect(() => {
+  1091→    if (view.categoryId === 0) return;
+  1092→    fetch(`/api/products?categoryId=${view.categoryId}&limit=1&sort=price-desc`)
+  1093→      .then(r => r.json())
+  1094→      .then(data => {
+  1095→        if (data.products?.[0]?.price) {
+  1096→          const mp = Math.ceil(data.products[0].price / 1000000) * 1000000;
+  1097→          setMaxPrice(mp);
+  1098→          setPriceRange([0, mp]);
+  1099→          setSliderValue([0, mp]);
+  1100→        }
+  1101→      })
+  1102→      .catch(() => {});
+  1103→  }, [view.categoryId]);
+  1104→
+  1105→  const handleSliderChange = (val: number[]) => {
+  1106→    const range = val as [number, number];
+  1107→    setSliderValue(range);
+  1108→    if (sliderTimerRef.current) clearTimeout(sliderTimerRef.current);
+  1109→    sliderTimerRef.current = setTimeout(() => {
+  1110→      setPriceRange(range);
+  1111→      setPage(1);
+  1112→    }, 400);
+  1113→  };
+  1114→
+  1115→  const clearFilters = () => {
+  1116→    setSelectedBrands([]);
+  1117→    setPriceRange([0, maxPrice]);
+  1118→    setSliderValue([0, maxPrice]);
+  1119→    setAvailabilityFilter('');
+  1120→    setPage(1);
+  1121→    if (sliderTimerRef.current) clearTimeout(sliderTimerRef.current);
+  1122→  };
+  1123→
+  1124→  const totalPages = Math.ceil(total / PER_PAGE);
+  1125→
+  1126→  // "All categories" page
+  1127→  if (view.categoryId === 0) {
+  1128→    return <CategoryAllPage categories={categories} onNavigate={onNavigate} />;
+  1129→  }
+  1130→
+  1131→  const categoryName = (() => {
+  1132→    const cat = categories.find(c => c.id === view.categoryId);
+  1133→    if (cat) return cat.name;
+  1134→    for (const c of categories) {
+  1135→      const sub = c.children.find(ch => ch.id === view.categoryId);
+  1136→      if (sub) return sub.name;
+  1137→    }
+  1138→    return view.slug;
+  1139→  })();
+  1140→
+  1141→  const renderFilterContent = () => (
+  1142→    <div className="flex flex-col gap-6">
+  1143→      {/* Brands */}
+  1144→      <div>
+  1145→        <h3 className="text-sm font-bold text-mersadent-dark mb-3">برند</h3>
+  1146→        <div className="flex flex-col gap-2 max-h-48 overflow-y-auto">
+  1147→          {brands.map(b => {
+  1148→            const isActive = selectedBrands.includes(b.id);
+  1149→            return (
+  1150→              <button
+  1151→                key={b.id}
+  1152→                type="button"
+  1153→                onClick={() => {
+  1154→                  if (isActive) {
+  1155→                    setSelectedBrands(prev => prev.filter(id => id !== b.id));
+  1156→                  } else {
+  1157→                    setSelectedBrands(prev => [...prev, b.id]);
+  1158→                  }
+  1159→                  setPage(1);
+  1160→                }}
+  1161→                className="flex items-center gap-2 cursor-pointer group w-full text-right"
+  1162→              >
+  1163→                <span
+  1164→                  className={`w-4 h-4 rounded-[4px] border-2 flex items-center justify-center shrink-0 transition-all ${
+  1165→                    isActive
+  1166→                      ? 'bg-[#2FC4C9] border-[#2FC4C9]'
+  1167→                      : 'border-gray-300 group-hover:border-[#2FC4C9]/50'
+  1168→                  }`}
+  1169→                >
+  1170→                  {isActive && (
+  1171→                    <svg className="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+  1172→                      <polyline points="20 6 9 17 4 12" />
+  1173→                    </svg>
+  1174→                  )}
+  1175→                </span>
+  1176→                <span className={`text-sm transition-colors ${isActive ? 'text-mersadent-dark font-medium' : 'text-gray-600 group-hover:text-mersadent-dark'}`}>
+  1177→                  {b.name}
+  1178→                </span>
+  1179→                <span className="text-xs text-gray-400 mr-auto">({b._count.products})</span>
+  1180→              </button>
+  1181→            );
+  1182→          })}
+  1183→        </div>
+  1184→      </div>
+  1185→
+  1186→      <Separator />
+  1187→
+  1188→      {/* Price Range */}
+  1189→      <div>
+  1190→        <h3 className="text-sm font-bold text-mersadent-dark mb-3">محدوده قیمت</h3>
+  1191→        <Slider
+  1192→          value={sliderValue}
+  1193→          onValueChange={handleSliderChange}
+  1194→          min={0}
+  1195→          max={maxPrice}
+  1196→          step={500000}
+  1197→          className="mb-2"
+  1198→        />
+  1199→        <div className="flex justify-between text-xs text-gray-500">
+  1200→          <span>{formatPrice(sliderValue[0])}</span>
+  1201→          <span>{formatPrice(sliderValue[1])}</span>
+  1202→        </div>
+  1203→      </div>
+  1204→
+  1205→      <Separator />
+  1206→
+  1207→      {/* Availability */}
+  1208→      <div>
+  1209→        <h3 className="text-sm font-bold text-mersadent-dark mb-3">وضعیت موجودی</h3>
+  1210→        <div className="flex flex-col gap-2">
+  1211→          {[
+  1212→            { value: '', label: 'همه' },
+  1213→            { value: 'in_stock', label: 'موجود' },
+  1214→            { value: 'out_of_stock', label: 'ناموجود' },
+  1215→          ].map(opt => (
+  1216→            <label key={opt.value} className="flex items-center gap-2 cursor-pointer">
+  1217→              <input
+  1218→                type="radio"
+  1219→                name="availability"
+  1220→                value={opt.value}
+  1221→                checked={availabilityFilter === opt.value}
+  1222→                onChange={(e) => {
+  1223→                  setAvailabilityFilter(e.target.value);
+  1224→                  setPage(1);
+  1225→                }}
+  1226→                className="accent-mersadent-accent"
+  1227→              />
+  1228→              <span className="text-sm text-gray-600">{opt.label}</span>
+  1229→            </label>
+  1230→          ))}
+  1231→        </div>
+  1232→      </div>
+  1233→
+  1234→      <Button
+  1235→        variant="outline"
+  1236→        onClick={clearFilters}
+  1237→        className="mt-2 text-sm border-mersadent-accent/30 text-mersadent-accent hover:bg-mersadent-accent/5"
+  1238→      >
+  1239→        <RotateCcw className="w-3.5 h-3.5 ml-1" />
+  1240→        پاک کردن فیلترها
+  1241→      </Button>
+  1242→    </div>
+  1243→  );
+  1244→
+  1245→  return (
+  1246→    <motion.div {...fadeIn} className="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
+  1247→      {/* Breadcrumb */}
+  1248→      <Breadcrumb className="mb-6">
+  1249→        <BreadcrumbList>
+  1250→          <BreadcrumbItem>
+  1251→            <BreadcrumbLink onClick={() => onNavigate({ type: 'home' })} className="cursor-pointer flex items-center gap-1 text-sm">
+  1252→              <Home className="w-3.5 h-3.5" />
+  1253→              خانه
+  1254→            </BreadcrumbLink>
+  1255→          </BreadcrumbItem>
+  1256→          {view.parentName && (
+  1257→            <>
+  1258→              <BreadcrumbSeparator />
+  1259→              <BreadcrumbItem>
+  1260→                <BreadcrumbLink
+  1261→                  onClick={() => onNavigate({
+  1262→                    type: 'category',
+  1263→                    categoryId: categories.find(c => c.name === view.parentName)?.id || 0,
+  1264→                    slug: view.parentSlug || '',
+  1265→                  })}
+  1266→                  className="cursor-pointer text-sm"
+  1267→                >
+  1268→                  {view.parentName}
+  1269→                </BreadcrumbLink>
+  1270→              </BreadcrumbItem>
+  1271→            </>
+  1272→          )}
+  1273→          <BreadcrumbSeparator />
+  1274→          <BreadcrumbItem>
+  1275→            <BreadcrumbPage>{categoryName}</BreadcrumbPage>
+  1276→          </BreadcrumbItem>
+  1277→        </BreadcrumbList>
+  1278→      </Breadcrumb>
+  1279→
+  1280→      {/* Title row */}
+  1281→      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+  1282→        <h1 className="text-xl sm:text-2xl font-bold text-mersadent-dark">{categoryName}</h1>
+  1283→        <div className="flex items-center gap-2">
+  1284→          <span className="text-sm text-gray-400">{total} محصول</span>
+  1285→          {/* Mobile filter trigger */}
+  1286→          <div className="sm:hidden">
+  1287→            <Drawer open={filterOpen} onOpenChange={setFilterOpen}>
+  1288→              <DrawerTrigger asChild>
+  1289→                <Button variant="outline" size="sm" className="gap-1.5">
+  1290→                  <SlidersHorizontal className="w-4 h-4" />
+  1291→                  فیلتر
+  1292→                </Button>
+  1293→              </DrawerTrigger>
+  1294→              <DrawerContent>
+  1295→                <DrawerHeader className="border-b border-gray-100">
+  1296→                  <DrawerTitle>فیلتر محصولات</DrawerTitle>
+  1297→                </DrawerHeader>
+  1298→                <div className="p-4 max-h-[60vh] overflow-y-auto">
+  1299→                  {renderFilterContent()}
+  1300→                </div>
+  1301→                <DrawerFooter className="border-t border-gray-100">
+  1302→                  <DrawerClose asChild>
+  1303→                    <Button className="bg-mersadent-accent text-white">اعمال فیلتر</Button>
+  1304→                  </DrawerClose>
+  1305→                </DrawerFooter>
+  1306→              </DrawerContent>
+  1307→            </Drawer>
+  1308→          </div>
+  1309→          <Select value={sort} onValueChange={(v) => { setSort(v); setPage(1); }}>
+  1310→            <SelectTrigger className="w-36 h-9 text-sm">
+  1311→              <SelectValue />
+  1312→            </SelectTrigger>
+  1313→            <SelectContent>
+  1314→              <SelectItem value="newest">جدیدترین</SelectItem>
+  1315→              <SelectItem value="price-asc">ارزان‌ترین</SelectItem>
+  1316→              <SelectItem value="price-desc">گران‌ترین</SelectItem>
+  1317→              <SelectItem value="name">الفبایی</SelectItem>
+  1318→            </SelectContent>
+  1319→          </Select>
+  1320→        </div>
+  1321→      </div>
+  1322→
+  1323→      <div className="flex gap-6">
+  1324→        {/* Desktop Sidebar */}
+  1325→        <aside className="hidden sm:block w-56 flex-shrink-0">
+  1326→          <div className="sticky top-20 bg-white rounded-2xl border border-gray-100 p-5">
+  1327→            <h2 className="text-sm font-bold text-mersadent-dark mb-4 flex items-center gap-2">
+  1328→              <Filter className="w-4 h-4" />
+  1329→              فیلترها
+  1330→            </h2>
+  1331→            {renderFilterContent()}
+  1332→          </div>
+  1333→        </aside>
+  1334→
+  1335→        {/* Product grid */}
+  1336→        <div className="flex-1 min-w-0">
+  1337→          {loading ? (
+  1338→            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+  1339→              {Array.from({ length: 8 }).map((_, i) => (
+  1340→                <Skeleton key={i} className="h-64 rounded-xl" />
+  1341→              ))}
+  1342→            </div>
+  1343→          ) : products.length === 0 ? (
+  1344→            <div className="flex flex-col items-center justify-center py-20 text-center">
+  1345→              <Package className="w-16 h-16 text-gray-200 mb-4" />
+  1346→              <h3 className="text-lg font-semibold text-gray-400 mb-2">محصولی یافت نشد</h3>
+  1347→              <p className="text-sm text-gray-400">فیلترهای خود را تغییر دهید</p>
+  1348→            </div>
+  1349→          ) : (
+  1350→            <>
+  1351→              <motion.div
+  1352→                variants={staggerContainer}
+  1353→                initial="initial"
+  1354→                animate="animate"
+  1355→                className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+  1356→              >
+  1357→                {products.map(p => (
+  1358→                  <motion.div key={p.id} variants={staggerItem}>
+  1359→                    <ProductCard
+  1360→                      product={p}
+  1361→                      onClick={() => onNavigate({ type: 'product', productId: p.id })}
+  1362→                    />
+  1363→                  </motion.div>
+  1364→                ))}
+  1365→              </motion.div>
+  1366→
+  1367→              {/* Pagination */}
+  1368→              {totalPages > 1 && (
+  1369→                <div className="flex items-center justify-center gap-2 mt-8">
+  1370→                  <Button
+  1371→                    variant="outline"
+  1372→                    size="sm"
+  1373→                    disabled={page === 1}
+  1374→                    onClick={() => setPage(p => p - 1)}
+  1375→                    className="gap-1"
+  1376→                  >
+  1377→                    <ChevronRight className="w-4 h-4" />
+  1378→                    قبلی
+  1379→                  </Button>
+  1380→                  {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+  1381→                    let pageNum: number;
+  1382→                    if (totalPages <= 5) {
+  1383→                      pageNum = i + 1;
+  1384→                    } else if (page <= 3) {
+  1385→                      pageNum = i + 1;
+  1386→                    } else if (page >= totalPages - 2) {
+  1387→                      pageNum = totalPages - 4 + i;
+  1388→                    } else {
+  1389→                      pageNum = page - 2 + i;
+  1390→                    }
+  1391→                    return (
+  1392→                      <Button
+  1393→                        key={pageNum}
+  1394→                        variant={page === pageNum ? 'default' : 'outline'}
+  1395→                        size="sm"
+  1396→                        onClick={() => setPage(pageNum)}
+  1397→                        className={page === pageNum ? 'bg-mersadent-accent hover:bg-mersadent-accent/90 text-white' : 'w-9 h-9 p-0'}
+  1398→                      >
+  1399→                        {new Intl.NumberFormat('fa-IR').format(pageNum)}
+  1400→                      </Button>
+  1401→                    );
+  1402→                  })}
+  1403→                  <Button
+  1404→                    variant="outline"
+  1405→                    size="sm"
+  1406→                    disabled={page === totalPages}
+  1407→                    onClick={() => setPage(p => p + 1)}
+  1408→                    className="gap-1"
+  1409→                  >
+  1410→                    بعدی
+  1411→                    <ChevronLeft className="w-4 h-4" />
+  1412→                  </Button>
+  1413→                </div>
+  1414→              )}
+  1415→            </>
+  1416→          )}
+  1417→        </div>
+  1418→      </div>
+  1419→    </motion.div>
+  1420→  );
+  1421→}
+  1422→
+  1423→// ============================================================
+  1424→// BRAND ALL PAGE
+  1425→// ============================================================
+  1426→function BrandAllPage({ brands, onNavigate }: { brands: Brand[]; onNavigate: (view: PageView) => void }) {
+  1427→  return (
+  1428→    <motion.div {...fadeIn} className="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
+  1429→      <Breadcrumb className="mb-6">
+  1430→        <BreadcrumbList>
+  1431→          <BreadcrumbItem>
+  1432→            <BreadcrumbLink onClick={() => onNavigate({ type: 'home' })} className="cursor-pointer flex items-center gap-1 text-sm">
+  1433→              <Home className="w-3.5 h-3.5" />
+  1434→              خانه
+  1435→            </BreadcrumbLink>
+  1436→          </BreadcrumbItem>
+  1437→          <BreadcrumbSeparator />
+  1438→          <BreadcrumbItem>
+  1439→            <BreadcrumbPage>برندها</BreadcrumbPage>
+  1440→          </BreadcrumbItem>
+  1441→        </BreadcrumbList>
+  1442→      </Breadcrumb>
+  1443→
+  1444→      <h1 className="text-xl sm:text-2xl font-bold text-mersadent-dark mb-8">همه برندها</h1>
+  1445→
+  1446→      <motion.div
+  1447→        variants={staggerContainer}
+  1448→        initial="initial"
+  1449→        animate="animate"
+  1450→        className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"
+  1451→      >
+  1452→        {brands.map(b => (
+  1453→          <motion.button
+  1454→            key={b.id}
+  1455→            variants={staggerItem}
+  1456→            whileHover={{ scale: 1.04 }}
+  1457→            whileTap={{ scale: 0.96 }}
+  1458→            onClick={() => onNavigate({ type: 'brand', brandId: b.id, brandName: b.name })}
+  1459→            className="flex flex-col items-center justify-center gap-3 p-5 bg-white rounded-2xl border border-gray-100 hover:border-mersadent-accent/30 hover:shadow-lg transition-all group"
+  1460→          >
+  1461→            <div className="w-16 h-16 rounded-full bg-mersadent-bg flex items-center justify-center group-hover:bg-mersadent-accent/10 transition-colors overflow-hidden">
+  1462→              {b.logo ? (
+  1463→                <img src={b.logo} alt={b.name} className="w-full h-full object-contain p-1.5" />
+  1464→              ) : (
+  1465→                <Package className="w-8 h-8 text-gray-300 group-hover:text-mersadent-accent transition-colors" />
+  1466→              )}
+  1467→            </div>
+  1468→            <div className="text-center">
+  1469→              <span className="text-sm font-bold text-mersadent-dark block">{b.name}</span>
+  1470→              <span className="text-xs text-gray-400 mt-0.5 block">{b._count.products} محصول</span>
+  1471→            </div>
+  1472→          </motion.button>
+  1473→        ))}
+  1474→      </motion.div>
+  1475→    </motion.div>
+  1476→  );
+  1477→}
+  1478→
+  1479→// ============================================================
+  1480→// BRAND PRODUCTS PAGE
+  1481→// ============================================================
+  1482→function BrandPage({
+  1483→  view,
+  1484→  onNavigate
+  1485→}: {
+  1486→  view: Extract<PageView, { type: 'brand' }>;
+  1487→  onNavigate: (view: PageView) => void;
+  1488→}) {
+  1489→  const [products, setProducts] = useState<Product[]>([]);
+  1490→  const [total, setTotal] = useState(0);
+  1491→  const [page, setPage] = useState(1);
+  1492→  const [loading, setLoading] = useState(true);
+  1493→
+  1494→  const PER_PAGE = 12;
+  1495→
+  1496→  useEffect(() => {
+  1497→    if (view.brandId === 0) return;
+  1498→    setLoading(true);
+  1499→    fetch(`/api/products?brandId=${view.brandId}&page=${page}&limit=${PER_PAGE}`)
+  1500→      .then(r => r.json())
+  1501→      .then(data => {
+  1502→        setProducts(data.products || []);
+  1503→        setTotal(data.total || 0);
+  1504→        setLoading(false);
+  1505→      })
+  1506→      .catch(() => setLoading(false));
+  1507→  }, [view.brandId, page]);
+  1508→
+  1509→  const totalPages = Math.ceil(total / PER_PAGE);
+  1510→
+  1511→  if (view.brandId === 0) return null; // handled by parent
+  1512→
+  1513→  return (
+  1514→    <motion.div {...fadeIn} className="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
+  1515→      <Breadcrumb className="mb-6">
+  1516→        <BreadcrumbList>
+  1517→          <BreadcrumbItem>
+  1518→            <BreadcrumbLink onClick={() => onNavigate({ type: 'home' })} className="cursor-pointer flex items-center gap-1 text-sm">
+  1519→              <Home className="w-3.5 h-3.5" />
+  1520→              خانه
+  1521→            </BreadcrumbLink>
+  1522→          </BreadcrumbItem>
+  1523→          <BreadcrumbSeparator />
+  1524→          <BreadcrumbItem>
+  1525→            <BreadcrumbPage>{view.brandName}</BreadcrumbPage>
+  1526→          </BreadcrumbItem>
+  1527→        </BreadcrumbList>
+  1528→      </Breadcrumb>
+  1529→
+  1530→      <div className="flex items-center gap-4 mb-8">
+  1531→        <div className="w-14 h-14 rounded-full bg-mersadent-bg flex items-center justify-center">
+  1532→          <Package className="w-7 h-7 text-mersadent-accent" />
+  1533→        </div>
+  1534→        <div>
+  1535→          <h1 className="text-xl sm:text-2xl font-bold text-mersadent-dark">{view.brandName}</h1>
+  1536→          <p className="text-sm text-gray-400">{total} محصول</p>
+  1537→        </div>
+  1538→      </div>
+  1539→
+  1540→      {loading ? (
+  1541→        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+  1542→          {Array.from({ length: 8 }).map((_, i) => (
+  1543→            <Skeleton key={i} className="h-64 rounded-xl" />
+  1544→          ))}
+  1545→        </div>
+  1546→      ) : (
+  1547→        <>
+  1548→          <motion.div
+  1549→            variants={staggerContainer}
+  1550→            initial="initial"
+  1551→            animate="animate"
+  1552→            className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+  1553→          >
+  1554→            {products.map(p => (
+  1555→              <motion.div key={p.id} variants={staggerItem}>
+  1556→                <ProductCard
+  1557→                  product={p}
+  1558→                  onClick={() => onNavigate({ type: 'product', productId: p.id })}
+  1559→                />
+  1560→              </motion.div>
+  1561→            ))}
+  1562→          </motion.div>
+  1563→
+  1564→          {totalPages > 1 && (
+  1565→            <div className="flex items-center justify-center gap-2 mt-8">
+  1566→              <Button variant="outline" size="sm" disabled={page === 1} onClick={() => setPage(p => p - 1)} className="gap-1">
+  1567→                <ChevronRight className="w-4 h-4" />
+  1568→                قبلی
+  1569→              </Button>
+  1570→              {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+  1571→                let pageNum: number;
+  1572→                if (totalPages <= 5) pageNum = i + 1;
+  1573→                else if (page <= 3) pageNum = i + 1;
+  1574→                else if (page >= totalPages - 2) pageNum = totalPages - 4 + i;
+  1575→                else pageNum = page - 2 + i;
+  1576→                return (
+  1577→                  <Button
+  1578→                    key={pageNum}
+  1579→                    variant={page === pageNum ? 'default' : 'outline'}
+  1580→                    size="sm"
+  1581→                    onClick={() => setPage(pageNum)}
+  1582→                    className={page === pageNum ? 'bg-mersadent-accent hover:bg-mersadent-accent/90 text-white' : 'w-9 h-9 p-0'}
+  1583→                  >
+  1584→                    {new Intl.NumberFormat('fa-IR').format(pageNum)}
+  1585→                  </Button>
+  1586→                );
+  1587→              })}
+  1588→              <Button variant="outline" size="sm" disabled={page === totalPages} onClick={() => setPage(p => p + 1)} className="gap-1">
+  1589→                بعدی
+  1590→                <ChevronLeft className="w-4 h-4" />
+  1591→              </Button>
+  1592→            </div>
+  1593→          )}
+  1594→        </>
+  1595→      )}
+  1596→    </motion.div>
+  1597→  );
+  1598→}
+  1599→
+  1600→// ============================================================
+  1601→// PRODUCT DETAIL PAGE
+  1602→// ============================================================
+  1603→function ProductDetailPage({
+  1604→  view,
+  1605→  onNavigate
+  1606→}: {
+  1607→  view: Extract<PageView, { type: 'product' }>;
+  1608→  onNavigate: (view: PageView) => void;
+  1609→}) {
+  1610→  const [product, setProduct] = useState<Product | null>(null);
+  1611→  const [similar, setSimilar] = useState<Product[]>([]);
+  1612→  const [loading, setLoading] = useState(true);
+  1613→  const [orderDialogOpen, setOrderDialogOpen] = useState(false);
+  1614→  const [selectedImage, setSelectedImage] = useState(0);
+  1615→
+  1616→  useEffect(() => {
+  1617→    setLoading(true);
+  1618→    fetch(`/api/products/${view.productId}`)
+  1619→      .then(r => r.json())
+  1620→      .then(data => {
+  1621→        setProduct(data.product);
+  1622→        setSimilar(data.similar || []);
+  1623→        setSelectedImage(0);
+  1624→        setLoading(false);
+  1625→      })
+  1626→      .catch(() => setLoading(false));
+  1627→  }, [view.productId]);
+  1628→
+  1629→  if (loading) {
+  1630→    return (
+  1631→      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+  1632→        <Skeleton className="h-6 w-48 mb-6" />
+  1633→        <div className="grid md:grid-cols-2 gap-8">
+  1634→          <Skeleton className="h-80 rounded-2xl" />
+  1635→          <div className="flex flex-col gap-4">
+  1636→            <Skeleton className="h-8 w-64" />
+  1637→            <Skeleton className="h-6 w-32" />
+  1638→            <Skeleton className="h-10 w-48" />
+  1639→            <Skeleton className="h-40 w-full" />
+  1640→            <Skeleton className="h-12 w-full" />
+  1641→          </div>
+  1642→        </div>
+  1643→      </div>
+  1644→    );
+  1645→  }
+  1646→
+  1647→  if (!product) {
+  1648→    return (
+  1649→      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-20 text-center">
+  1650→        <AlertCircle className="w-16 h-16 text-gray-200 mx-auto mb-4" />
+  1651→        <h2 className="text-lg font-bold text-gray-400">محصول یافت نشد</h2>
+  1652→        <Button variant="outline" onClick={() => onNavigate({ type: 'home' })} className="mt-4">
+  1653→          بازگشت به خانه
+  1654→        </Button>
+  1655→      </div>
+  1656→    );
+  1657→  }
+  1658→
+  1659→  const av = availabilityLabel(product.availability);
+  1660→  const specs: Record<string, string> = product.specs ? JSON.parse(product.specs) : {};
+  1661→
+  1662→  return (
+  1663→    <motion.div {...fadeIn} className="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
+  1664→      {/* Breadcrumb */}
+  1665→      <Breadcrumb className="mb-6">
+  1666→        <BreadcrumbList>
+  1667→          <BreadcrumbItem>
+  1668→            <BreadcrumbLink onClick={() => onNavigate({ type: 'home' })} className="cursor-pointer flex items-center gap-1 text-sm">
+  1669→              <Home className="w-3.5 h-3.5" />
+  1670→              خانه
+  1671→            </BreadcrumbLink>
+  1672→          </BreadcrumbItem>
+  1673→          {product.category.parent && (
+  1674→            <>
+  1675→              <BreadcrumbSeparator />
+  1676→              <BreadcrumbItem>
+  1677→                <BreadcrumbLink
+  1678→                  onClick={() => onNavigate({
+  1679→                    type: 'category',
+  1680→                    categoryId: product.category.parent.id,
+  1681→                    slug: product.category.parent.slug,
+  1682→                  })}
+  1683→                  className="cursor-pointer text-sm"
+  1684→                >
+  1685→                  {product.category.parent.name}
+  1686→                </BreadcrumbLink>
+  1687→              </BreadcrumbItem>
+  1688→            </>
+  1689→          )}
+  1690→          <BreadcrumbSeparator />
+  1691→          <BreadcrumbItem>
+  1692→            <BreadcrumbLink
+  1693→              onClick={() => onNavigate({
+  1694→                type: 'category',
+  1695→                categoryId: product.categoryId,
+  1696→                slug: product.category.slug,
+  1697→                parentName: product.category.parent?.name,
+  1698→                parentSlug: product.category.parent?.slug,
+  1699→              })}
+  1700→              className="cursor-pointer text-sm"
+  1701→            >
+  1702→              {product.category.name}
+  1703→            </BreadcrumbLink>
+  1704→          </BreadcrumbItem>
+  1705→          <BreadcrumbSeparator />
+  1706→          <BreadcrumbItem>
+  1707→            <BreadcrumbPage className="truncate max-w-[150px]">{product.name}</BreadcrumbPage>
+  1708→          </BreadcrumbItem>
+  1709→        </BreadcrumbList>
+  1710→      </Breadcrumb>
+  1711→
+  1712→      {/* Back button */}
+  1713→      <Button
+  1714→        variant="ghost"
+  1715→        onClick={() => window.history.length > 1 ? onNavigate({ type: 'home' }) : onNavigate({ type: 'home' })}
+  1716→        className="mb-6 gap-1.5 text-sm text-gray-500 hover:text-mersadent-dark"
+  1717→      >
+  1718→        <ChevronRight className="w-4 h-4" />
+  1719→        بازگشت
+  1720→      </Button>
+  1721→
+  1722→      <div className="grid md:grid-cols-2 gap-8">
+  1723→        {/* Image Gallery */}
+  1724→        <div className="space-y-3">
+  1725→          {/* Main image */}
+  1726→          <div className="relative bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl flex items-center justify-center aspect-square max-h-[450px] overflow-hidden">
+  1727→            {product.images && product.images.length > 0 ? (
+  1728→              <img
+  1729→                src={product.images[selectedImage].url}
+  1730→                alt={product.images[selectedImage].alt || product.name}
+  1731→                className="w-full h-full object-contain p-2"
+  1732→              />
+  1733→            ) : (
+  1734→              <Package className="w-24 h-24 text-gray-200" />
+  1735→            )}
+  1736→            {product.featured && (
+  1737→              <Badge className="absolute top-4 left-4 bg-amber-500 text-white">
+  1738→                <Star className="w-3.5 h-3.5 ml-1" />
+  1739→                ویژه
+  1740→              </Badge>
+  1741→            )}
+  1742→          </div>
+  1743→          {/* Thumbnails */}
+  1744→          {product.images && product.images.length > 1 && (
+  1745→            <div className="flex gap-2 overflow-x-auto pb-1">
+  1746→              {product.images.map((img, idx) => (
+  1747→                <button
+  1748→                  key={img.id}
+  1749→                  onClick={() => setSelectedImage(idx)}
+  1750→                  className={`flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden border-2 transition-colors ${
+  1751→                    idx === selectedImage
+  1752→                      ? 'border-mersadent-accent'
+  1753→                      : 'border-gray-200 hover:border-gray-400'
+  1754→                  }`}
+  1755→                >
+  1756→                  <img
+  1757→                    src={img.url}
+  1758→                    alt={img.alt || product.name}
+  1759→                    className="w-full h-full object-cover"
+  1760→                  />
+  1761→                </button>
+  1762→              ))}
+  1763→            </div>
+  1764→          )}
+  1765→        </div>
+  1766→
+  1767→        {/* Info */}
+  1768→        <div className="flex flex-col gap-4">
+  1769→          <div>
+  1770→            <div className="flex items-center gap-2 mb-2">
+  1771→              <Badge variant="secondary" className="text-xs">{product.brand.name}</Badge>
+  1772→              {product.model && (
+  1773→                <Badge variant="outline" className="text-xs">مدل {product.model}</Badge>
+  1774→              )}
+  1775→            </div>
+  1776→            <h1 className="text-xl sm:text-2xl font-bold text-mersadent-dark leading-9">{product.name}</h1>
+  1777→          </div>
+  1778→
+  1779→          {/* Price */}
+  1780→          <div className="flex items-center gap-3">
+  1781→            {product.price !== null ? (
+  1782→              <span className="text-2xl font-extrabold text-mersadent-dark">{formatPrice(product.price)}</span>
+  1783→            ) : (
+  1784→              <Badge className="bg-mersadent-accent/10 text-mersadent-accent border-mersadent-accent/20 px-4 py-1.5 text-sm font-semibold">
+  1785→                استعلام قیمت
+  1786→              </Badge>
+  1787→            )}
+  1788→          </div>
+  1789→
+  1790→          {/* Availability */}
+  1791→          <div className="flex items-center gap-2">
+  1792→            <span className={`text-xs px-3 py-1 rounded-full ${av.color}`}>{av.text}</span>
+  1793→          </div>
+  1794→
+  1795→          <Separator />
+  1796→
+  1797→          {/* Specs */}
+  1798→          {Object.keys(specs).length > 0 && (
+  1799→            <div>
+  1800→              <h3 className="text-sm font-bold text-mersadent-dark mb-3">مشخصات فنی</h3>
+  1801→              <div className="bg-mersadent-bg rounded-xl p-4 flex flex-col gap-2">
+  1802→                {Object.entries(specs).map(([key, val]) => (
+  1803→                  <div key={key} className="flex justify-between text-sm">
+  1804→                    <span className="text-gray-500">{key}</span>
+  1805→                    <span className="font-medium text-mersadent-dark">{val}</span>
+  1806→                  </div>
+  1807→                ))}
+  1808→              </div>
+  1809→            </div>
+  1810→          )}
+  1811→
+  1812→          {/* Category info */}
+  1813→          <div className="flex items-center gap-2 text-sm text-gray-500">
+  1814→            <span>دسته‌بندی: </span>
+  1815→            <button
+  1816→              onClick={() => onNavigate({
+  1817→                type: 'category',
+  1818→                categoryId: product.categoryId,
+  1819→                slug: product.category.slug,
+  1820→                parentName: product.category.parent?.name,
+  1821→                parentSlug: product.category.parent?.slug,
+  1822→              })}
+  1823→              className="text-mersadent-accent hover:underline"
+  1824→            >
+  1825→              {product.category.name}
+  1826→            </button>
+  1827→            {product.category.parent && (
+  1828→              <span>({product.category.parent.name})</span>
+  1829→            )}
+  1830→          </div>
+  1831→
+  1832→          {/* Actions */}
+  1833→          <div className="flex flex-col sm:flex-row gap-3 mt-2">
+  1834→            <Button
+  1835→              className="flex-1 bg-mersadent-accent hover:bg-mersadent-accent/90 text-white h-12 rounded-xl font-semibold"
+  1836→              onClick={() => setOrderDialogOpen(true)}
+  1837→            >
+  1838→              <ShoppingBag className="w-4 h-4 ml-2" />
+  1839→              ثبت سفارش / استعلام
+  1840→            </Button>
+  1841→            <Button
+  1842→              variant="outline"
+  1843→              className="flex-1 h-12 rounded-xl border-mersadent-dark/20 text-mersadent-dark hover:bg-mersadent-bg"
+  1844→            >
+  1845→              <MessageCircle className="w-4 h-4 ml-2" />
+  1846→              مشاوره فنی
+  1847→            </Button>
+  1848→          </div>
+  1849→        </div>
+  1850→      </div>
+  1851→
+  1852→      {/* Similar Products */}
+  1853→      {similar.length > 0 && (
+  1854→        <div className="mt-12">
+  1855→          <h2 className="text-lg font-bold text-mersadent-dark mb-6">محصولات مشابه</h2>
+  1856→          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+  1857→            {similar.map(p => (
+  1858→              <ProductCard
+  1859→                key={p.id}
+  1860→                product={p}
+  1861→                onClick={() => {
+  1862→                  window.scrollTo(0, 0);
+  1863→                  onNavigate({ type: 'product', productId: p.id });
+  1864→                }}
+  1865→              />
+  1866→            ))}
+  1867→          </div>
+  1868→        </div>
+  1869→      )}
+  1870→
+  1871→      {/* Order Dialog */}
+  1872→      <Dialog open={orderDialogOpen} onOpenChange={setOrderDialogOpen}>
+  1873→        <DialogContent className="max-w-md">
+  1874→          <DialogHeader>
+  1875→            <DialogTitle>ثبت سفارش / استعلام قیمت</DialogTitle>
+  1876→            <DialogDescription>
+  1877→              برای ثبت سفارش یا استعلام قیمت {product.name}، با ما تماس بگیرید.
+  1878→            </DialogDescription>
+  1879→          </DialogHeader>
+  1880→          <div className="flex flex-col gap-4 py-4">
+  1881→            <a href="tel:02112345678" className="flex items-center gap-3 p-3 bg-mersadent-bg rounded-xl hover:bg-mersadent-accent/5 transition-colors">
+  1882→              <Phone className="w-5 h-5 text-mersadent-accent" />
+  1883→              <div>
+  1884→                <p className="text-sm font-medium text-mersadent-dark">تماس تلفنی</p>
+  1885→                <p className="text-xs text-gray-500">۰۲۱-۱۲۳۴۵۶۷۸</p>
+  1886→              </div>
+  1887→            </a>
+  1888→            <div className="flex items-center gap-3 p-3 bg-mersadent-bg rounded-xl">
+  1889→              <Send className="w-5 h-5 text-mersadent-accent" />
+  1890→              <div>
+  1891→                <p className="text-sm font-medium text-mersadent-dark">پیام در واتساپ</p>
+  1892→                <p className="text-xs text-gray-500">۰۹۱۲-۱۲۳۴۵۶۷</p>
+  1893→              </div>
+  1894→            </div>
+  1895→            <div className="flex items-center gap-3 p-3 bg-mersadent-bg rounded-xl">
+  1896→              <Mail className="w-5 h-5 text-mersadent-accent" />
+  1897→              <div>
+  1898→                <p className="text-sm font-medium text-mersadent-dark">ایمیل</p>
+  1899→                <p className="text-xs text-gray-500">info@mersadent.com</p>
+  1900→              </div>
+  1901→            </div>
+  1902→          </div>
+  1903→          <Button
+  1904→            onClick={() => {
+  1905→              setOrderDialogOpen(false);
+  1906→              toast.success('درخواست شما ثبت شد. کارشناسان ما به زودی با شما تماس خواهند گرفت.');
+  1907→            }}
+  1908→            className="bg-mersadent-accent hover:bg-mersadent-accent/90 text-white"
+  1909→          >
+  1910→            <CheckCircle2 className="w-4 h-4 ml-2" />
+  1911→            ثبت درخواست
+  1912→          </Button>
+  1913→        </DialogContent>
+  1914→      </Dialog>
+  1915→    </motion.div>
+  1916→  );
+  1917→}
+  1918→
+  1919→// ============================================================
+  1920→// SEARCH RESULTS PAGE
+  1921→// ============================================================
+  1922→function SearchResultsPage({
+  1923→  query,
+  1924→  onNavigate
+  1925→}: {
+  1926→  query: string;
+  1927→  onNavigate: (view: PageView) => void;
+  1928→}) {
+  1929→  const [results, setResults] = useState<SearchResult[]>([]);
+  1930→  const [loading, setLoading] = useState(true);
+  1931→
+  1932→  useEffect(() => {
+  1933→    setLoading(true);
+  1934→    fetch(`/api/search?q=${encodeURIComponent(query)}&limit=50`)
+  1935→      .then(r => r.json())
+  1936→      .then(data => {
+  1937→        setResults(data.results || []);
+  1938→        setLoading(false);
+  1939→      })
+  1940→      .catch(() => setLoading(false));
+  1941→  }, [query]);
+  1942→
+  1943→  return (
+  1944→    <motion.div {...fadeIn} className="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
+  1945→      <Breadcrumb className="mb-6">
+  1946→        <BreadcrumbList>
+  1947→          <BreadcrumbItem>
+  1948→            <BreadcrumbLink onClick={() => onNavigate({ type: 'home' })} className="cursor-pointer flex items-center gap-1 text-sm">
+  1949→              <Home className="w-3.5 h-3.5" />
+  1950→              خانه
+  1951→            </BreadcrumbLink>
+  1952→          </BreadcrumbItem>
+  1953→          <BreadcrumbSeparator />
+  1954→          <BreadcrumbItem>
+  1955→            <BreadcrumbPage>نتایج جستجو</BreadcrumbPage>
+  1956→          </BreadcrumbItem>
+  1957→        </BreadcrumbList>
+  1958→      </Breadcrumb>
+  1959→
+  1960→      <h1 className="text-xl sm:text-2xl font-bold text-mersadent-dark mb-2">
+  1961→        نتایج جستجو برای: &ldquo;{query}&rdquo;
+  1962→      </h1>
+  1963→      <p className="text-sm text-gray-400 mb-8">{results.length} نتیجه یافت شد</p>
+  1964→
+  1965→      {loading ? (
+  1966→        <div className="flex flex-col gap-3">
+  1967→          {Array.from({ length: 5 }).map((_, i) => (
+  1968→            <Skeleton key={i} className="h-20 rounded-xl" />
+  1969→          ))}
+  1970→        </div>
+  1971→      ) : results.length === 0 ? (
+  1972→        <div className="flex flex-col items-center justify-center py-20 text-center">
+  1973→          <Search className="w-16 h-16 text-gray-200 mb-4" />
+  1974→          <h3 className="text-lg font-semibold text-gray-400 mb-2">نتیجه‌ای یافت نشد</h3>
+  1975→          <p className="text-sm text-gray-400">عبارت دیگری را جستجو کنید</p>
+  1976→        </div>
+  1977→      ) : (
+  1978→        <motion.div
+  1979→          variants={staggerContainer}
+  1980→          initial="initial"
+  1981→          animate="animate"
+  1982→          className="flex flex-col gap-3"
+  1983→        >
+  1984→          {results.map(r => (
+  1985→            <motion.div key={r.id} variants={staggerItem}>
+  1986→              <Card
+  1987→                className="cursor-pointer hover:border-mersadent-accent/30 hover:shadow-md transition-all"
+  1988→                onClick={() => onNavigate({ type: 'product', productId: r.id })}
+  1989→              >
+  1990→                <CardContent className="p-4 flex items-center gap-4">
+  1991→                  <div className="w-12 h-12 rounded-lg bg-mersadent-bg flex items-center justify-center flex-shrink-0">
+  1992→                    <Package className="w-6 h-6 text-gray-300" />
+  1993→                  </div>
+  1994→                  <div className="flex-1 min-w-0">
+  1995→                    <h3 className="text-sm font-semibold text-mersadent-dark truncate">{r.name}</h3>
+  1996→                    <div className="flex items-center gap-2 mt-1">
+  1997→                      <span className="text-xs text-gray-400">{r.brand}</span>
+  1998→                      <span className="text-xs text-gray-300">•</span>
+  1999→                      <span className="text-xs text-gray-400">{r.category}</span>
+  2000→                    </div>
+
+[showing lines 1-2000 of 2911; use offset=2001 with limit to continue reading]

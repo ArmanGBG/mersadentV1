@@ -760,6 +760,7 @@ function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [featured, setFeatured] = useState<Product[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
+  const [allBrandsList, setAllBrandsList] = useState<Brand[]>([]);
   const [totalBrandCount, setTotalBrandCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
@@ -774,6 +775,7 @@ function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
         setCategories(cats);
         setFeatured(feat);
         setBrands(brs);
+        setAllBrandsList(Array.isArray(allBrands) ? allBrands : brs);
         setTotalBrandCount(Array.isArray(allBrands) ? allBrands.length : brs.length);
         setLoading(false);
       })
@@ -2786,6 +2788,7 @@ export default function MersadentApp() {
   const [currentView, setCurrentView] = useState<PageView>({ type: 'home' });
   const [categories, setCategories] = useState<Category[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
+  const [allBrandsList, setAllBrandsList] = useState<Brand[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [adminSection, setAdminSection] = useState('dashboard');
@@ -2801,10 +2804,12 @@ export default function MersadentApp() {
     Promise.all([
       fetch('/api/categories').then(r => r.json()),
       fetch('/api/brands').then(r => r.json()),
+      fetch('/api/brands?all=true').then(r => r.json()).catch(() => []),
     ])
-      .then(([cats, brs]) => {
+      .then(([cats, brs, allBrands]) => {
         setCategories(cats);
         setBrands(brs);
+        setAllBrandsList(Array.isArray(allBrands) ? allBrands : brs);
       })
       .catch(() => {});
   }, []);
@@ -2866,7 +2871,7 @@ export default function MersadentApp() {
         return <CategoryPage view={currentView} onNavigate={navigate} categories={categories} />;
       case 'brand':
         if (currentView.brandId === 0) {
-          return <BrandAllPage brands={brands} onNavigate={navigate} />;
+          return <BrandAllPage brands={allBrandsList} onNavigate={navigate} />;
         }
         return <BrandPage view={currentView} onNavigate={navigate} />;
       case 'product':
