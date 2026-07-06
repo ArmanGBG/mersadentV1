@@ -213,13 +213,13 @@ function ProductCard({ product, onClick }: { product: Product; onClick: () => vo
         className="cursor-pointer group h-full border border-gray-100 hover:border-mersadent-accent/40 hover:shadow-lg transition-all duration-300 overflow-hidden"
         onClick={onClick}
       >
-        <CardContent className="p-4 flex flex-col gap-3">
+        <CardContent className="p-3 flex flex-col gap-2">
           {/* Image placeholder */}
           <div className="relative w-full aspect-square bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg flex items-center justify-center group-hover:from-mersadent-accent/5 group-hover:to-mersadent-accent/10 transition-colors">
-            <Package className="w-12 h-12 text-gray-300 group-hover:text-mersadent-accent/50 transition-colors" />
+            <Package className="w-10 h-10 text-gray-300 group-hover:text-mersadent-accent/50 transition-colors" />
             {product.featured && (
-              <Badge className="absolute top-2 left-2 bg-amber-500 text-white text-[10px] px-1.5 py-0">
-                <Star className="w-3 h-3 ml-0.5" />
+              <Badge className="absolute top-1.5 left-1.5 bg-amber-500 text-white text-[9px] px-1 py-0">
+                <Star className="w-2.5 h-2.5 ml-0.5" />
                 ویژه
               </Badge>
             )}
@@ -231,15 +231,15 @@ function ProductCard({ product, onClick }: { product: Product; onClick: () => vo
           </div>
 
           {/* Info */}
-          <div className="flex-1 flex flex-col gap-1.5 min-h-0">
-            <span className="text-xs text-gray-400 font-medium">{product.brand.name}</span>
-            <h3 className="text-sm font-semibold text-mersadent-dark leading-6 line-clamp-2 min-h-[3rem]">
+          <div className="flex-1 flex flex-col gap-1 min-h-0">
+            <span className="text-[10px] text-gray-400 font-medium">{product.brand.name}</span>
+            <h3 className="text-xs font-semibold text-mersadent-dark leading-5 line-clamp-2">
               {product.name}
             </h3>
           </div>
 
           {/* Price & availability */}
-          <div className="flex flex-col gap-1.5 pt-2 border-t border-gray-100">
+          <div className="flex flex-col gap-1 pt-1.5 border-t border-gray-100">
             {product.price !== null ? (
               <span className="text-sm font-bold text-mersadent-dark">
                 {formatPrice(product.price)}
@@ -341,9 +341,9 @@ function Header({
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
+    <header className="sticky top-0 z-50 bg-white border-b border-gray-200/80 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-16 gap-4">
+        <div className="flex items-center justify-between h-14 gap-4">
           {/* Logo */}
           <button
             onClick={() => onNavigate({ type: 'home' })}
@@ -585,20 +585,11 @@ function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
   }, []);
 
   return (
-    <motion.div {...fadeIn} className="flex flex-col gap-12 pb-8">
+    <div className="flex flex-col gap-8 pb-8">
       {/* ===== HERO ===== */}
       <section className="relative bg-mersadent-dark text-white overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-10 left-10 w-72 h-72 bg-mersadent-accent rounded-full blur-3xl" />
-          <div className="absolute bottom-10 right-10 w-96 h-96 bg-mersadent-accent rounded-full blur-3xl" />
-        </div>
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="max-w-2xl"
-          >
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+          <div className="max-w-2xl">
             <Badge className="bg-mersadent-accent/20 text-mersadent-accent border-mersadent-accent/30 mb-4 text-xs">
               <Award className="w-3 h-3 ml-1" />
               نماینده رسمی برندهای معتبر
@@ -627,15 +618,10 @@ function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
                 درباره ما
               </Button>
             </div>
-          </motion.div>
+          </div>
 
           {/* Trust badges */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
-            className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-4"
-          >
+          <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
               { icon: <Shield className="w-5 h-5" />, text: 'گارانتی اصالت' },
               { icon: <Truck className="w-5 h-5" />, text: 'ارسال سریع' },
@@ -647,16 +633,15 @@ function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
                 <span>{item.text}</span>
               </div>
             ))}
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* ===== MAIN CATEGORIES ===== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-lg sm:text-xl font-bold text-mersadent-dark">دسته‌بندی محصولات</h2>
-            <p className="text-sm text-gray-400 mt-1">مرور بر اساس دسته‌بندی</p>
+            <h2 className="text-base sm:text-lg font-bold text-mersadent-dark">دسته‌بندی محصولات</h2>
           </div>
           <Button
             variant="ghost"
@@ -669,9 +654,9 @@ function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3">
+          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
             {Array.from({ length: 7 }).map((_, i) => (
-              <Skeleton key={i} className="h-28 rounded-xl" />
+              <Skeleton key={i} className="h-24 rounded-xl" />
             ))}
           </div>
         ) : (
@@ -679,27 +664,27 @@ function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
             variants={staggerContainer}
             initial="initial"
             animate="animate"
-            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3"
+            className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-2.5"
           >
             {categories.map((cat) => (
               <motion.button
                 key={cat.id}
                 variants={staggerItem}
-                whileHover={{ scale: 1.04 }}
+                whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => onNavigate({
                   type: 'category',
                   categoryId: cat.id,
                   slug: cat.slug,
                 })}
-                className="flex flex-col items-center gap-3 p-4 sm:p-5 bg-white rounded-xl border border-gray-100 hover:border-mersadent-accent/30 hover:shadow-md transition-all group"
+                className="flex flex-col items-center gap-2 p-3 sm:p-4 bg-white rounded-xl border border-gray-100 hover:border-mersadent-accent/30 hover:shadow-md transition-all group"
               >
-                <div className="p-3 rounded-xl bg-mersadent-bg group-hover:bg-mersadent-accent/10 text-mersadent-dark group-hover:text-mersadent-accent transition-colors">
+                <div className="p-2.5 rounded-xl bg-mersadent-bg group-hover:bg-mersadent-accent/10 text-mersadent-dark group-hover:text-mersadent-accent transition-colors">
                   {getCategoryIcon(cat.slug)}
                 </div>
                 <div className="text-center">
-                  <span className="text-xs sm:text-sm font-semibold text-mersadent-dark block">{cat.name}</span>
-                  <span className="text-[10px] text-gray-400 mt-0.5 block">{cat.children.length} زیردسته</span>
+                  <span className="text-[11px] sm:text-xs font-semibold text-mersadent-dark block">{cat.name}</span>
+                  <span className="text-[9px] sm:text-[10px] text-gray-400 mt-0.5 block">{cat.children.length} زیردسته</span>
                 </div>
               </motion.button>
             ))}
@@ -710,48 +695,40 @@ function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
       {/* ===== FEATURED PRODUCTS ===== */}
       {featured.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="text-lg sm:text-xl font-bold text-mersadent-dark">محصولات ویژه</h2>
-              <p className="text-sm text-gray-400 mt-1">پرفروش‌ترین و محبوب‌ترین محصولات</p>
-            </div>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-base sm:text-lg font-bold text-mersadent-dark">محصولات ویژه</h2>
           </div>
-          <div className="relative">
-            <div className="flex gap-4 overflow-x-auto scrollbar-hide pb-4 -mx-4 px-4 sm:mx-0 sm:px-0">
-              {featured.map((p) => (
-                <div key={p.id} className="flex-shrink-0 w-52 sm:w-56">
-                  <ProductCard
-                    product={p}
-                    onClick={() => onNavigate({ type: 'product', productId: p.id })}
-                  />
-                </div>
-              ))}
-            </div>
+          <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 -mx-4 px-4 sm:mx-0 sm:px-0">
+            {featured.map((p) => (
+              <div key={p.id} className="flex-shrink-0 w-44 sm:w-52">
+                <ProductCard
+                  product={p}
+                  onClick={() => onNavigate({ type: 'product', productId: p.id })}
+                />
+              </div>
+            ))}
           </div>
         </section>
       )}
 
       {/* ===== BRANDS ===== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h2 className="text-lg sm:text-xl font-bold text-mersadent-dark">برندها</h2>
-            <p className="text-sm text-gray-400 mt-1">نماینده رسمی برندهای معتبر بین‌المللی</p>
-          </div>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-base sm:text-lg font-bold text-mersadent-dark">برندها</h2>
           <Button
             variant="ghost"
             onClick={() => onNavigate({ type: 'brand', brandId: 0, brandName: 'all' })}
             className="text-mersadent-accent text-sm"
           >
-            مشاهده همه
-            <ChevronLeft className="w-4 h-4 mr-1" />
+            همه
+            <ChevronLeft className="w-3.5 h-3.5 mr-0.5" />
           </Button>
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 gap-3">
+          <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-7 gap-2">
             {Array.from({ length: 14 }).map((_, i) => (
-              <Skeleton key={i} className="h-20 rounded-xl" />
+              <Skeleton key={i} className="h-16 rounded-xl" />
             ))}
           </div>
         ) : (
@@ -759,24 +736,22 @@ function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
             variants={staggerContainer}
             initial="initial"
             animate="animate"
-            className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 gap-3"
+            className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-7 gap-2"
           >
             {brands.map((b) => (
               <motion.button
                 key={b.id}
                 variants={staggerItem}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ scale: 1.04 }}
                 onClick={() => onNavigate({
                   type: 'brand',
                   brandId: b.id,
                   brandName: b.name,
                 })}
-                className="flex flex-col items-center justify-center gap-2 p-3 sm:p-4 bg-white rounded-xl border border-gray-100 hover:border-mersadent-accent/30 hover:shadow-md transition-all group min-h-[5rem]"
+                className="flex flex-col items-center justify-center gap-1.5 p-2.5 bg-white rounded-xl border border-gray-100 hover:border-mersadent-accent/30 hover:shadow-sm transition-all group"
               >
-                <Package className="w-6 h-6 text-gray-300 group-hover:text-mersadent-accent transition-colors" />
-                <span className="text-xs font-semibold text-mersadent-dark">{b.name}</span>
-                <span className="text-[10px] text-gray-400">{b._count.products} محصول</span>
+                <Package className="w-5 h-5 text-gray-300 group-hover:text-mersadent-accent transition-colors" />
+                <span className="text-[10px] sm:text-xs font-semibold text-mersadent-dark truncate w-full text-center">{b.name}</span>
               </motion.button>
             ))}
           </motion.div>
@@ -788,20 +763,20 @@ function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
 
       {/* ===== CTA ===== */}
       <section className="bg-mersadent-dark text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 text-center">
-          <h2 className="text-xl sm:text-2xl font-bold mb-3">نیاز به مشاوره دارید؟</h2>
-          <p className="text-sm text-gray-400 mb-6 max-w-md mx-auto">
-            کارشناسان ما آماده راهنمایی شما در انتخاب بهترین تجهیزات دندانپزشکی هستند
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 text-center">
+          <h2 className="text-base sm:text-lg font-bold mb-2">نیاز به مشاوره دارید؟</h2>
+          <p className="text-xs sm:text-sm text-gray-400 mb-4">
+            کارشناسان ما آماده راهنمایی شما هستند
           </p>
           <Button
-            className="bg-mersadent-accent hover:bg-mersadent-accent/90 text-white rounded-xl px-8 h-11 font-semibold"
+            className="bg-mersadent-accent hover:bg-mersadent-accent/90 text-white rounded-xl px-6 h-10 font-semibold text-sm"
           >
-            <Phone className="w-4 h-4 ml-2" />
+            <Phone className="w-4 h-4 ml-1.5" />
             تماس با ما
           </Button>
         </div>
       </section>
-    </motion.div>
+    </div>
   );
 }
 
@@ -1918,7 +1893,20 @@ function BlogPreviewSection({ onNavigate }: { onNavigate: (view: PageView) => vo
   const [posts, setPosts] = useState<BlogPostListItem[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [visible, setVisible] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) { setVisible(true); observer.disconnect(); } },
+      { rootMargin: '200px' }
+    );
+    if (containerRef.current) observer.observe(containerRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!visible) return;
     fetch('/api/blog?limit=3')
       .then(r => r.json())
       .then(data => {
@@ -1926,18 +1914,19 @@ function BlogPreviewSection({ onNavigate }: { onNavigate: (view: PageView) => vo
         setLoading(false);
       })
       .catch(() => setLoading(false));
-  }, []);
+  }, [visible]);
 
   const persianDate = (dateStr: string) => {
     return new Intl.DateTimeFormat('fa-IR', { month: 'short', day: 'numeric' }).format(new Date(dateStr));
   };
 
-  if (loading) {
+  if (!visible || loading) {
+    if (!visible) return <div ref={containerRef} className="h-4" />;
     return (
-      <section className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <section ref={containerRef} className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-56 rounded-2xl" />
+            <Skeleton key={i} className="h-48 rounded-xl" />
           ))}
         </div>
       </section>
@@ -1947,65 +1936,48 @@ function BlogPreviewSection({ onNavigate }: { onNavigate: (view: PageView) => vo
   if (posts.length === 0) return null;
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className="text-lg sm:text-xl font-bold text-mersadent-dark">مقالات آموزشی</h2>
-          <p className="text-sm text-gray-400 mt-1">آخرین آموزش‌ها و راهنمای تجهیزات دندانپزشکی</p>
-        </div>
+    <section ref={containerRef} className="max-w-7xl mx-auto px-4 sm:px-6">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-base sm:text-lg font-bold text-mersadent-dark">مقالات آموزشی</h2>
         <Button
           variant="ghost"
+          size="sm"
           onClick={() => onNavigate({ type: 'blog' })}
-          className="text-mersadent-accent text-sm"
+          className="text-mersadent-accent text-xs"
         >
           همه مقالات
-          <ChevronLeft className="w-4 h-4 mr-1" />
+          <ChevronLeft className="w-3.5 h-3.5 mr-0.5" />
         </Button>
       </div>
 
-      <motion.div
-        variants={staggerContainer}
-        initial="initial"
-        animate="animate"
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
-      >
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {posts.map((post) => (
-          <motion.div
+          <Card
             key={post.id}
-            variants={staggerItem}
-            whileHover={{ y: -4 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+            className="cursor-pointer group border border-gray-100 hover:border-mersadent-accent/40 hover:shadow-md transition-all overflow-hidden"
+            onClick={() => onNavigate({ type: 'blogPost', slug: post.slug })}
           >
-            <Card
-              className="cursor-pointer group h-full border border-gray-100 hover:border-mersadent-accent/40 hover:shadow-lg transition-all duration-300 overflow-hidden"
-              onClick={() => onNavigate({ type: 'blogPost', slug: post.slug })}
-            >
-              <div className="relative w-full aspect-[16/9] bg-gradient-to-br from-mersadent-dark/5 to-mersadent-accent/10 flex items-center justify-center">
-                <BookOpen className="w-10 h-10 text-mersadent-accent/30 group-hover:text-mersadent-accent/50 transition-colors" />
-                <Badge className="absolute top-3 right-3 bg-white/90 text-mersadent-dark text-[10px] font-medium px-2 py-0.5 shadow-sm">
-                  {post.category.name}
-                </Badge>
+            <div className="relative w-full aspect-[16/7] bg-gradient-to-br from-mersadent-dark/5 to-mersadent-accent/10 flex items-center justify-center">
+              <BookOpen className="w-8 h-8 text-mersadent-accent/30" />
+              <Badge className="absolute top-2 right-2 bg-white/90 text-mersadent-dark text-[9px] font-medium px-1.5 py-0 shadow-sm">
+                {post.category.name}
+              </Badge>
+            </div>
+            <CardContent className="p-3 flex flex-col gap-1.5">
+              <h3 className="text-xs font-bold text-mersadent-dark leading-5 line-clamp-2 group-hover:text-mersadent-accent transition-colors">
+                {post.title}
+              </h3>
+              <div className="flex items-center justify-between pt-1.5 mt-auto border-t border-gray-50">
+                <span className="text-[10px] text-gray-400 flex items-center gap-1">
+                  <Calendar className="w-2.5 h-2.5" />
+                  {persianDate(post.createdAt)}
+                </span>
+                <span className="text-[11px] text-mersadent-accent font-medium">ادامه ←</span>
               </div>
-              <CardContent className="p-4 flex flex-col gap-2">
-                <h3 className="text-sm font-bold text-mersadent-dark leading-6 line-clamp-2 min-h-[2.5rem] group-hover:text-mersadent-accent transition-colors">
-                  {post.title}
-                </h3>
-                <p className="text-xs text-gray-500 leading-5 line-clamp-2">{post.excerpt}</p>
-                <div className="flex items-center justify-between pt-2 mt-auto border-t border-gray-50">
-                  <span className="text-[11px] text-gray-400 flex items-center gap-1">
-                    <Calendar className="w-3 h-3" />
-                    {persianDate(post.createdAt)}
-                  </span>
-                  <span className="text-xs text-mersadent-accent font-medium flex items-center gap-0.5">
-                    ادامه مطلب
-                    <ArrowLeft className="w-3 h-3" />
-                  </span>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
+            </CardContent>
+          </Card>
         ))}
-      </motion.div>
+      </div>
     </section>
   );
 }
@@ -2431,7 +2403,7 @@ function Footer({ onNavigate }: { onNavigate: (view: PageView) => void }) {
 
   return (
     <footer className="bg-mersadent-dark text-white mt-auto">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 sm:gap-10">
           {/* Company info */}
           <div className="col-span-2 md:col-span-1">
