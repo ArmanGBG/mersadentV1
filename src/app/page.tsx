@@ -6,7 +6,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Search, Menu, ChevronLeft, ChevronRight, Home, Phone,
+  Search, Menu, ChevronLeft, ChevronRight, ChevronDown, Home, Phone,
   Clock, MapPin, Mail, Star, Filter, SlidersHorizontal,
   Package, ShoppingBag, MessageCircle, Truck, Shield, Award,
   Users, FileText, Cog, Lightbulb, Camera, Zap, Settings, ShieldCheck,
@@ -237,18 +237,24 @@ function ProductCard({ product, onClick }: { product: Product; onClick: () => vo
 // ============================================================
 function Header({
   onNavigate,
-  onSearch
+  onSearch,
+  categories
 }: {
   onNavigate: (view: PageView) => void;
   onSearch: (query: string) => void;
+  categories: Category[];
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [catMenuOpen, setCatMenuOpen] = useState(false);
+  const [activeCat, setActiveCat] = useState<Category | null>(null);
+  const catTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
   const debounced = useDebounce(searchQuery, 300);
   const searchRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const megaMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (debounced.length < 2) {
@@ -290,10 +296,21 @@ function Header({
   };
 
   const navItems = [
-    { label: 'دسته‌بندی‌ها', action: () => { setMobileOpen(false); onNavigate({ type: 'category', categoryId: 0, slug: 'all' }); } },
     { label: 'برندها', action: () => { setMobileOpen(false); onNavigate({ type: 'brand', brandId: 0, brandName: 'all' }); } },
     { label: 'درباره ما', action: () => { setMobileOpen(false); onNavigate({ type: 'about' }); } },
   ];
+
+  // Mega menu hover handlers with delay
+  const handleCatEnter = (cat: Category | null) => {
+    if (catTimeoutRef.current) clearTimeout(catTimeoutRef.current);
+    setActiveCat(cat);
+  };
+  const handleCatLeave = () => {
+    catTimeoutRef.current = setTimeout(() => {
+      setActiveCat(null);
+      setCatMenuOpen(false);
+    }, 200);
+  };
 
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
@@ -308,13 +325,117 @@ function Header({
             <span className="text-[10px] sm:text-xs text-gray-400 -mt-1">آرکا مرصد</span>
           </button>
 
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-6">
+          {/* Desktop Nav with Mega Menu */}
+          <nav className="hidden md:flex items-center gap-1">
+            {/* Categories Mega Menu */}
+            <div
+              ref={megaMenuRef}
+              className="relative"
+              onMouseEnter={() => { setCatMenuOpen(true); if (catTimeoutRef.current) clearTimeout(catTimeoutRef.current); }}
+              onMouseLeave={handleCatLeave}
+            >
+              <button
+                className={`flex items-center gap-1.5 text-sm font-medium px-3 py-2 rounded-lg transition-colors ${catMenuOpen ? 'text-mersadent-accent bg-mersadent-accent/5' : 'text-gray-600 hover:text-mersadent-accent'}`}
+              >
+                دسته‌بندی‌ها
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${catMenuOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              {/* Mega Menu Dropdown */}
+              <AnimatePresence>
+                {catMenuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 8 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute top-full mt-2 right-0 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50"
+                    style={{ minWidth: activeCat?.children?.length ? '520px' : '220px' }}
+                    onMouseEnter={() => { if (catTimeoutRef.current) clearTimeout(catTimeoutRef.current); }}
+                    onMouseLeave={handleCatLeave}
+                  >
+                    <div className="flex">
+                      {/* Parent categories list */}
+                      <div className="w-52 bg-mersadent-bg/50 py-2 border-l border-gray-100">
+                        {categories.map((cat) => (
+                          <button
+                            key={cat.id}
+                            onMouseEnter={() => handleCatEnter(cat)}
+                            onClick={() => { onNavigate({ type: 'category', categoryId: cat.id, slug: cat.slug }); setCatMenuOpen(false); }}
+                            className={`w-full flex items-center justify-between px-4 py-2.5 text-right text-sm transition-colors ${activeCat?.id === cat.id ? 'bg-white text-mersadent-accent font-semibold shadow-sm' : 'text-gray-700 hover:bg-white hover:text-mersadent-dark'}`}
+                          >
+                            <span>{cat.name}</span>
+                            {cat.children?.length ? (
+                              <ChevronLeft className="w-3.5 h-3.5 opacity-40" />
+                            ) : null}
+                          </button>
+                        ))}
+                        <div className="border-t border-gray-200 mt-1 pt-1">
+                          <button
+                            onClick={() => { onNavigate({ type: 'category', categoryId: 0, slug: 'all' }); setCatMenuOpen(false); }}
+                            className="w-full flex items-center justify-between px-4 py-2.5 text-right text-sm text-mersadent-accent hover:bg-white transition-colors font-medium"
+                          >
+                            <span>مشاهده همه دسته‌بندی‌ها</span>
+                            <ChevronLeft className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Subcategories panel */}
+                      {activeCat?.children?.length ? (
+                        <div className="flex-1 p-4 min-w-[260px]">
+                          <button
+                            onClick={() => { onNavigate({ type: 'category', categoryId: activeCat.id, slug: activeCat.slug }); setCatMenuOpen(false); }}
+                            className="flex items-center gap-2 mb-3 text-sm font-bold text-mersadent-dark hover:text-mersadent-accent transition-colors"
+                          >
+                            {activeCat.name}
+                            <span className="text-xs font-normal text-gray-400">
+                              ({(activeCat._count?.products || 0) + (activeCat.children?.reduce((sum, c) => sum + (c._count?.products || 0), 0) || 0)} محصول)
+                            </span>
+                          </button>
+                          <div className="grid grid-cols-1 gap-1">
+                            {activeCat.children.map((child) => (
+                              <button
+                                key={child.id}
+                                onClick={() => { onNavigate({ type: 'category', categoryId: child.id, slug: child.slug, parentName: activeCat.name, parentSlug: activeCat.slug }); setCatMenuOpen(false); }}
+                                className="flex items-center justify-between px-3 py-2 rounded-lg text-sm text-gray-600 hover:bg-mersadent-accent/5 hover:text-mersadent-accent transition-colors group"
+                              >
+                                <span>{child.name}</span>
+                                <span className="text-xs text-gray-400 group-hover:text-mersadent-accent/60">
+                                  {child._count?.products || 0}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ) : activeCat ? (
+                        <div className="flex-1 p-4 min-w-[260px] flex items-center justify-center">
+                          <button
+                            onClick={() => { onNavigate({ type: 'category', categoryId: activeCat.id, slug: activeCat.slug }); setCatMenuOpen(false); }}
+                            className="flex flex-col items-center gap-3 p-6 rounded-xl bg-mersadent-bg/50 hover:bg-mersadent-accent/5 transition-colors"
+                          >
+                            <Package className="w-8 h-8 text-mersadent-accent/40" />
+                            <span className="text-sm font-medium text-mersadent-dark">مشاهده {activeCat.name}</span>
+                            <span className="text-xs text-gray-400">{(activeCat._count?.products || 0) + (activeCat.children?.reduce((sum, c) => sum + (c._count?.products || 0), 0) || 0)} محصول</span>
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex-1 p-4 min-w-[260px] flex items-center justify-center">
+                          <p className="text-sm text-gray-400">یکی از دسته‌بندی‌ها را انتخاب کنید</p>
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Other nav items */}
             {navItems.map((item) => (
               <button
                 key={item.label}
                 onClick={item.action}
-                className="text-sm font-medium text-gray-600 hover:text-mersadent-accent transition-colors"
+                className="text-sm font-medium text-gray-600 hover:text-mersadent-accent transition-colors px-3 py-2"
               >
                 {item.label}
               </button>
@@ -1924,7 +2045,7 @@ export default function MersadentApp() {
 
   return (
     <div className="min-h-screen flex flex-col bg-mersadent-bg">
-      <Header onNavigate={navigate} onSearch={handleSearch} />
+      <Header onNavigate={navigate} onSearch={handleSearch} categories={categories} />
       <main className="flex-1 py-6 sm:py-8">
         <AnimatePresence mode="wait">
           {renderView()}
