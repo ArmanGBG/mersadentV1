@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -17,7 +17,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Search, Plus, Pencil, Trash2, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { Search, Plus, Pencil, Trash2, ChevronLeft, ChevronRight, Loader2, Upload, X, ImageIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { adminFetch, formatNumber, formatDate, toSlug } from '@/lib/admin-utils';
 
@@ -46,6 +46,8 @@ export function AdminBlog({ token }: { token: string }) {
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<BlogPost | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const limit = 15;
 
@@ -240,8 +242,58 @@ export function AdminBlog({ token }: { token: string }) {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>لینک تصویر کاور</Label>
-              <Input value={form.coverImage} onChange={e => setForm(f => ({ ...f, coverImage: e.target.value }))} placeholder="https://..." dir="ltr" />
+              <Label>تصویر کاور</Label>
+              <div className="flex items-start gap-3">
+                <div className="w-32 h-20 rounded-lg bg-gray-100 border-2 border-dashed border-gray-200 flex items-center justify-center overflow-hidden flex-shrink-0">
+                  {form.coverImage ? (
+                    <img src={form.coverImage} alt="کاور" className="w-full h-full object-cover" />
+                  ) : (
+                    <ImageIcon className="w-6 h-6 text-gray-300" />
+                  )}
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      setUploading(true);
+                      try {
+                        const fd = new FormData();
+                        fd.append('file', file);
+                        const res = await fetch('/api/admin/blog/upload', { method: 'POST', body: fd });
+                        const data = await res.json();
+                        if (data.error) { toast.error(data.error); return; }
+                        setForm(f => ({ ...f, coverImage: data.url }));
+                        toast.success('تصویر کاور آپلود شد');
+                      } catch { toast.error('خطا در آپلود'); }
+                      finally { setUploading(false); e.target.value = ''; }
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={uploading}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {uploading ? <><Loader2 className="w-3.5 h-3.5 ml-1 animate-spin" /> در حال آپلود...</> : <><Upload className="w-3.5 h-3.5 ml-1" /> آپلود تصویر</>}
+                  </Button>
+                  {form.coverImage && (
+                    <button
+                      type="button"
+                      onClick={() => setForm(f => ({ ...f, coverImage: '' }))}
+                      className="text-xs text-red-500 hover:text-red-700 flex items-center gap-1"
+                    >
+                      <X className="w-3 h-3" /> حذف تصویر
+                    </button>
+                  )}
+                  <p className="text-[11px] text-gray-400">PNG, JPG, WebP — حداکثر ۳ مگابایت</p>
+                </div>
+              </div>
             </div>
             <div className="space-y-2">
               <Label>محتوا (HTML) *</Label>
