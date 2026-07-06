@@ -561,6 +561,169 @@ function Header({
 }
 
 // ============================================================
+// HERO SLIDER
+// ============================================================
+const heroSlides = [
+  {
+    image: '/hero-slide-1.png',
+    title: 'دندانپزشکی دیجیتال',
+    subtitle: 'تجهیزات پیشرفته برای مطب مدرن شما',
+  },
+  {
+    image: '/hero-slide-2.png',
+    title: 'تخصص و اعتماد',
+    subtitle: 'تیم متخصص سرویس و تعمیرات تجهیزات دندانپزشکی',
+  },
+  {
+    image: '/hero-slide-3.png',
+    title: 'مهندسی دقیق',
+    subtitle: 'قطعات اصلی و باکیفیت برای عملکرد بی‌نظیر',
+  },
+];
+
+function HeroSlider({ onNavigate }: { onNavigate: (view: PageView) => void }) {
+  const [current, setCurrent] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const touchStartX = useRef(0);
+
+  const goTo = useCallback((index: number) => {
+    if (isTransitioning) return;
+    setIsTransitioning(true);
+    setCurrent(index);
+    setTimeout(() => setIsTransitioning(false), 700);
+  }, [isTransitioning]);
+
+  const next = useCallback(() => goTo((current + 1) % heroSlides.length), [current, goTo]);
+  const prev = useCallback(() => goTo((current - 1 + heroSlides.length) % heroSlides.length), [current, goTo]);
+
+  // Auto-play
+  useEffect(() => {
+    intervalRef.current = setInterval(() => {
+      setCurrent((c) => (c + 1) % heroSlides.length);
+    }, 6000);
+    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
+  }, []);
+
+  // Pause on hover
+  const pause = () => { if (intervalRef.current) clearInterval(intervalRef.current); };
+  const resume = () => {
+    intervalRef.current = setInterval(() => {
+      setCurrent((c) => (c + 1) % heroSlides.length);
+    }, 6000);
+  };
+
+  // Touch handlers for swipe
+  const onTouchStart = (e: React.TouchEvent) => { touchStartX.current = e.touches[0].clientX; };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const diff = touchStartX.current - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) { diff > 0 ? next() : prev(); }
+  };
+
+  const slide = heroSlides[current];
+
+  return (
+    <section
+      className="relative w-full h-[50vw] sm:h-[42vw] md:h-[36vw] lg:h-[520px] xl:h-[560px] min-h-[280px] max-h-[600px] overflow-hidden select-none"
+      onMouseEnter={pause}
+      onMouseLeave={resume}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+    >
+      {/* Slides */}
+      {heroSlides.map((s, i) => (
+        <div
+          key={i}
+          className="absolute inset-0 transition-opacity duration-700 ease-in-out"
+          style={{ opacity: i === current ? 1 : 0, zIndex: i === current ? 1 : 0 }}
+        >
+          <img
+            src={s.image}
+            alt={s.title}
+            className="w-full h-full object-cover"
+            loading={i === 0 ? 'eager' : 'lazy'}
+          />
+        </div>
+      ))}
+
+      {/* Dark gradient overlay */}
+      <div className="absolute inset-0 bg-gradient-to-l from-black/70 via-black/50 to-transparent z-10" />
+
+      {/* Content */}
+      <div className="absolute inset-0 z-20 flex items-center">
+        <div className="max-w-7xl mx-auto w-full px-5 sm:px-8 lg:px-12">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={current}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.5, ease: 'easeOut' }}
+              className="max-w-xl"
+            >
+              <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold text-white leading-tight mb-3">
+                {slide.title}
+              </h1>
+              <p className="text-sm sm:text-base text-white/80 leading-7 mb-6 max-w-md">
+                {slide.subtitle}
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <Button
+                  onClick={() => onNavigate({ type: 'category', categoryId: 0, slug: 'all' })}
+                  className="bg-mersadent-accent hover:bg-mersadent-accent/90 text-white rounded-xl px-5 sm:px-6 h-10 sm:h-11 font-semibold text-sm sm:text-base"
+                >
+                  مشاهده تجهیزات
+                  <ChevronLeft className="w-4 h-4 mr-2" />
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => onNavigate({ type: 'about' })}
+                  className="bg-white/10 border-white/40 text-white hover:bg-white/20 hover:border-white/70 rounded-xl px-5 sm:px-6 h-10 sm:h-11 font-semibold text-sm sm:text-base backdrop-blur-sm"
+                >
+                  درباره ما
+                </Button>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+
+      {/* Arrow buttons */}
+      <button
+        onClick={prev}
+        className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/20 text-white flex items-center justify-center transition-colors"
+        aria-label="اسلاید قبلی"
+      >
+        <ChevronRight className="w-5 h-5" />
+      </button>
+      <button
+        onClick={next}
+        className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/20 text-white flex items-center justify-center transition-colors"
+        aria-label="اسلاید بعدی"
+      >
+        <ChevronLeft className="w-5 h-5" />
+      </button>
+
+      {/* Dot indicators */}
+      <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
+        {heroSlides.map((_, i) => (
+          <button
+            key={i}
+            onClick={() => goTo(i)}
+            className={`rounded-full transition-all duration-300 ${
+              i === current
+                ? 'w-7 h-2.5 bg-mersadent-accent'
+                : 'w-2.5 h-2.5 bg-white/50 hover:bg-white/80'
+            }`}
+            aria-label={`اسلاید ${i + 1}`}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ============================================================
 // HOMEPAGE
 // ============================================================
 function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
@@ -586,56 +749,8 @@ function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
 
   return (
     <div className="flex flex-col gap-8 pb-8">
-      {/* ===== HERO ===== */}
-      <section className="relative bg-mersadent-dark text-white overflow-hidden">
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
-          <div className="max-w-2xl">
-            <Badge className="bg-mersadent-accent/20 text-mersadent-accent border-mersadent-accent/30 mb-4 text-xs">
-              <Award className="w-3 h-3 ml-1" />
-              نماینده رسمی برندهای معتبر
-            </Badge>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-tight mb-4">
-              بهترین انتخاب برای
-              <br />
-              <span className="text-mersadent-accent">تجهیز مطب شما</span>
-            </h1>
-            <p className="text-sm sm:text-base text-gray-300 leading-7 mb-8 max-w-lg">
-              تأمین‌کننده انواع تجهیزات و مواد مصرفی دندانپزشکی با گارانتی اصالت کالا و بهترین قیمت بازار
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Button
-                onClick={() => onNavigate({ type: 'category', categoryId: 0, slug: 'all' })}
-                className="bg-mersadent-accent hover:bg-mersadent-accent/90 text-white rounded-xl px-6 h-11 font-semibold"
-              >
-                مشاهده محصولات
-                <ChevronLeft className="w-4 h-4 mr-2" />
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => onNavigate({ type: 'about' })}
-                className="bg-transparent border-white/60 text-white hover:bg-white/15 hover:border-white rounded-xl px-6 h-11 font-semibold"
-              >
-                درباره ما
-              </Button>
-            </div>
-          </div>
-
-          {/* Trust badges */}
-          <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {[
-              { icon: <Shield className="w-5 h-5" />, text: 'گارانتی اصالت' },
-              { icon: <Truck className="w-5 h-5" />, text: 'ارسال سریع' },
-              { icon: <Phone className="w-5 h-5" />, text: 'مشاوره رایگان' },
-              { icon: <Users className="w-5 h-5" />, text: 'پشتیبانی دائمی' },
-            ].map((item, i) => (
-              <div key={i} className="flex items-center gap-2 text-white/70 text-sm">
-                <div className="p-2 rounded-lg bg-white/10">{item.icon}</div>
-                <span>{item.text}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* ===== HERO SLIDER ===== */}
+      <HeroSlider onNavigate={onNavigate} />
 
       {/* ===== MAIN CATEGORIES ===== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">

@@ -108,3 +108,24 @@ Stage Summary:
 - Blog: 4 categories, 12 articles, fully functional list/detail pages
 - Responsive: blog grid adapts 1→2→3 columns, sidebar collapses on mobile, sticky footer works
 - CTA: every blog post has call-to-action to contact or browse products
+---
+Task ID: 6
+Agent: Main Agent
+Task: Replace static hero with animated image slider
+
+Work Log:
+- Generated 3 AI images (1344x768) for slider: dental clinic digital, technician expertise, engineering close-up
+- Replaced static hero section with HeroSlider component
+- 3 slides with short varied Persian text per image: "دندانپزشکی دیجیتال", "تخصص و اعتماد", "مهندسی دقیق"
+- CSS opacity transition (700ms) for background fade, framer-motion AnimatePresence for text
+- Auto-play every 6 seconds, pauses on hover
+- Manual navigation: left/right arrow buttons + 3 dot indicators
+- Touch swipe support for mobile (50px threshold)
+- Responsive height: 50vw mobile → 520px desktop, min 280px, max 600px
+- Lazy loading for slides 2 and 3, eager for first slide
+- E2E verified: all 3 slides change correctly via dots, arrows, and auto-play; mobile viewport confirmed
+
+Stage Summary:
+- HeroSlider component added to page.tsx (replacing old static hero with trust badges)
+- 3 images saved to /public/hero-slide-{1,2,3}.png
+- Slider features: fade transition, auto-play, manual arrows/dots, swipe, responsive, pause on hover
