@@ -375,8 +375,8 @@ function Header({
           >
             <img src="/logo.png" alt="MersaDent" className="h-8 sm:h-9 w-auto object-contain" />
             <div className="flex flex-col leading-none">
-              <span className="text-base sm:text-lg font-extrabold tracking-tight text-mersadent-dark group-hover:text-mersadent-accent transition-colors" style={{ fontFamily: "'Geist Mono', monospace" }}>MersaDent</span>
-              <span className="text-[9px] sm:text-[10px] font-medium text-gray-400 mt-0.5">مرصادنت</span>
+              <span className="text-xl sm:text-2xl font-extrabold tracking-tight text-mersadent-dark group-hover:text-mersadent-accent transition-colors" style={{ fontFamily: "'Geist Mono', monospace" }}>MersaDent</span>
+              <span className="text-[11px] sm:text-xs font-bold text-mersadent-accent/70 mt-0.5">مرصادنت</span>
             </div>
           </button>
 
