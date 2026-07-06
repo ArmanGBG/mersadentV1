@@ -285,3 +285,18 @@ Stage Summary:
 - Files modified: src/app/api/admin/blog/[id]/route.ts, src/app/api/admin/products/[id]/route.ts
 - All admin CRUD operations for blogs and products now work correctly
 - Blog cover image upload + save now works end-to-end
+---
+Task ID: 2
+Agent: Main Agent
+Task: Fix blog cover images not showing on homepage and blog pages
+
+Work Log:
+- User reported blog cover images uploaded but not visible on site
+- Found BlogPreviewSection (homepage), BlogListPage, and BlogPostPage all had hardcoded BookOpen icon placeholder
+- None of the 3 sections used `post.coverImage` even though API returns it and interface includes it
+- Added conditional rendering: if coverImage exists → show `<img>`, else → show placeholder icon
+- Added hover zoom effect (scale-105) and overflow-hidden for proper image containment
+
+Stage Summary:
+- Fixed 3 locations in page.tsx: BlogPreviewSection (line ~2181), BlogListPage (line ~2360), BlogPostPage (line ~2534)
+- Verified via VLM that blog cards now show actual photos instead of placeholder icons

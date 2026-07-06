@@ -2178,8 +2178,16 @@ function BlogPreviewSection({ onNavigate }: { onNavigate: (view: PageView) => vo
             className="cursor-pointer group border border-gray-100 hover:border-mersadent-accent/40 hover:shadow-md transition-all overflow-hidden"
             onClick={() => onNavigate({ type: 'blogPost', slug: post.slug })}
           >
-            <div className="relative w-full aspect-[16/7] bg-gradient-to-br from-mersadent-dark/5 to-mersadent-accent/10 flex items-center justify-center">
-              <BookOpen className="w-8 h-8 text-mersadent-accent/30" />
+            <div className="relative w-full aspect-[16/7] bg-gradient-to-br from-mersadent-dark/5 to-mersadent-accent/10 flex items-center justify-center overflow-hidden">
+              {post.coverImage ? (
+                <img
+                  src={post.coverImage}
+                  alt={post.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+              ) : (
+                <BookOpen className="w-8 h-8 text-mersadent-accent/30" />
+              )}
               <Badge className="absolute top-2 right-2 bg-white/90 text-mersadent-dark text-[9px] font-medium px-1.5 py-0 shadow-sm">
                 {post.category.name}
               </Badge>
@@ -2349,8 +2357,16 @@ function BlogListPage({ onNavigate, categorySlug }: { onNavigate: (view: PageVie
                       onClick={() => onNavigate({ type: 'blogPost', slug: post.slug })}
                     >
                       {/* Cover area */}
-                      <div className="relative w-full aspect-[16/10] bg-gradient-to-br from-mersadent-dark/5 to-mersadent-accent/10 flex items-center justify-center">
-                        <BookOpen className="w-10 h-10 text-mersadent-accent/30 group-hover:text-mersadent-accent/50 transition-colors" />
+                      <div className="relative w-full aspect-[16/10] bg-gradient-to-br from-mersadent-dark/5 to-mersadent-accent/10 flex items-center justify-center overflow-hidden">
+                        {post.coverImage ? (
+                          <img
+                            src={post.coverImage}
+                            alt={post.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                        ) : (
+                          <BookOpen className="w-10 h-10 text-mersadent-accent/30 group-hover:text-mersadent-accent/50 transition-colors" />
+                        )}
                         <Badge className="absolute top-3 right-3 bg-white/90 text-mersadent-dark text-[10px] font-medium px-2 py-0.5 shadow-sm">
                           {post.category.name}
                         </Badge>
@@ -2515,8 +2531,16 @@ function BlogPostPage({ onNavigate, slug }: { onNavigate: (view: PageView) => vo
       {/* Article Header */}
       <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
         {/* Cover */}
-        <div className="w-full aspect-[21/9] bg-gradient-to-br from-mersadent-dark/5 to-mersadent-accent/10 flex items-center justify-center sm:aspect-[21/8]">
-          <BookOpen className="w-16 h-16 text-mersadent-accent/30" />
+        <div className="w-full aspect-[21/9] bg-gradient-to-br from-mersadent-dark/5 to-mersadent-accent/10 flex items-center justify-center sm:aspect-[21/8] overflow-hidden">
+          {post.coverImage ? (
+            <img
+              src={post.coverImage}
+              alt={post.title}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <BookOpen className="w-16 h-16 text-mersadent-accent/30" />
+          )}
         </div>
 
         <div className="p-5 sm:p-8">
