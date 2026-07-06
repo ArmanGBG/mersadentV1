@@ -344,12 +344,16 @@ function Header({
     <header className="sticky top-0 z-50 bg-white border-b border-gray-200/80 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-14 gap-4">
-          {/* Logo */}
+          {/* Logo + Brand Name */}
           <button
             onClick={() => onNavigate({ type: 'home' })}
-            className="flex-shrink-0 cursor-pointer"
+            className="flex-shrink-0 flex items-center gap-2.5 cursor-pointer group"
           >
-            <img src="/logo.png" alt="MersaDent" className="h-9 sm:h-10 w-auto object-contain" />
+            <img src="/logo.png" alt="MersaDent" className="h-8 sm:h-9 w-auto object-contain" />
+            <div className="flex flex-col leading-none">
+              <span className="text-base sm:text-lg font-extrabold tracking-tight text-mersadent-dark group-hover:text-mersadent-accent transition-colors" style={{ fontFamily: "'Geist Mono', monospace" }}>MersaDent</span>
+              <span className="text-[9px] sm:text-[10px] font-medium text-gray-400 mt-0.5">مرصادنت</span>
+            </div>
           </button>
 
           {/* Desktop Nav with Mega Menu */}
