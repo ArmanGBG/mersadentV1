@@ -41,9 +41,6 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --color-mersadent-dark: #16233F;
-  --color-mersadent-accent: #2FC4C9;
-  --color-mersadent-bg: #F7F9FA;
 }
 
 :root {
@@ -152,3 +149,14 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* ===== Mersadent Brand Colors ===== */
+.bg-mersadent-dark { background-color: #16233F !important; }
+.text-mersadent-dark { color: #16233F !important; }
+.border-mersadent-dark { border-color: #16233F !important; }
+.bg-mersadent-accent { background-color: #2FC4C9 !important; }
+.text-mersadent-accent { color: #2FC4C9 !important; }
+.border-mersadent-accent { border-color: #2FC4C9 !important; }
+.bg-mersadent-bg { background-color: #F7F9FA !important; }
+.text-mersadent-bg { color: #F7F9FA !important; }
+.border-mersadent-bg { border-color: #F7F9FA !important; }
