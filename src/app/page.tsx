@@ -11,7 +11,7 @@ import {
   Package, ShoppingBag, MessageCircle, Truck, Shield, Award,
   Users, FileText, Cog, Lightbulb, Camera, Zap, Settings, ShieldCheck,
   RotateCcw, Send, CheckCircle2, AlertCircle, BookOpen, Calendar, ArrowLeft,
-  Wrench, AlertTriangle, ShoppingCart, HeartPulse
+  Wrench, AlertTriangle, ShoppingCart, HeartPulse, ExternalLink
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -935,10 +935,13 @@ function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
             کارشناسان ما آماده راهنمایی شما هستند
           </p>
           <Button
+            asChild
             className="bg-mersadent-accent hover:bg-mersadent-accent/90 text-white rounded-xl px-6 h-10 font-semibold text-sm"
           >
-            <Phone className="w-4 h-4 ml-1.5" />
-            تماس با ما
+            <a href="tel:02112345678">
+              <Phone className="w-4 h-4 ml-1.5" />
+              تماس با ما
+            </a>
           </Button>
         </div>
       </section>
@@ -1875,13 +1878,13 @@ function ProductDetailPage({
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-4 py-4">
-            <div className="flex items-center gap-3 p-3 bg-mersadent-bg rounded-xl">
+            <a href="tel:02112345678" className="flex items-center gap-3 p-3 bg-mersadent-bg rounded-xl hover:bg-mersadent-accent/5 transition-colors">
               <Phone className="w-5 h-5 text-mersadent-accent" />
               <div>
                 <p className="text-sm font-medium text-mersadent-dark">تماس تلفنی</p>
                 <p className="text-xs text-gray-500">۰۲۱-۱۲۳۴۵۶۷۸</p>
               </div>
-            </div>
+            </a>
             <div className="flex items-center gap-3 p-3 bg-mersadent-bg rounded-xl">
               <Send className="w-5 h-5 text-mersadent-accent" />
               <div>
@@ -2595,9 +2598,11 @@ function BlogPostPage({ onNavigate, slug }: { onNavigate: (view: PageView) => vo
             <h3 className="text-base font-bold text-white mb-2">نیاز به تجهیزات یا مشاوره دارید؟</h3>
             <p className="text-sm text-gray-400 mb-4">کارشناسان مرصادنت آماده راهنمایی شما هستند</p>
             <div className="flex flex-wrap gap-3 justify-center">
-              <Button className="bg-mersadent-accent hover:bg-mersadent-accent/90 text-white rounded-xl px-6 h-10 font-semibold text-sm">
-                <Phone className="w-4 h-4 ml-2" />
-                تماس با کارشناس
+              <Button asChild className="bg-mersadent-accent hover:bg-mersadent-accent/90 text-white rounded-xl px-6 h-10 font-semibold text-sm">
+                <a href="tel:02112345678">
+                  <Phone className="w-4 h-4 ml-2" />
+                  تماس با کارشناس
+                </a>
               </Button>
               <Button
                 variant="outline"
@@ -2721,17 +2726,27 @@ function Footer({ onNavigate }: { onNavigate: (view: PageView) => void }) {
           <div>
             <h3 className="text-sm font-bold mb-4">تماس با ما</h3>
             <ul className="flex flex-col gap-3">
-              <li className="flex items-center gap-2 text-sm text-gray-400">
-                <Phone className="w-4 h-4 text-mersadent-accent flex-shrink-0" />
-                ۰۲۱-۱۲۳۴۵۶۷۸
+              <li>
+                <a href="tel:02112345678" className="flex items-center gap-2 text-sm text-gray-400 hover:text-mersadent-accent transition-colors">
+                  <Phone className="w-4 h-4 text-mersadent-accent flex-shrink-0" />
+                  ۰۲۱-۱۲۳۴۵۶۷۸
+                </a>
               </li>
               <li className="flex items-center gap-2 text-sm text-gray-400">
                 <Mail className="w-4 h-4 text-mersadent-accent flex-shrink-0" />
                 info@mersadent.com
               </li>
-              <li className="flex items-start gap-2 text-sm text-gray-400">
-                <MapPin className="w-4 h-4 text-mersadent-accent flex-shrink-0 mt-0.5" />
-                تهران، خیابان ...
+              <li>
+                <a
+                  href="https://nshn.ir/e37bLd8Y0Aqd3M"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-start gap-2 text-sm text-gray-400 hover:text-mersadent-accent transition-colors"
+                >
+                  <MapPin className="w-4 h-4 text-mersadent-accent flex-shrink-0 mt-0.5" />
+                  ارومیه، خیابان عمار
+                  <ExternalLink className="w-3 h-3 flex-shrink-0 mt-0.5" />
+                </a>
               </li>
               <li className="flex items-center gap-2 text-sm text-gray-400">
                 <Clock className="w-4 h-4 text-mersadent-accent flex-shrink-0" />
