@@ -3,7 +3,7 @@ import { db } from '@/lib/db';
 
 export async function GET() {
   const products = await db.product.findMany({
-    where: { featured: true },
+    where: { featured: true, images: { some: {} } },
     include: {
       brand: true,
       category: true,
