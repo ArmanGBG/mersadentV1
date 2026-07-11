@@ -926,7 +926,10 @@ function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigat
   const featuredRef = useRef<HTMLDivElement>(null);
   const discountRef = useRef<HTMLDivElement>(null);
   const marqueeTrackRef = useRef<HTMLDivElement>(null);
-  const [marqueeOffset, setMarqueeOffset] = useState(0);
+  const marqueePosRef = useRef(0);
+  const marqueeRafRef = useRef<number>(0);
+  const marqueePausedRef = useRef(false);
+  const marqueeLastTimeRef = useRef(0);
 
   const scrollContainer = (ref: React.RefObject<HTMLDivElement | null>, direction: 'left' | 'right') => {
     if (!ref.current) return;
@@ -957,18 +960,41 @@ function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigat
       .catch(() => setLoading(false));
   }, []);
 
-  // Measure first marquee copy width for pixel-perfect seamless loop
+  // Pixel-perfect marquee via requestAnimationFrame
   useEffect(() => {
-    if (!brands.length) return;
-    const raf = requestAnimationFrame(() => {
-      if (!marqueeTrackRef.current) return;
-      const firstCopy = marqueeTrackRef.current.firstElementChild;
-      if (firstCopy) {
-        const w = firstCopy.getBoundingClientRect().width;
-        if (w > 0) setMarqueeOffset(w);
+    if (!brands.length || !marqueeTrackRef.current) return;
+    const track = marqueeTrackRef.current;
+
+    // Measure the exact distance from brand 0 to its next copy (brand 0 in copy 1)
+    const card0 = track.children[0] as HTMLElement | null;
+    const card0Copy1 = track.children[brands.length] as HTMLElement | null;
+    if (!card0 || !card0Copy1) return;
+    const singleSetWidth = card0Copy1.getBoundingClientRect().left - card0.getBoundingClientRect().left;
+
+    if (singleSetWidth <= 0) return;
+
+    const SPEED = 50;
+    marqueePosRef.current = 0;
+    marqueeLastTimeRef.current = 0;
+
+    const step = (timestamp: number) => {
+      if (!marqueeLastTimeRef.current) marqueeLastTimeRef.current = timestamp;
+      const dt = (timestamp - marqueeLastTimeRef.current) / 1000;
+      marqueeLastTimeRef.current = timestamp;
+
+      if (!marqueePausedRef.current) {
+        marqueePosRef.current -= SPEED * dt;
+        // Continuous wrap — position stays in [-singleSetWidth, 0]
+        marqueePosRef.current = ((marqueePosRef.current % singleSetWidth) + singleSetWidth) % singleSetWidth;
+        if (marqueePosRef.current > 0) marqueePosRef.current -= singleSetWidth;
+        track.style.transform = `translateX(${marqueePosRef.current}px)`;
       }
-    });
-    return () => cancelAnimationFrame(raf);
+
+      marqueeRafRef.current = requestAnimationFrame(step);
+    };
+
+    marqueeRafRef.current = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(marqueeRafRef.current);
   }, [brands]);
 
   return (
@@ -1148,26 +1174,19 @@ function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigat
             ))}
           </div>
         ) : (
-          <div className="relative overflow-hidden [mask-image:linear-gradient(to_right,transparent_0%,black_4%,black_96%,transparent_100%)]">
+          <div className="relative overflow-hidden">
             <div
               ref={marqueeTrackRef}
               dir="ltr"
-              className="flex"
-              style={{
-                width: 'fit-content',
-                animation: marqueeOffset > 0
-                  ? `brand-scroll ${marqueeOffset / 60}s linear infinite`
-                  : 'none',
-                animationPlayState: 'running',
-              }}
-              onMouseEnter={(e) => { e.currentTarget.style.animationPlayState = 'paused'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.animationPlayState = 'running'; }}
+              className="flex gap-3 will-change-transform"
+              style={{ width: 'fit-content' }}
+              onMouseEnter={() => { marqueePausedRef.current = true; }}
+              onMouseLeave={() => { marqueePausedRef.current = false; }}
             >
-              {/* First copy – measured for exact offset */}
-              <div className="flex gap-3 flex-shrink-0">
-                {brands.map((b) => (
+              {[0, 1, 2].map((copyIdx) => (
+                brands.map((b) => (
                   <button
-                    key={`a-${b.id}`}
+                    key={`${copyIdx}-${b.id}`}
                     onClick={() => onNavigate({ type: 'brand', brandId: b.id, brandName: b.name })}
                     className="flex flex-col items-center justify-center gap-1.5 w-24 sm:w-28 h-20 flex-shrink-0 bg-white rounded-xl border border-gray-100 hover:border-mersadent-accent/30 hover:shadow-md transition-all group/card cursor-pointer"
                   >
@@ -1178,35 +1197,11 @@ function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigat
                     )}
                     <span className="text-[10px] sm:text-xs font-semibold text-mersadent-dark truncate w-full text-center px-1">{b.name}</span>
                   </button>
-                ))}
-              </div>
-              {/* Second copy – exact duplicate for seamless loop */}
-              <div className="flex gap-3 flex-shrink-0" aria-hidden="true">
-                {brands.map((b) => (
-                  <button
-                    key={`b-${b.id}`}
-                    onClick={() => onNavigate({ type: 'brand', brandId: b.id, brandName: b.name })}
-                    className="flex flex-col items-center justify-center gap-1.5 w-24 sm:w-28 h-20 flex-shrink-0 bg-white rounded-xl border border-gray-100 hover:border-mersadent-accent/30 hover:shadow-md transition-all group/card cursor-pointer"
-                  >
-                    {b.logo ? (
-                      <img src={b.logo} alt={b.name} className="w-7 h-7 object-contain" />
-                    ) : (
-                      <Package className="w-6 h-6 text-gray-300 group-hover/card:text-mersadent-accent transition-colors" />
-                    )}
-                    <span className="text-[10px] sm:text-xs font-semibold text-mersadent-dark truncate w-full text-center px-1">{b.name}</span>
-                  </button>
-                ))}
-              </div>
+                ))
+              ))}
             </div>
           </div>
         )}
-
-        <style jsx>{`
-          @keyframes brand-scroll {
-            0%   { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-          }
-        `}</style>
       </section>
 
       {/* ===== BLOG PREVIEW ===== */}
