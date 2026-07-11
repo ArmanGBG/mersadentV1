@@ -925,6 +925,8 @@ function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigat
   const [loading, setLoading] = useState(true);
   const featuredRef = useRef<HTMLDivElement>(null);
   const discountRef = useRef<HTMLDivElement>(null);
+  const marqueeTrackRef = useRef<HTMLDivElement>(null);
+  const [marqueeOffset, setMarqueeOffset] = useState(0);
 
   const scrollContainer = (ref: React.RefObject<HTMLDivElement | null>, direction: 'left' | 'right') => {
     if (!ref.current) return;
@@ -954,6 +956,20 @@ function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigat
       })
       .catch(() => setLoading(false));
   }, []);
+
+  // Measure first marquee copy width for pixel-perfect seamless loop
+  useEffect(() => {
+    if (!brands.length) return;
+    const raf = requestAnimationFrame(() => {
+      if (!marqueeTrackRef.current) return;
+      const firstCopy = marqueeTrackRef.current.firstElementChild;
+      if (firstCopy) {
+        const w = firstCopy.getBoundingClientRect().width;
+        if (w > 0) setMarqueeOffset(w);
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [brands]);
 
   return (
     <div className="flex flex-col gap-8 pb-8">
@@ -1132,55 +1148,62 @@ function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigat
             ))}
           </div>
         ) : (
-          <div className="group/marquee relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_2%,black_98%,transparent)]">
+          <div className="relative overflow-hidden [mask-image:linear-gradient(to_right,transparent_0%,black_4%,black_96%,transparent_100%)]">
             <div
+              ref={marqueeTrackRef}
               dir="ltr"
-              className="flex gap-3"
+              className="flex"
               style={{
-                animation: 'brand-marquee 40s linear infinite',
-                animationPlayState: 'running',
                 width: 'fit-content',
+                animation: marqueeOffset > 0
+                  ? `brand-scroll ${marqueeOffset / 60}s linear infinite`
+                  : 'none',
+                animationPlayState: 'running',
               }}
-              onMouseEnter={(e) => { (e.currentTarget.style.animationPlayState = 'paused'); }}
-              onMouseLeave={(e) => { (e.currentTarget.style.animationPlayState = 'running'); }}
+              onMouseEnter={(e) => { e.currentTarget.style.animationPlayState = 'paused'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.animationPlayState = 'running'; }}
             >
-              {/* Original list */}
-              {brands.map((b) => (
-                <button
-                  key={`a-${b.id}`}
-                  onClick={() => onNavigate({ type: 'brand', brandId: b.id, brandName: b.name })}
-                  className="flex flex-col items-center justify-center gap-1.5 w-24 sm:w-28 h-20 flex-shrink-0 bg-white rounded-xl border border-gray-100 hover:border-mersadent-accent/30 hover:shadow-md transition-all group/card cursor-pointer"
-                >
-                  {b.logo ? (
-                    <img src={b.logo} alt={b.name} className="w-7 h-7 object-contain" />
-                  ) : (
-                    <Package className="w-6 h-6 text-gray-300 group-hover/card:text-mersadent-accent transition-colors" />
-                  )}
-                  <span className="text-[10px] sm:text-xs font-semibold text-mersadent-dark truncate w-full text-center px-1">{b.name}</span>
-                </button>
-              ))}
-              {/* Duplicated list for seamless loop */}
-              {brands.map((b) => (
-                <button
-                  key={`b-${b.id}`}
-                  onClick={() => onNavigate({ type: 'brand', brandId: b.id, brandName: b.name })}
-                  className="flex flex-col items-center justify-center gap-1.5 w-24 sm:w-28 h-20 flex-shrink-0 bg-white rounded-xl border border-gray-100 hover:border-mersadent-accent/30 hover:shadow-md transition-all group/card cursor-pointer"
-                >
-                  {b.logo ? (
-                    <img src={b.logo} alt={b.name} className="w-7 h-7 object-contain" />
-                  ) : (
-                    <Package className="w-6 h-6 text-gray-300 group-hover/card:text-mersadent-accent transition-colors" />
-                  )}
-                  <span className="text-[10px] sm:text-xs font-semibold text-mersadent-dark truncate w-full text-center px-1">{b.name}</span>
-                </button>
-              ))}
+              {/* First copy – measured for exact offset */}
+              <div className="flex gap-3 flex-shrink-0">
+                {brands.map((b) => (
+                  <button
+                    key={`a-${b.id}`}
+                    onClick={() => onNavigate({ type: 'brand', brandId: b.id, brandName: b.name })}
+                    className="flex flex-col items-center justify-center gap-1.5 w-24 sm:w-28 h-20 flex-shrink-0 bg-white rounded-xl border border-gray-100 hover:border-mersadent-accent/30 hover:shadow-md transition-all group/card cursor-pointer"
+                  >
+                    {b.logo ? (
+                      <img src={b.logo} alt={b.name} className="w-7 h-7 object-contain" />
+                    ) : (
+                      <Package className="w-6 h-6 text-gray-300 group-hover/card:text-mersadent-accent transition-colors" />
+                    )}
+                    <span className="text-[10px] sm:text-xs font-semibold text-mersadent-dark truncate w-full text-center px-1">{b.name}</span>
+                  </button>
+                ))}
+              </div>
+              {/* Second copy – exact duplicate for seamless loop */}
+              <div className="flex gap-3 flex-shrink-0" aria-hidden="true">
+                {brands.map((b) => (
+                  <button
+                    key={`b-${b.id}`}
+                    onClick={() => onNavigate({ type: 'brand', brandId: b.id, brandName: b.name })}
+                    className="flex flex-col items-center justify-center gap-1.5 w-24 sm:w-28 h-20 flex-shrink-0 bg-white rounded-xl border border-gray-100 hover:border-mersadent-accent/30 hover:shadow-md transition-all group/card cursor-pointer"
+                  >
+                    {b.logo ? (
+                      <img src={b.logo} alt={b.name} className="w-7 h-7 object-contain" />
+                    ) : (
+                      <Package className="w-6 h-6 text-gray-300 group-hover/card:text-mersadent-accent transition-colors" />
+                    )}
+                    <span className="text-[10px] sm:text-xs font-semibold text-mersadent-dark truncate w-full text-center px-1">{b.name}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}
 
         <style jsx>{`
-          @keyframes brand-marquee {
-            0% { transform: translateX(0); }
+          @keyframes brand-scroll {
+            0%   { transform: translateX(0); }
             100% { transform: translateX(-50%); }
           }
         `}</style>
