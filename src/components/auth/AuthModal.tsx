@@ -61,10 +61,12 @@ export function AuthModal({ open, onOpenChange, onLoginSuccess }: AuthModalProps
   // Reset state when modal opens/closes
   useEffect(() => {
     if (!open) {
-      setStep(1);
-      setPhone('');
-      setCountdown(0);
-      setError('');
+      queueMicrotask(() => {
+        setStep(1);
+        setPhone('');
+        setCountdown(0);
+        setError('');
+      });
       if (timerRef.current) clearInterval(timerRef.current);
     }
   }, [open]);

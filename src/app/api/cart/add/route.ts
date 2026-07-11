@@ -40,12 +40,12 @@ export async function POST(request: NextRequest) {
 
     // Find or create active cart
     let cart = await db.cart.findFirst({
-      where: { userId: user.id, status: 'active' },
+      where: { userId: user.userId, status: 'active' },
     });
 
     if (!cart) {
       cart = await db.cart.create({
-        data: { userId: user.id, status: 'active' },
+        data: { userId: user.userId, status: 'active' },
       });
     }
 
@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
 
     // Return updated cart
     const updatedCart = await db.cart.findFirst({
-      where: { userId: user.id, status: 'active' },
+      where: { userId: user.userId, status: 'active' },
       include: {
         items: {
           include: {
@@ -88,10 +88,10 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    const formattedItems = updatedCart!.items.map((item) => {
+    const formattedItems = (updatedCart?.items ?? []).map((item) => {
       const p = item.product;
       const currentPrice = p.discountPercent && p.discountPercent > 0
-        ? Math.round(p.price! * (1 - p.discountPercent / 100))
+        ? Math.round((p.price ?? 0) * (1 - p.discountPercent / 100))
         : p.price;
 
       return {
@@ -112,7 +112,7 @@ export async function POST(request: NextRequest) {
     );
 
     return NextResponse.json({
-      id: updatedCart!.id,
+      id: updatedCart?.id,
       items: formattedItems,
       totalPrice,
       itemCount: formattedItems.reduce((sum, item) => sum + item.quantity, 0),

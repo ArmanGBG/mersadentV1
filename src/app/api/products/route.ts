@@ -81,7 +81,7 @@ export async function GET(request: NextRequest) {
       skip,
       take: limit,
     }),
-    db.product.count({ where: { ...where, images: { some: {} } } }),
+    db.product.count({ where }),
   ]);
 
   return NextResponse.json({

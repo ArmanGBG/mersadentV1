@@ -80,7 +80,25 @@ export function CartPage({ user, onNavigate, onAuthRequired, onCartChange }: Car
   };
 
   useEffect(() => {
-    fetchCart();
+    let cancelled = false;
+    (async () => {
+      if (!user) { if (!cancelled) setLoading(false); return; }
+      if (!cancelled) setLoading(true);
+      try {
+        const token = localStorage.getItem('user_token');
+        const res = await fetch('/api/cart', {
+          headers: { 'Authorization': `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (!cancelled) setCart(data);
+        }
+      } catch {
+        // silent
+      }
+      if (!cancelled) setLoading(false);
+    })();
+    return () => { cancelled = true; };
   }, [user]);
 
   const handleUpdateQuantity = async (itemId: number, newQuantity: number) => {

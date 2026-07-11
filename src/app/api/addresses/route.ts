@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const addresses = await db.address.findMany({
-      where: { userId: user.id },
+      where: { userId: user.userId },
       orderBy: [{ isDefault: 'desc' }, { createdAt: 'desc' }],
     });
 
@@ -38,14 +38,14 @@ export async function POST(request: NextRequest) {
     // If setting as default, unset other defaults
     if (isDefault) {
       await db.address.updateMany({
-        where: { userId: user.id, isDefault: true },
+        where: { userId: user.userId, isDefault: true },
         data: { isDefault: false },
       });
     }
 
     const address = await db.address.create({
       data: {
-        userId: user.id,
+        userId: user.userId,
         title: title || null,
         province: province || null,
         city: city || null,

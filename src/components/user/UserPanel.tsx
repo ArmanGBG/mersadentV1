@@ -138,13 +138,38 @@ export function UserPanel({ user, setUser, onNavigate, onAuthRequired, defaultTa
   };
 
   useEffect(() => {
-    fetchData();
+    let cancelled = false;
+    (async () => {
+      if (!user) { if (!cancelled) setLoading(false); return; }
+      const token = localStorage.getItem('user_token');
+      if (!cancelled) setLoading(true);
+      try {
+        const [ordersRes, addrsRes] = await Promise.all([
+          fetch('/api/orders', { headers: { 'Authorization': `Bearer ${token}` } }),
+          fetch('/api/addresses', { headers: { 'Authorization': `Bearer ${token}` } }),
+        ]);
+        if (ordersRes.ok && !cancelled) {
+          const data = await ordersRes.json();
+          setOrders(data.orders || []);
+        }
+        if (addrsRes.ok && !cancelled) {
+          const data = await addrsRes.json();
+          setAddresses(data.addresses || []);
+        }
+      } catch {
+        // silent
+      }
+      if (!cancelled) setLoading(false);
+    })();
+    return () => { cancelled = true; };
   }, [user]);
 
   useEffect(() => {
     if (user) {
-      setProfileName(user.name || '');
-      setProfileEmail(user.email || '');
+      queueMicrotask(() => {
+        setProfileName(user.name || '');
+        setProfileEmail(user.email || '');
+      });
     }
   }, [user]);
 

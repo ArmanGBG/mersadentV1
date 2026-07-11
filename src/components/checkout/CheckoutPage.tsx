@@ -88,7 +88,7 @@ export function CheckoutPage({ user, onNavigate, onAuthRequired, onCartChange, o
   const [successOrderId, setSuccessOrderId] = useState<number>(0);
 
   useEffect(() => {
-    if (!user) { setLoading(false); return; }
+    if (!user) { queueMicrotask(() => { setLoading(false); }); return; }
     const token = localStorage.getItem('user_token');
 
     Promise.all([

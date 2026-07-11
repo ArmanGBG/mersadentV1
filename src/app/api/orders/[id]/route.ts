@@ -15,7 +15,7 @@ export async function GET(
     const { id } = await params;
 
     const order = await db.order.findFirst({
-      where: { id: parseInt(id), userId: user.id },
+      where: { id: parseInt(id), userId: user.userId },
       include: {
         items: true,
       },

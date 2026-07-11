@@ -14,25 +14,21 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { email, name, avatar, googleId, googleToken } = body;
+    const { email, name, avatar, googleId } = body;
 
-    // Dev mode: accept direct fields
-    // Production: would verify googleToken with Google API
-    const userGoogleId = googleId || null;
-    const userEmail = email || null;
-    const userName = name || null;
-    const userAvatar = avatar || null;
+    const userGoogleId: string | null = googleId || null;
+    const userEmail: string | null = email || null;
+    const userName: string | null = name || null;
+    const userAvatar: string | null = avatar || null;
 
     if (!userGoogleId && !userEmail) {
       return NextResponse.json({ success: false, error: 'شناسه گوگل یا ایمیل الزامی است' }, { status: 400 });
     }
 
     // Find existing user by googleId or email
-    let user = null;
-
-    if (userGoogleId) {
-      user = await db.user.findUnique({ where: { googleId: userGoogleId } });
-    }
+    let user = userGoogleId
+      ? await db.user.findUnique({ where: { googleId: userGoogleId } })
+      : null;
 
     if (!user && userEmail) {
       user = await db.user.findUnique({ where: { email: userEmail } });

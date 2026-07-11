@@ -11,29 +11,20 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'شماره موبایل و کد تأیید الزامی است' }, { status: 400 });
     }
 
-    // Find the latest unverified OTP for this phone that hasn't expired
-    const otpRecord = await db.oTP.findFirst({
+    // Atomically verify and mark OTP in a single updateMany to prevent double-use
+    const { count } = await db.oTP.updateMany({
       where: {
         phone,
+        code,
         verifiedAt: null,
         expiresAt: { gt: new Date() },
       },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    if (!otpRecord) {
-      return NextResponse.json({ success: false, error: 'کد تأیید منقضی شده یا یافت نشد' }, { status: 401 });
-    }
-
-    if (otpRecord.code !== code) {
-      return NextResponse.json({ success: false, error: 'کد تأیید نادرست است' }, { status: 401 });
-    }
-
-    // Mark OTP as verified
-    await db.oTP.update({
-      where: { id: otpRecord.id },
       data: { verifiedAt: new Date() },
     });
+
+    if (count === 0) {
+      return NextResponse.json({ success: false, error: 'کد تأیید منقضی شده یا یافت نشد' }, { status: 401 });
+    }
 
     // Find or create user by phone
     let user = await db.user.findUnique({

@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const orders = await db.order.findMany({
-      where: { userId: user.id },
+      where: { userId: user.userId },
       include: {
         items: true,
       },
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
 
     // Get active cart
     const cart = await db.cart.findFirst({
-      where: { userId: user.id, status: 'active' },
+      where: { userId: user.userId, status: 'active' },
       include: {
         items: {
           include: {
@@ -72,28 +72,8 @@ export async function POST(request: NextRequest) {
       0
     );
 
-    // Generate order number: MRS-YYMMDDHH-NNN
-    const now = new Date();
-    const dateStr = String(now.getFullYear()).slice(2)
-      + String(now.getMonth() + 1).padStart(2, '0')
-      + String(now.getDate()).padStart(2, '0')
-      + String(now.getHours()).padStart(2, '0')
-      + String(now.getMinutes()).padStart(2, '0');
-
-    // Find today's latest order for sequential numbering
-    const todayPrefix = `MRS-${dateStr}-`;
-    const latestOrder = await db.order.findFirst({
-      where: { orderNumber: { startsWith: todayPrefix } },
-      orderBy: { orderNumber: 'desc' },
-      select: { orderNumber: true },
-    });
-
-    let seq = 1;
-    if (latestOrder) {
-      const parts = latestOrder.orderNumber.split('-');
-      seq = parseInt(parts[parts.length - 1]) + 1;
-    }
-    const orderNumber = `${todayPrefix}${String(seq).padStart(3, '0')}`;
+    // Generate unique order number using timestamp + random suffix to avoid race conditions
+    const orderNumber = `MRS-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
     // Determine payment status
     const paymentStatus = paymentMethod === 'cod' ? 'cod_pending' : 'pending';
@@ -103,7 +83,7 @@ export async function POST(request: NextRequest) {
       const newOrder = await tx.order.create({
         data: {
           orderNumber,
-          userId: user.id,
+          userId: user.userId,
           status: 'pending',
           totalPrice,
           paymentMethod,

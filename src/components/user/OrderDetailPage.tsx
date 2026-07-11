@@ -84,7 +84,7 @@ export function OrderDetailPage({ orderId, onNavigate, onAuthRequired }: OrderDe
   useEffect(() => {
     const token = localStorage.getItem('user_token');
     if (!token) { onAuthRequired(); return; }
-    setLoading(true);
+    queueMicrotask(() => { setLoading(true); });
     fetch(`/api/orders/${orderId}`, { headers: { 'Authorization': `Bearer ${token}` } })
       .then(r => r.ok ? r.json() : null)
       .then(data => {

@@ -10,7 +10,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const cart = await db.cart.findFirst({
-      where: { userId: user.id, status: 'active' },
+      where: { userId: user.userId, status: 'active' },
     });
 
     if (cart) {

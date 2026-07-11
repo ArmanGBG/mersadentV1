@@ -120,8 +120,34 @@ export function AdminOrders({ token }: AdminOrdersProps) {
   }, [token, page, statusFilter, search]);
 
   useEffect(() => {
-    fetchOrders();
-  }, [fetchOrders]);
+    let cancelled = false;
+    (async () => {
+      try {
+        const params = new URLSearchParams({
+          page: String(page),
+          limit: String(PER_PAGE),
+        });
+        if (statusFilter) params.set('status', statusFilter);
+        if (search) params.set('search', search);
+
+        setLoading(true);
+        const res = await fetch(`/api/admin/orders?${params}`, {
+          headers: { 'Authorization': `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (!cancelled) {
+            setOrders(data.orders || []);
+            setTotal(data.total || 0);
+          }
+        }
+      } catch {
+        // silent
+      }
+      if (!cancelled) setLoading(false);
+    })();
+    return () => { cancelled = true; };
+  }, [token, page, statusFilter, search]);
 
   const handleViewOrder = async (orderId: number) => {
     setDetailLoading(true);

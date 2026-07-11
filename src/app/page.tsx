@@ -12,7 +12,7 @@ import {
   Users, FileText, Cog, Lightbulb, Camera, Zap, Settings, ShieldCheck,
   RotateCcw, Send, CheckCircle2, AlertCircle, BookOpen, Calendar, ArrowLeft,
   Wrench, AlertTriangle, ShoppingCart, HeartPulse, ExternalLink,
-  LogIn, User, X, Plus, Loader2
+  LogIn, User, X, Plus, Minus, Loader2
 } from 'lucide-react';
 import { AuthModal } from '@/components/auth/AuthModal';
 import { CartSidebar } from '@/components/cart/CartSidebar';
@@ -389,8 +389,10 @@ function Header({
 
   useEffect(() => {
     if (debounced.length < 2) {
-      setSearchResults([]);
-      setSearchOpen(false);
+      queueMicrotask(() => {
+        setSearchResults([]);
+        setSearchOpen(false);
+      });
       return;
     }
     fetch(`/api/search?q=${encodeURIComponent(debounced)}`)
@@ -771,7 +773,7 @@ function HeroSlider({ onNavigate }: { onNavigate: (view: PageView) => void }) {
   const onTouchStart = (e: React.TouchEvent) => { touchStartX.current = e.touches[0].clientX; };
   const onTouchEnd = (e: React.TouchEvent) => {
     const diff = touchStartX.current - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 50) { diff > 0 ? next() : prev(); }
+    if (Math.abs(diff) > 50) { if (diff > 0) next(); else prev(); }
   };
 
   const slide = heroSlides[current];
@@ -1307,8 +1309,37 @@ function CategoryPage({
   }, [view.categoryId]);
 
   useEffect(() => {
-    fetchProducts();
-  }, [fetchProducts]);
+    if (view.categoryId === 0) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        setLoading(true);
+        const params = new URLSearchParams({
+          categoryId: String(view.categoryId),
+          page: String(page),
+          limit: String(PER_PAGE),
+          sort,
+        });
+        if (selectedBrands.length > 0) params.set('brandId', selectedBrands.join(','));
+        if (priceRange[0] > 0) params.set('minPrice', String(priceRange[0]));
+        if (priceRange[1] < maxPrice) params.set('maxPrice', String(priceRange[1]));
+        if (availabilityFilter) params.set('availability', availabilityFilter);
+        const res = await fetch(`/api/products?${params}`);
+        const data = await res.json();
+        if (!cancelled) {
+          setProducts(data.products || []);
+          setTotal(data.total || 0);
+        }
+      } catch {
+        if (!cancelled) {
+          setProducts([]);
+          setTotal(0);
+        }
+      }
+      if (!cancelled) setLoading(false);
+    })();
+    return () => { cancelled = true; };
+  }, [view.categoryId, page, selectedBrands, priceRange, availabilityFilter, sort, maxPrice]);
 
   // Find max price on first load
   useEffect(() => {
@@ -1728,15 +1759,20 @@ function BrandPage({
 
   useEffect(() => {
     if (view.brandId === 0) return;
-    setLoading(true);
-    fetch(`/api/products?brandId=${view.brandId}&page=${page}&limit=${PER_PAGE}`)
-      .then(r => r.json())
-      .then(data => {
-        setProducts(data.products || []);
-        setTotal(data.total || 0);
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
+    let cancelled = false;
+    (async () => {
+      try {
+        setLoading(true);
+        const res = await fetch(`/api/products?brandId=${view.brandId}&page=${page}&limit=${PER_PAGE}`);
+        const data = await res.json();
+        if (!cancelled) {
+          setProducts(data.products || []);
+          setTotal(data.total || 0);
+        }
+      } catch {}
+      if (!cancelled) setLoading(false);
+    })();
+    return () => { cancelled = true; };
   }, [view.brandId, page]);
 
   const totalPages = Math.ceil(total / PER_PAGE);
@@ -1858,16 +1894,21 @@ function ProductDetailPage({
   const [addingToCart, setAddingToCart] = useState(false);
 
   useEffect(() => {
-    setLoading(true);
-    fetch(`/api/products/${view.productId}`)
-      .then(r => r.json())
-      .then(data => {
-        setProduct(data.product);
-        setSimilar(data.similar || []);
-        setSelectedImage(0);
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
+    let cancelled = false;
+    (async () => {
+      try {
+        setLoading(true);
+        const res = await fetch(`/api/products/${view.productId}`);
+        const data = await res.json();
+        if (!cancelled) {
+          setProduct(data.product);
+          setSimilar(data.similar || []);
+          setSelectedImage(0);
+        }
+      } catch {}
+      if (!cancelled) setLoading(false);
+    })();
+    return () => { cancelled = true; };
   }, [view.productId]);
 
   if (loading) {
@@ -2310,14 +2351,19 @@ function SearchResultsPage({
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
-    fetch(`/api/search?q=${encodeURIComponent(query)}&limit=50`)
-      .then(r => r.json())
-      .then(data => {
-        setResults(data.results || []);
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
+    let cancelled = false;
+    (async () => {
+      try {
+        setLoading(true);
+        const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&limit=50`);
+        const data = await res.json();
+        if (!cancelled) {
+          setResults(data.results || []);
+        }
+      } catch {}
+      if (!cancelled) setLoading(false);
+    })();
+    return () => { cancelled = true; };
   }, [query]);
 
   return (
@@ -2645,17 +2691,22 @@ function BlogListPage({ onNavigate, categorySlug }: { onNavigate: (view: PageVie
   }, []);
 
   useEffect(() => {
-    setLoading(true);
-    const params = new URLSearchParams({ page: String(page), limit: String(PER_PAGE) });
-    if (activeCategory) params.set('categoryId', activeCategory);
-    fetch(`/api/blog?${params}`)
-      .then(r => r.json())
-      .then(data => {
-        setPosts(data.posts || []);
-        setTotal(data.total || 0);
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
+    let cancelled = false;
+    (async () => {
+      try {
+        setLoading(true);
+        const params = new URLSearchParams({ page: String(page), limit: String(PER_PAGE) });
+        if (activeCategory) params.set('categoryId', activeCategory);
+        const res = await fetch(`/api/blog?${params}`);
+        const data = await res.json();
+        if (!cancelled) {
+          setPosts(data.posts || []);
+          setTotal(data.total || 0);
+        }
+      } catch {}
+      if (!cancelled) setLoading(false);
+    })();
+    return () => { cancelled = true; };
   }, [page, activeCategory]);
 
   const totalPages = Math.ceil(total / PER_PAGE);
@@ -2862,18 +2913,21 @@ function BlogPostPage({ onNavigate, slug }: { onNavigate: (view: PageView) => vo
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
-    fetch(`/api/blog/${slug}`)
-      .then(r => {
-        if (!r.ok) throw new Error('Not found');
-        return r.json();
-      })
-      .then(data => {
-        setPost(data.post);
-        setRelatedPosts(data.relatedPosts || []);
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
+    let cancelled = false;
+    (async () => {
+      try {
+        setLoading(true);
+        const res = await fetch(`/api/blog/${slug}`);
+        if (!res.ok) throw new Error('Not found');
+        const data = await res.json();
+        if (!cancelled) {
+          setPost(data.post);
+          setRelatedPosts(data.relatedPosts || []);
+        }
+      } catch {}
+      if (!cancelled) setLoading(false);
+    })();
+    return () => { cancelled = true; };
   }, [slug]);
 
   const persianDate = (dateStr: string) => {
@@ -3195,7 +3249,7 @@ export default function MersadentApp() {
   // Check for existing sessions on mount
   useEffect(() => {
     const adminT = localStorage.getItem('admin_token');
-    if (adminT) setAdminToken(adminT);
+    if (adminT) queueMicrotask(() => setAdminToken(adminT));
 
     const userT = localStorage.getItem('user_token');
     if (userT) {
@@ -3233,8 +3287,22 @@ export default function MersadentApp() {
   }, [user]);
 
   useEffect(() => {
-    fetchCartCount();
-  }, [fetchCartCount]);
+    let cancelled = false;
+    (async () => {
+      try {
+        if (!user) { if (!cancelled) setCartCount(0); return; }
+        const token = localStorage.getItem('user_token');
+        const res = await fetch('/api/cart', {
+          headers: { 'Authorization': `Bearer ${token}` },
+        });
+        if (res.ok && !cancelled) {
+          const data = await res.json();
+          setCartCount(data.itemCount || 0);
+        }
+      } catch {}
+    })();
+    return () => { cancelled = true; };
+  }, [user]);
 
   // Add to cart handler
   const handleAddToCart = useCallback(async (productId: number) => {

@@ -17,7 +17,7 @@ export async function PUT(
     const { title, province, city, fullAddress, postalCode, isDefault } = body;
 
     const address = await db.address.findFirst({
-      where: { id: parseInt(id), userId: user.id },
+      where: { id: parseInt(id), userId: user.userId },
     });
 
     if (!address) {
@@ -27,7 +27,7 @@ export async function PUT(
     // If setting as default, unset other defaults
     if (isDefault) {
       await db.address.updateMany({
-        where: { userId: user.id, isDefault: true, id: { not: parseInt(id) } },
+        where: { userId: user.userId, isDefault: true, id: { not: parseInt(id) } },
         data: { isDefault: false },
       });
     }
@@ -64,7 +64,7 @@ export async function DELETE(
     const { id } = await params;
 
     const address = await db.address.findFirst({
-      where: { id: parseInt(id), userId: user.id },
+      where: { id: parseInt(id), userId: user.userId },
     });
 
     if (!address) {

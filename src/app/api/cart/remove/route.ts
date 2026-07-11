@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
     }
 
     const cart = await db.cart.findFirst({
-      where: { userId: user.id, status: 'active' },
+      where: { userId: user.userId, status: 'active' },
     });
 
     if (!cart) {
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
 
     // Return updated cart
     const updatedCart = await db.cart.findFirst({
-      where: { userId: user.id, status: 'active' },
+      where: { userId: user.userId, status: 'active' },
       include: {
         items: {
           include: {
@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
     const formattedItems = (updatedCart?.items || []).map((item) => {
       const p = item.product;
       const currentPrice = p.discountPercent && p.discountPercent > 0
-        ? Math.round(p.price! * (1 - p.discountPercent / 100))
+        ? Math.round((p.price ?? 0) * (1 - p.discountPercent / 100))
         : p.price;
 
       return {

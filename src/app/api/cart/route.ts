@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
 
   try {
     let cart = await db.cart.findFirst({
-      where: { userId: user.id, status: 'active' },
+      where: { userId: user.userId, status: 'active' },
       include: {
         items: {
           include: {
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
 
     if (!cart) {
       cart = await db.cart.create({
-        data: { userId: user.id, status: 'active' },
+        data: { userId: user.userId, status: 'active' },
         include: {
           items: {
             include: {
@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
     const formattedItems = cart.items.map((item) => {
       const p = item.product;
       const currentPrice = p.discountPercent && p.discountPercent > 0
-        ? Math.round(p.price! * (1 - p.discountPercent / 100))
+        ? Math.round((p.price ?? 0) * (1 - p.discountPercent / 100))
         : p.price;
 
       return {
