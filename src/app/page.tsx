@@ -1132,16 +1132,14 @@ function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigat
             ))}
           </div>
         ) : (
-          <div className="group/marquee relative">
-            {/* Fade edges */}
-            <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
-            <div className="absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
-
+          <div className="group/marquee relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_2%,black_98%,transparent)]">
             <div
-              className="flex gap-3 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_3%,black_97%,transparent)]"
+              dir="ltr"
+              className="flex gap-3"
               style={{
                 animation: 'brand-marquee 40s linear infinite',
                 animationPlayState: 'running',
+                width: 'fit-content',
               }}
               onMouseEnter={(e) => { (e.currentTarget.style.animationPlayState = 'paused'); }}
               onMouseLeave={(e) => { (e.currentTarget.style.animationPlayState = 'running'); }}
