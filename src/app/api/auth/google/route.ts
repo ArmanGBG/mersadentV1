@@ -3,6 +3,15 @@ import { db } from '@/lib/db';
 import { signUserToken } from '@/lib/user-auth';
 
 export async function POST(request: NextRequest) {
+  // Check if Google OAuth is configured
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  if (!clientId) {
+    return NextResponse.json({
+      success: false,
+      error: 'ورود با گوگل در حال حاضر فعال نیست. لطفاً از شماره موبایل استفاده کنید.',
+    }, { status: 503 });
+  }
+
   try {
     const body = await request.json();
     const { email, name, avatar, googleId, googleToken } = body;

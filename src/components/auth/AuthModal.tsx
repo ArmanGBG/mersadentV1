@@ -13,6 +13,18 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { Phone, Loader2, ShieldCheck, ArrowRight } from 'lucide-react';
 
+// Simple Google SVG icon (inline to avoid extra deps)
+function GoogleIcon({ className = 'w-5 h-5' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none">
+      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
+      <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+      <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+      <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+    </svg>
+  );
+}
+
 interface User {
   id: number;
   name: string | null;
@@ -100,22 +112,23 @@ export function AuthModal({ open, onOpenChange, onLoginSuccess }: AuthModalProps
   }, []);
 
   const handleSendOtp = async () => {
-    const cleaned = phone.replace(/\D/g, '');
-    if (!cleaned || cleaned.length < 11) {
+    const digits = phone.replace(/\D/g, '');
+    if (!digits || digits.length < 9) {
       setError('لطفاً شماره موبایل معتبر وارد کنید');
       return;
     }
+    const fullPhone = '09' + digits;
     setError('');
     setLoading(true);
     try {
       const res = await fetch('/api/auth/send-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: cleaned }),
+        body: JSON.stringify({ phone: fullPhone }),
       });
       const data = await res.json();
       if (data.success) {
-        setPhone(cleaned);
+        setPhone(fullPhone);
         setStep(2);
         clearDigits();
         setCountdown(COUNTDOWN_SECONDS);
@@ -247,6 +260,31 @@ export function AuthModal({ open, onOpenChange, onLoginSuccess }: AuthModalProps
     }
   };
 
+  const handleGoogleLogin = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      // Try to call the Google auth API
+      const res = await fetch('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      const data = await res.json();
+      if (data.success) {
+        localStorage.setItem('user_token', data.token);
+        onLoginSuccess(data.user, data.token);
+        onOpenChange(false);
+        toast.success('ورود با موفقیت انجام شد');
+      } else {
+        toast.error(data.error || 'خطا در ورود با گوگل');
+      }
+    } catch {
+      toast.error('خطای شبکه. لطفاً دوباره تلاش کنید.');
+    }
+    setLoading(false);
+  };
+
   const handleBackToPhone = () => {
     if (timerRef.current) clearInterval(timerRef.current);
     setStep(1);
@@ -275,11 +313,28 @@ export function AuthModal({ open, onOpenChange, onLoginSuccess }: AuthModalProps
               </DialogHeader>
 
               <div className="flex flex-col gap-5">
+                {/* Google Login Button */}
+                <button
+                  onClick={handleGoogleLogin}
+                  disabled={loading}
+                  className="w-full flex items-center justify-center gap-3 h-11 rounded-xl border-2 border-gray-200 hover:border-gray-300 hover:bg-gray-50 bg-white font-medium text-sm text-gray-700 transition-all disabled:opacity-50"
+                >
+                  <GoogleIcon className="w-5 h-5" />
+                  ورود با حساب گوگل
+                </button>
+
+                {/* Divider */}
+                <div className="flex items-center gap-3">
+                  <div className="flex-1 h-px bg-gray-200" />
+                  <span className="text-xs text-gray-400">یا</span>
+                  <div className="flex-1 h-px bg-gray-200" />
+                </div>
+
                 {/* Phone input with 09 prefix label */}
                 <div className="flex flex-col gap-2">
                   <label className="text-sm font-medium text-mersadent-dark">شماره موبایل</label>
-                  <div className="flex items-center gap-0">
-                    <span className="flex items-center justify-center h-11 px-3 bg-gray-100 border border-gray-200 border-l-0 rounded-r-xl text-sm font-medium text-gray-600 whitespace-nowrap">
+                  <div className="flex items-center gap-0" dir="ltr">
+                    <span className="flex items-center justify-center h-11 px-3 bg-gray-100 border border-gray-200 border-r-0 rounded-l-xl text-sm font-medium text-gray-600 whitespace-nowrap">
                       09
                     </span>
                     <div className="relative flex-1">
@@ -294,10 +349,9 @@ export function AuthModal({ open, onOpenChange, onLoginSuccess }: AuthModalProps
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') handleSendOtp();
                         }}
-                        placeholder="12XXXXXXX"
-                        className="pr-10 pl-4 h-11 text-left rounded-l-xl font-mono tracking-wider focus-visible:ring-mersadent-accent/30 focus-visible:border-mersadent-accent"
-                        dir="ltr"
-                        maxLength={11}
+                        placeholder="XXXXXXXXX"
+                        className="pr-10 pl-4 h-11 text-left rounded-r-xl font-mono tracking-wider focus-visible:ring-mersadent-accent/30 focus-visible:border-mersadent-accent"
+                        maxLength={9}
                         type="tel"
                         autoFocus
                       />
@@ -313,7 +367,7 @@ export function AuthModal({ open, onOpenChange, onLoginSuccess }: AuthModalProps
                 {/* Submit button */}
                 <Button
                   onClick={handleSendOtp}
-                  disabled={loading || phone.replace(/\D/g, '').length < 11}
+                  disabled={loading || phone.replace(/\D/g, '').length < 9}
                   className="w-full bg-mersadent-accent hover:bg-mersadent-accent/90 text-white h-11 rounded-xl font-semibold transition-colors disabled:opacity-50"
                 >
                   {loading ? (
