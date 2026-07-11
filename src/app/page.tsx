@@ -376,6 +376,7 @@ function Header({
   onOpenCart: () => void;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileCatOpen, setMobileCatOpen] = useState(false);
   const [catMenuOpen, setCatMenuOpen] = useState(false);
   const [activeCat, setActiveCat] = useState<Category | null>(null);
   const catTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -527,7 +528,7 @@ function Header({
                           >
                             {activeCat.name}
                             <span className="text-xs font-normal text-gray-400">
-                              ({(activeCat._count?.products || 0) + (activeCat.children?.reduce((sum, c) => sum + (c._count?.products || 0), 0) || 0)} محصول)
+                              ({(activeCat.productCount || 0) + (activeCat.children?.reduce((sum, c) => sum + (c.productCount || 0), 0) || 0)} محصول)
                             </span>
                           </button>
                           <div className="grid grid-cols-1 gap-1">
@@ -539,7 +540,7 @@ function Header({
                               >
                                 <span>{child.name}</span>
                                 <span className="text-xs text-gray-400 group-hover:text-mersadent-accent/60">
-                                  {child._count?.products || 0}
+                                  {child.productCount || 0}
                                 </span>
                               </button>
                             ))}
@@ -553,7 +554,7 @@ function Header({
                           >
                             <Package className="w-8 h-8 text-mersadent-accent/40" />
                             <span className="text-sm font-medium text-mersadent-dark">مشاهده {activeCat.name}</span>
-                            <span className="text-xs text-gray-400">{(activeCat._count?.products || 0) + (activeCat.children?.reduce((sum, c) => sum + (c._count?.products || 0), 0) || 0)} محصول</span>
+                            <span className="text-xs text-gray-400">{(activeCat.productCount || 0) + (activeCat.children?.reduce((sum, c) => sum + (c.productCount || 0), 0) || 0)} محصول</span>
                           </button>
                         </div>
                       ) : (
@@ -653,7 +654,7 @@ function Header({
                 <DropdownMenuContent align="end" className="w-44">
                   <DropdownMenuLabel className="text-right">
                     <div className="font-semibold text-sm">{user.name || 'کاربر'}</div>
-                    <div className="text-[11px] text-gray-400 font-normal" dir="ltr">{user.phone}</div>
+                    <div className="text-[11px] text-gray-400 font-normal" dir="ltr">{user.phone || '—'}</div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={() => onNavigate({ type: 'user' })} className="cursor-pointer text-sm text-right">
@@ -689,6 +690,35 @@ function Header({
                     <img src="/logo.png" alt="MersaDent" className="h-8 w-auto object-contain" />
                   </div>
                   <div className="flex-1 py-2">
+                    {/* Mobile categories */}
+                    <div className="border-b border-gray-100">
+                      <button
+                        onClick={() => { setMobileCatOpen(!mobileCatOpen); }}
+                        className="w-full text-right px-6 py-3 text-sm font-medium text-gray-700 hover:bg-mersadent-bg hover:text-mersadent-accent transition-colors flex items-center justify-between"
+                      >
+                        <span>دسته‌بندی‌ها</span>
+                        <ChevronDown className={`w-4 h-4 transition-transform ${mobileCatOpen ? 'rotate-180' : ''}`} />
+                      </button>
+                      {mobileCatOpen && categories.map((cat) => (
+                        <div key={cat.id}>
+                          <button
+                            onClick={() => { onNavigate({ type: 'category', categoryId: cat.id, slug: cat.slug }); setMobileOpen(false); setMobileCatOpen(false); }}
+                            className="w-full text-right px-10 py-2.5 text-sm text-gray-600 hover:bg-mersadent-bg hover:text-mersadent-accent transition-colors"
+                          >
+                            {cat.name}
+                          </button>
+                          {cat.children.map((child) => (
+                            <button
+                              key={child.id}
+                              onClick={() => { onNavigate({ type: 'category', categoryId: child.id, slug: child.slug, parentName: cat.name, parentSlug: cat.slug }); setMobileOpen(false); setMobileCatOpen(false); }}
+                              className="w-full text-right px-14 py-2 text-xs text-gray-500 hover:bg-mersadent-bg hover:text-mersadent-accent transition-colors"
+                            >
+                              {child.name}
+                            </button>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
                     {navItems.map((item) => (
                       <button
                         key={item.label}
@@ -742,11 +772,13 @@ function HeroSlider({ onNavigate }: { onNavigate: (view: PageView) => void }) {
   const [isTransitioning, setIsTransitioning] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const touchStartX = useRef(0);
+  const currentRef = useRef(0);
 
   const goTo = useCallback((index: number) => {
     if (isTransitioning) return;
     setIsTransitioning(true);
     setCurrent(index);
+    currentRef.current = index;
     setTimeout(() => setIsTransitioning(false), 700);
   }, [isTransitioning]);
 
@@ -756,16 +788,16 @@ function HeroSlider({ onNavigate }: { onNavigate: (view: PageView) => void }) {
   // Auto-play
   useEffect(() => {
     intervalRef.current = setInterval(() => {
-      setCurrent((c) => (c + 1) % heroSlides.length);
+      goTo((currentRef.current + 1) % heroSlides.length);
     }, 6000);
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
-  }, []);
+  }, [goTo, heroSlides.length]);
 
   // Pause on hover
   const pause = () => { if (intervalRef.current) clearInterval(intervalRef.current); };
   const resume = () => {
     intervalRef.current = setInterval(() => {
-      setCurrent((c) => (c + 1) % heroSlides.length);
+      goTo((currentRef.current + 1) % heroSlides.length);
     }, 6000);
   };
 
@@ -1883,7 +1915,7 @@ function ProductDetailPage({
   onNavigate: (view: PageView) => void;
   user: UserData | null;
   onAuthRequired: () => void;
-  onAddToCart: (productId: number) => void;
+  onAddToCart: (productId: number, quantity?: number) => void;
 }) {
   const [product, setProduct] = useState<Product | null>(null);
   const [similar, setSimilar] = useState<Product[]>([]);
@@ -1942,16 +1974,14 @@ function ProductDetailPage({
   }
 
   const av = availabilityLabel(product.availability);
-  const specs: Record<string, string> = product.specs ? JSON.parse(product.specs) : {};
+  const specs: Record<string, string> = product.specs ? (() => { try { return JSON.parse(product.specs); } catch { return {}; } })() : {};
   const canAdd = product.availability === 'in_stock' && product.price !== null && product.priceType !== 'call';
 
   const handleAddToCart = async () => {
     if (!user) { onAuthRequired(); return; }
     if (addingToCart) return;
     setAddingToCart(true);
-    for (let i = 0; i < addQty; i++) {
-      await onAddToCart(product.id);
-    }
+    await onAddToCart(product.id, addQty);
     setAddingToCart(false);
     setAddQty(1);
   };
@@ -2009,7 +2039,7 @@ function ProductDetailPage({
       {/* Back button */}
       <Button
         variant="ghost"
-        onClick={() => window.history.length > 1 ? onNavigate({ type: 'home' }) : onNavigate({ type: 'home' })}
+        onClick={() => window.history.length > 1 ? window.history.back() : onNavigate({ type: 'home' })}
         className="mb-6 gap-1.5 text-sm text-gray-500 hover:text-mersadent-dark"
       >
         <ChevronRight className="w-4 h-4" />
@@ -2874,17 +2904,29 @@ function BlogListPage({ onNavigate, categorySlug }: { onNavigate: (view: PageVie
                   >
                     <ChevronRight className="w-4 h-4" />
                   </Button>
-                  {Array.from({ length: totalPages }).map((_, i) => (
-                    <Button
-                      key={i}
-                      variant={page === i + 1 ? 'default' : 'outline'}
-                      size="sm"
-                      onClick={() => setPage(i + 1)}
-                      className={page === i + 1 ? 'bg-mersadent-accent hover:bg-mersadent-accent/90 text-white' : 'w-9 h-9 p-0'}
-                    >
-                      {i + 1}
-                    </Button>
-                  ))}
+                  {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+                    let pageNum: number;
+                    if (totalPages <= 5) {
+                      pageNum = i + 1;
+                    } else if (page <= 3) {
+                      pageNum = i + 1;
+                    } else if (page >= totalPages - 2) {
+                      pageNum = totalPages - 4 + i;
+                    } else {
+                      pageNum = page - 2 + i;
+                    }
+                    return (
+                      <Button
+                        key={pageNum}
+                        variant={page === pageNum ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setPage(pageNum)}
+                        className={page === pageNum ? 'bg-mersadent-accent hover:bg-mersadent-accent/90 text-white' : 'w-9 h-9 p-0'}
+                      >
+                        {pageNum}
+                      </Button>
+                    );
+                  })}
                   <Button
                     variant="outline"
                     size="sm"
@@ -3305,18 +3347,18 @@ export default function MersadentApp() {
   }, [user]);
 
   // Add to cart handler
-  const handleAddToCart = useCallback(async (productId: number) => {
+  const handleAddToCart = useCallback(async (productId: number, quantity: number = 1) => {
     try {
       const token = localStorage.getItem('user_token');
       const res = await fetch('/api/cart/add', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({ productId }),
+        body: JSON.stringify({ productId, quantity }),
       });
       if (res.ok) {
         const data = await res.json();
         setCartCount(data.itemCount || 0);
-        toast.success('به سبد خرید اضافه شد');
+        toast.success(`${quantity} عدد به سبد خرید اضافه شد`);
       } else {
         const data = await res.json();
         toast.error(data.error || 'خطا در افزودن به سبد خرید');
@@ -3328,6 +3370,7 @@ export default function MersadentApp() {
 
   // Login success handler
   const handleLoginSuccess = (u: UserData, token: string) => {
+    localStorage.setItem('user_token', token);
     setUser(u);
   };
 

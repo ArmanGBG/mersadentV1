@@ -27,9 +27,7 @@ export async function GET(request: NextRequest) {
   const search = searchParams.get('search');
   const discounted = searchParams.get('discounted');
 
-  const where: Prisma.ProductWhereInput = {
-    images: { some: {} },
-  };
+  const where: Prisma.ProductWhereInput = {};
 
   if (categoryId) {
     const catId = parseInt(categoryId);

@@ -1,0 +1,502 @@
+     1→   501→   501→                            onClick={() => { onNavigate({ type: 'category', categoryId: cat.id, slug: cat.slug }); setCatMenuOpen(false); }}
+     2→   502→   502→                            className={`w-full flex items-center justify-between px-4 py-2.5 text-right text-sm transition-colors ${activeCat?.id === cat.id ? 'bg-white text-mersadent-accent font-semibold shadow-sm' : 'text-gray-700 hover:bg-white hover:text-mersadent-dark'}`}
+     3→   503→   503→                          >
+     4→   504→   504→                            <span>{cat.name}</span>
+     5→   505→   505→                            {cat.children?.length ? (
+     6→   506→   506→                              <ChevronLeft className="w-3.5 h-3.5 opacity-40" />
+     7→   507→   507→                            ) : null}
+     8→   508→   508→                          </button>
+     9→   509→   509→                        ))}
+    10→   510→   510→                        <div className="border-t border-gray-200 mt-1 pt-1">
+    11→   511→   511→                          <button
+    12→   512→   512→                            onClick={() => { onNavigate({ type: 'category', categoryId: 0, slug: 'all' }); setCatMenuOpen(false); }}
+    13→   513→   513→                            className="w-full flex items-center justify-between px-4 py-2.5 text-right text-sm text-mersadent-accent hover:bg-white transition-colors font-medium"
+    14→   514→   514→                          >
+    15→   515→   515→                            <span>مشاهده همه دسته‌بندی‌ها</span>
+    16→   516→   516→                            <ChevronLeft className="w-3.5 h-3.5" />
+    17→   517→   517→                          </button>
+    18→   518→   518→                        </div>
+    19→   519→   519→                      </div>
+    20→   520→   520→
+    21→   521→   521→                      {/* Subcategories panel */}
+    22→   522→   522→                      {activeCat?.children?.length ? (
+    23→   523→   523→                        <div className="flex-1 p-4 min-w-[260px]">
+    24→   524→   524→                          <button
+    25→   525→   525→                            onClick={() => { onNavigate({ type: 'category', categoryId: activeCat.id, slug: activeCat.slug }); setCatMenuOpen(false); }}
+    26→   526→   526→                            className="flex items-center gap-2 mb-3 text-sm font-bold text-mersadent-dark hover:text-mersadent-accent transition-colors"
+    27→   527→   527→                          >
+    28→   528→   528→                            {activeCat.name}
+    29→   529→   529→                            <span className="text-xs font-normal text-gray-400">
+    30→   530→   530→                              ({(activeCat._count?.products || 0) + (activeCat.children?.reduce((sum, c) => sum + (c._count?.products || 0), 0) || 0)} محصول)
+    31→   531→   531→                            </span>
+    32→   532→   532→                          </button>
+    33→   533→   533→                          <div className="grid grid-cols-1 gap-1">
+    34→   534→   534→                            {activeCat.children.map((child) => (
+    35→   535→   535→                              <button
+    36→   536→   536→                                key={child.id}
+    37→   537→   537→                                onClick={() => { onNavigate({ type: 'category', categoryId: child.id, slug: child.slug, parentName: activeCat.name, parentSlug: activeCat.slug }); setCatMenuOpen(false); }}
+    38→   538→   538→                                className="flex items-center justify-between px-3 py-2 rounded-lg text-sm text-gray-600 hover:bg-mersadent-accent/5 hover:text-mersadent-accent transition-colors group"
+    39→   539→   539→                              >
+    40→   540→   540→                                <span>{child.name}</span>
+    41→   541→   541→                                <span className="text-xs text-gray-400 group-hover:text-mersadent-accent/60">
+    42→   542→   542→                                  {child._count?.products || 0}
+    43→   543→   543→                                </span>
+    44→   544→   544→                              </button>
+    45→   545→   545→                            ))}
+    46→   546→   546→                          </div>
+    47→   547→   547→                        </div>
+    48→   548→   548→                      ) : activeCat ? (
+    49→   549→   549→                        <div className="flex-1 p-4 min-w-[260px] flex items-center justify-center">
+    50→   550→   550→                          <button
+    51→   551→   551→                            onClick={() => { onNavigate({ type: 'category', categoryId: activeCat.id, slug: activeCat.slug }); setCatMenuOpen(false); }}
+    52→   552→   552→                            className="flex flex-col items-center gap-3 p-6 rounded-xl bg-mersadent-bg/50 hover:bg-mersadent-accent/5 transition-colors"
+    53→   553→   553→                          >
+    54→   554→   554→                            <Package className="w-8 h-8 text-mersadent-accent/40" />
+    55→   555→   555→                            <span className="text-sm font-medium text-mersadent-dark">مشاهده {activeCat.name}</span>
+    56→   556→   556→                            <span className="text-xs text-gray-400">{(activeCat._count?.products || 0) + (activeCat.children?.reduce((sum, c) => sum + (c._count?.products || 0), 0) || 0)} محصول</span>
+    57→   557→   557→                          </button>
+    58→   558→   558→                        </div>
+    59→   559→   559→                      ) : (
+    60→   560→   560→                        <div className="flex-1 p-4 min-w-[260px] flex items-center justify-center">
+    61→   561→   561→                          <p className="text-sm text-gray-400">یکی از دسته‌بندی‌ها را انتخاب کنید</p>
+    62→   562→   562→                        </div>
+    63→   563→   563→                      )}
+    64→   564→   564→                    </div>
+    65→   565→   565→                  </motion.div>
+    66→   566→   566→                )}
+    67→   567→   567→              </AnimatePresence>
+    68→   568→   568→            </div>
+    69→   569→   569→
+    70→   570→   570→            {/* Other nav items */}
+    71→   571→   571→            {navItems.map((item) => (
+    72→   572→   572→              <button
+    73→   573→   573→                key={item.label}
+    74→   574→   574→                onClick={item.action}
+    75→   575→   575→                className="text-sm font-medium text-gray-600 hover:text-mersadent-accent transition-colors px-3 py-2"
+    76→   576→   576→              >
+    77→   577→   577→                {item.label}
+    78→   578→   578→              </button>
+    79→   579→   579→            ))}
+    80→   580→   580→          </nav>
+    81→   581→   581→
+    82→   582→   582→          {/* Search */}
+    83→   583→   583→          <div ref={searchRef} className="relative flex-1 max-w-xs sm:max-w-sm">
+    84→   584→   584→            <form onSubmit={handleSearchSubmit}>
+    85→   585→   585→              <div className="relative">
+    86→   586→   586→                <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+    87→   587→   587→                <Input
+    88→   588→   588→                  ref={inputRef}
+    89→   589→   589→                  value={searchQuery}
+    90→   590→   590→                  onChange={(e) => setSearchQuery(e.target.value)}
+    91→   591→   591→                  placeholder="جستجوی محصول..."
+    92→   592→   592→                  className="pr-9 pl-4 h-10 text-sm bg-gray-50 border-gray-200 focus:bg-white focus:border-mersadent-accent rounded-xl"
+    93→   593→   593→                  onFocus={() => { if (searchResults.length > 0) setSearchOpen(true); }}
+    94→   594→   594→                />
+    95→   595→   595→              </div>
+    96→   596→   596→            </form>
+    97→   597→   597→
+    98→   598→   598→            {/* Autocomplete dropdown */}
+    99→   599→   599→            <AnimatePresence>
+   100→   600→   600→              {searchOpen && searchResults.length > 0 && (
+   101→   601→   601→                <motion.div
+   102→   602→   602→                  initial={{ opacity: 0, y: -4 }}
+   103→   603→   603→                  animate={{ opacity: 1, y: 0 }}
+   104→   604→   604→                  exit={{ opacity: 0, y: -4 }}
+   105→   605→   605→                  className="absolute top-full mt-1 w-full bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-50 max-h-80 overflow-y-auto"
+   106→   606→   606→                >
+   107→   607→   607→                  {searchResults.map((r) => (
+   108→   608→   608→                    <button
+   109→   609→   609→                      key={r.id}
+   110→   610→   610→                      onClick={() => handleSearchSelect(r)}
+   111→   611→   611→                      className="w-full flex items-center gap-3 px-4 py-3 hover:bg-mersadent-bg transition-colors text-right"
+   112→   612→   612→                    >
+   113→   613→   613→                      <div className="flex-1 min-w-0">
+   114→   614→   614→                        <p className="text-sm font-medium text-mersadent-dark truncate">{r.name}</p>
+   115→   615→   615→                        <p className="text-xs text-gray-400">{r.brand} • {r.category}</p>
+   116→   616→   616→                      </div>
+   117→   617→   617→                      {r.price !== null ? (
+   118→   618→   618→                        <span className="text-xs font-medium text-mersadent-accent whitespace-nowrap">
+   119→   619→   619→                          {new Intl.NumberFormat('fa-IR').format(r.price)} تومان
+   120→   620→   620→                        </span>
+   121→   621→   621→                      ) : (
+   122→   622→   622→                        <Badge className="bg-mersadent-accent/10 text-mersadent-accent border-mersadent-accent/20 text-[10px]">
+   123→   623→   623→                          استعلام
+   124→   624→   624→                        </Badge>
+   125→   625→   625→                      )}
+   126→   626→   626→                    </button>
+   127→   627→   627→                  ))}
+   128→   628→   628→                </motion.div>
+   129→   629→   629→              )}
+   130→   630→   630→            </AnimatePresence>
+   131→   631→   631→          </div>
+   132→   632→   632→
+   133→   633→   633→          {/* Header action buttons */}
+   134→   634→   634→          <div className="flex items-center gap-1">
+   135→   635→   635→            {/* Cart button */}
+   136→   636→   636→            <Button variant="ghost" size="icon" onClick={onOpenCart} className="relative text-mersadent-dark hover:text-mersadent-accent">
+   137→   637→   637→              <ShoppingBag className="w-5 h-5" />
+   138→   638→   638→              {cartCount > 0 && (
+   139→   639→   639→                <span className="absolute -top-0.5 -left-0.5 w-4.5 h-4.5 min-w-[18px] bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
+   140→   640→   640→                  {new Intl.NumberFormat('fa-IR').format(cartCount)}
+   141→   641→   641→                </span>
+   142→   642→   642→              )}
+   143→   643→   643→            </Button>
+   144→   644→   644→
+   145→   645→   645→            {/* User button */}
+   146→   646→   646→            {user ? (
+   147→   647→   647→              <DropdownMenu>
+   148→   648→   648→                <DropdownMenuTrigger asChild>
+   149→   649→   649→                  <Button variant="ghost" size="icon" className="text-mersadent-dark hover:text-mersadent-accent">
+   150→   650→   650→                    <User className="w-5 h-5" />
+   151→   651→   651→                  </Button>
+   152→   652→   652→                </DropdownMenuTrigger>
+   153→   653→   653→                <DropdownMenuContent align="end" className="w-44">
+   154→   654→   654→                  <DropdownMenuLabel className="text-right">
+   155→   655→   655→                    <div className="font-semibold text-sm">{user.name || 'کاربر'}</div>
+   156→   656→   656→                    <div className="text-[11px] text-gray-400 font-normal" dir="ltr">{user.phone}</div>
+   157→   657→   657→                  </DropdownMenuLabel>
+   158→   658→   658→                  <DropdownMenuSeparator />
+   159→   659→   659→                  <DropdownMenuItem onClick={() => onNavigate({ type: 'user' })} className="cursor-pointer text-sm text-right">
+   160→   660→   660→                    پروفایل من
+   161→   661→   661→                  </DropdownMenuItem>
+   162→   662→   662→                  <DropdownMenuItem onClick={() => onNavigate({ type: 'user' })} className="cursor-pointer text-sm text-right">
+   163→   663→   663→                    سفارش‌های من
+   164→   664→   664→                  </DropdownMenuItem>
+   165→   665→   665→                  <DropdownMenuSeparator />
+   166→   666→   666→                  <DropdownMenuItem onClick={onLogout} className="cursor-pointer text-sm text-red-500 text-right focus:text-red-500">
+   167→   667→   667→                    خروج
+   168→   668→   668→                  </DropdownMenuItem>
+   169→   669→   669→                </DropdownMenuContent>
+   170→   670→   670→              </DropdownMenu>
+   171→   671→   671→            ) : (
+   172→   672→   672→              <Button variant="ghost" size="icon" onClick={onAuthRequired} className="text-mersadent-dark hover:text-mersadent-accent">
+   173→   673→   673→                <LogIn className="w-5 h-5" />
+   174→   674→   674→              </Button>
+   175→   675→   675→            )}
+   176→   676→   676→
+   177→   677→   677→            {/* Mobile menu */}
+   178→   678→   678→            <div className="md:hidden">
+   179→   679→   679→            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+   180→   680→   680→              <SheetTrigger asChild>
+   181→   681→   681→                <Button variant="ghost" size="icon" className="text-mersadent-dark">
+   182→   682→   682→                  <Menu className="w-5 h-5" />
+   183→   683→   683→                </Button>
+   184→   684→   684→              </SheetTrigger>
+   185→   685→   685→              <SheetContent side="right" className="w-72 p-0">
+   186→   686→   686→                <SheetTitle className="sr-only">منو</SheetTitle>
+   187→   687→   687→                <div className="flex flex-col h-full">
+   188→   688→   688→                  <div className="p-4 border-b border-gray-100 flex items-center gap-3">
+   189→   689→   689→                    <img src="/logo.png" alt="MersaDent" className="h-8 w-auto object-contain" />
+   190→   690→   690→                  </div>
+   191→   691→   691→                  <div className="flex-1 py-2">
+   192→   692→   692→                    {navItems.map((item) => (
+   193→   693→   693→                      <button
+   194→   694→   694→                        key={item.label}
+   195→   695→   695→                        onClick={item.action}
+   196→   696→   696→                        className="w-full text-right px-6 py-3 text-sm font-medium text-gray-700 hover:bg-mersadent-bg hover:text-mersadent-accent transition-colors"
+   197→   697→   697→                      >
+   198→   698→   698→                        {item.label}
+   199→   699→   699→                      </button>
+   200→   700→   700→                    ))}
+   201→   701→   701→                  </div>
+   202→   702→   702→                  <div className="p-4 border-t border-gray-100 bg-mersadent-bg">
+   203→   703→   703→                    <p className="text-xs text-gray-500 text-center">تمامی حقوق محفوظ است © MersaDent</p>
+   204→   704→   704→                  </div>
+   205→   705→   705→                </div>
+   206→   706→   706→              </SheetContent>
+   207→   707→   707→            </Sheet>
+   208→   708→   708→          </div>
+   209→   709→   709→          </div>
+   210→   710→   710→        </div>
+   211→   711→   711→      </div>
+   212→   712→   712→    </header>
+   213→   713→   713→  );
+   214→   714→   714→}
+   215→   715→   715→
+   216→   716→   716→// ============================================================
+   217→   717→   717→// HERO SLIDER
+   218→   718→   718→// ============================================================
+   219→   719→   719→const heroSlides = [
+   220→   720→   720→  {
+   221→   721→   721→    image: '/hero-slide-1.png',
+   222→   722→   722→    title: 'یونیت دندانپزشکی',
+   223→   723→   723→    subtitle: 'بهترین برندهای یونیت با گارانتی اصالت و قیمت مناسب',
+   224→   724→   724→    objectPosition: 'center',
+   225→   725→   725→  },
+   226→   726→   726→  {
+   227→   727→   727→    image: '/hero-slide-2.png',
+   228→   728→   728→    title: 'تجهیزات دیجیتال',
+   229→   729→   729→    subtitle: 'اسکنر، سنسور و تجهیزات دیجیتال دندانپزشکی',
+   230→   730→   730→    objectPosition: 'center',
+   231→   731→   731→  },
+   232→   732→   732→  {
+   233→   733→   733→    image: '/hero-slide-3.png',
+   234→   734→   734→    title: 'سرویس و تعمیرات',
+   235→   735→   735→    subtitle: 'تعمیر تخصصی تمامی تجهیزات دندانپزشکی توسط تیم متخصص',
+   236→   736→   736→    objectPosition: 'center',
+   237→   737→   737→  },
+   238→   738→   738→];
+   239→   739→   739→
+   240→   740→   740→function HeroSlider({ onNavigate }: { onNavigate: (view: PageView) => void }) {
+   241→   741→   741→  const [current, setCurrent] = useState(0);
+   242→   742→   742→  const [isTransitioning, setIsTransitioning] = useState(false);
+   243→   743→   743→  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+   244→   744→   744→  const touchStartX = useRef(0);
+   245→   745→   745→
+   246→   746→   746→  const goTo = useCallback((index: number) => {
+   247→   747→   747→    if (isTransitioning) return;
+   248→   748→   748→    setIsTransitioning(true);
+   249→   749→   749→    setCurrent(index);
+   250→   750→   750→    setTimeout(() => setIsTransitioning(false), 700);
+   251→   751→   751→  }, [isTransitioning]);
+   252→   752→   752→
+   253→   753→   753→  const next = useCallback(() => goTo((current + 1) % heroSlides.length), [current, goTo]);
+   254→   754→   754→  const prev = useCallback(() => goTo((current - 1 + heroSlides.length) % heroSlides.length), [current, goTo]);
+   255→   755→   755→
+   256→   756→   756→  // Auto-play
+   257→   757→   757→  useEffect(() => {
+   258→   758→   758→    intervalRef.current = setInterval(() => {
+   259→   759→   759→      setCurrent((c) => (c + 1) % heroSlides.length);
+   260→   760→   760→    }, 6000);
+   261→   761→   761→    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
+   262→   762→   762→  }, []);
+   263→   763→   763→
+   264→   764→   764→  // Pause on hover
+   265→   765→   765→  const pause = () => { if (intervalRef.current) clearInterval(intervalRef.current); };
+   266→   766→   766→  const resume = () => {
+   267→   767→   767→    intervalRef.current = setInterval(() => {
+   268→   768→   768→      setCurrent((c) => (c + 1) % heroSlides.length);
+   269→   769→   769→    }, 6000);
+   270→   770→   770→  };
+   271→   771→   771→
+   272→   772→   772→  // Touch handlers for swipe
+   273→   773→   773→  const onTouchStart = (e: React.TouchEvent) => { touchStartX.current = e.touches[0].clientX; };
+   274→   774→   774→  const onTouchEnd = (e: React.TouchEvent) => {
+   275→   775→   775→    const diff = touchStartX.current - e.changedTouches[0].clientX;
+   276→   776→   776→    if (Math.abs(diff) > 50) { if (diff > 0) next(); else prev(); }
+   277→   777→   777→  };
+   278→   778→   778→
+   279→   779→   779→  const slide = heroSlides[current];
+   280→   780→   780→
+   281→   781→   781→  return (
+   282→   782→   782→    <section
+   283→   783→   783→      className="relative w-full h-[50vw] sm:h-[42vw] md:h-[36vw] lg:h-[520px] xl:h-[560px] min-h-[280px] max-h-[600px] overflow-hidden select-none"
+   284→   784→   784→      onMouseEnter={pause}
+   285→   785→   785→      onMouseLeave={resume}
+   286→   786→   786→      onTouchStart={onTouchStart}
+   287→   787→   787→      onTouchEnd={onTouchEnd}
+   288→   788→   788→    >
+   289→   789→   789→      {/* Slides */}
+   290→   790→   790→      {heroSlides.map((s, i) => (
+   291→   791→   791→        <div
+   292→   792→   792→          key={i}
+   293→   793→   793→          className="absolute inset-0 transition-opacity duration-700 ease-in-out"
+   294→   794→   794→          style={{ opacity: i === current ? 1 : 0, zIndex: i === current ? 1 : 0 }}
+   295→   795→   795→        >
+   296→   796→   796→          <img
+   297→   797→   797→            src={s.image}
+   298→   798→   798→            alt={s.title}
+   299→   799→   799→            className="w-full h-full object-cover"
+   300→   800→   800→            style={{ objectPosition: s.objectPosition }}
+   301→   801→   801→            loading={i === 0 ? 'eager' : 'lazy'}
+   302→   802→   802→          />
+   303→   803→   803→        </div>
+   304→   804→   804→      ))}
+   305→   805→   805→
+   306→   806→   806→      {/* Dark gradient overlay */}
+   307→   807→   807→      <div className="absolute inset-0 bg-gradient-to-l from-black/70 via-black/50 to-transparent z-10" />
+   308→   808→   808→
+   309→   809→   809→      {/* Content */}
+   310→   810→   810→      <div className="absolute inset-0 z-20 flex items-center">
+   311→   811→   811→        <div className="max-w-7xl mx-auto w-full px-5 sm:px-8 lg:px-12">
+   312→   812→   812→          <AnimatePresence mode="wait">
+   313→   813→   813→            <motion.div
+   314→   814→   814→              key={current}
+   315→   815→   815→              initial={{ opacity: 0, y: 20 }}
+   316→   816→   816→              animate={{ opacity: 1, y: 0 }}
+   317→   817→   817→              exit={{ opacity: 0, y: -15 }}
+   318→   818→   818→              transition={{ duration: 0.5, ease: 'easeOut' }}
+   319→   819→   819→              className="max-w-xl"
+   320→   820→   820→            >
+   321→   821→   821→              <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold text-white leading-tight mb-3">
+   322→   822→   822→                {slide.title}
+   323→   823→   823→              </h1>
+   324→   824→   824→              <p className="text-sm sm:text-base text-white/80 leading-7 mb-6 max-w-md">
+   325→   825→   825→                {slide.subtitle}
+   326→   826→   826→              </p>
+   327→   827→   827→              <div className="flex flex-wrap gap-3">
+   328→   828→   828→                <Button
+   329→   829→   829→                  onClick={() => onNavigate({ type: 'category', categoryId: 0, slug: 'all' })}
+   330→   830→   830→                  className="bg-mersadent-accent hover:bg-mersadent-accent/90 text-white rounded-xl px-5 sm:px-6 h-10 sm:h-11 font-semibold text-sm sm:text-base"
+   331→   831→   831→                >
+   332→   832→   832→                  مشاهده تجهیزات
+   333→   833→   833→                  <ChevronLeft className="w-4 h-4 mr-2" />
+   334→   834→   834→                </Button>
+   335→   835→   835→                <Button
+   336→   836→   836→                  variant="outline"
+   337→   837→   837→                  onClick={() => onNavigate({ type: 'about' })}
+   338→   838→   838→                  className="bg-white/10 border-white/40 text-white hover:bg-white/20 hover:border-white/70 rounded-xl px-5 sm:px-6 h-10 sm:h-11 font-semibold text-sm sm:text-base backdrop-blur-sm"
+   339→   839→   839→                >
+   340→   840→   840→                  درباره ما
+   341→   841→   841→                </Button>
+   342→   842→   842→              </div>
+   343→   843→   843→            </motion.div>
+   344→   844→   844→          </AnimatePresence>
+   345→   845→   845→        </div>
+   346→   846→   846→      </div>
+   347→   847→   847→
+   348→   848→   848→      {/* Arrow buttons */}
+   349→   849→   849→      <button
+   350→   850→   850→        onClick={prev}
+   351→   851→   851→        className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/20 text-white flex items-center justify-center transition-colors"
+   352→   852→   852→        aria-label="اسلاید قبلی"
+   353→   853→   853→      >
+   354→   854→   854→        <ChevronRight className="w-5 h-5" />
+   355→   855→   855→      </button>
+   356→   856→   856→      <button
+   357→   857→   857→        onClick={next}
+   358→   858→   858→        className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/20 text-white flex items-center justify-center transition-colors"
+   359→   859→   859→        aria-label="اسلاید بعدی"
+   360→   860→   860→      >
+   361→   861→   861→        <ChevronLeft className="w-5 h-5" />
+   362→   862→   862→      </button>
+   363→   863→   863→
+   364→   864→   864→      {/* Dot indicators */}
+   365→   865→   865→      <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
+   366→   866→   866→        {heroSlides.map((_, i) => (
+   367→   867→   867→          <button
+   368→   868→   868→            key={i}
+   369→   869→   869→            onClick={() => goTo(i)}
+   370→   870→   870→            className={`rounded-full transition-all duration-300 ${
+   371→   871→   871→              i === current
+   372→   872→   872→                ? 'w-7 h-2.5 bg-mersadent-accent'
+   373→   873→   873→                : 'w-2.5 h-2.5 bg-white/50 hover:bg-white/80'
+   374→   874→   874→            }`}
+   375→   875→   875→            aria-label={`اسلاید ${i + 1}`}
+   376→   876→   876→          />
+   377→   877→   877→        ))}
+   378→   878→   878→      </div>
+   379→   879→   879→    </section>
+   380→   880→   880→  );
+   381→   881→   881→}
+   382→   882→   882→
+   383→   883→   883→// ============================================================
+   384→   884→   884→// HOMEPAGE
+   385→   885→   885→// ============================================================
+   386→   886→   886→function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigate: (view: PageView) => void; user: UserData | null; onAuthRequired: () => void; onAddToCart: (productId: number) => void }) {
+   387→   887→   887→  const [categories, setCategories] = useState<Category[]>([]);
+   388→   888→   888→  const [featured, setFeatured] = useState<Product[]>([]);
+   389→   889→   889→  const [discounted, setDiscounted] = useState<Product[]>([]);
+   390→   890→   890→  const [brands, setBrands] = useState<Brand[]>([]);
+   391→   891→   891→  const [allBrandsList, setAllBrandsList] = useState<Brand[]>([]);
+   392→   892→   892→  const [totalBrandCount, setTotalBrandCount] = useState(0);
+   393→   893→   893→  const [loading, setLoading] = useState(true);
+   394→   894→   894→  const featuredRef = useRef<HTMLDivElement>(null);
+   395→   895→   895→  const discountRef = useRef<HTMLDivElement>(null);
+   396→   896→   896→
+   397→   897→   897→  const scrollContainer = (ref: React.RefObject<HTMLDivElement | null>, direction: 'left' | 'right') => {
+   398→   898→   898→    if (!ref.current) return;
+   399→   899→   899→    const scrollAmount = 280;
+   400→   900→   900→    ref.current.scrollBy({
+   401→   901→   901→      left: direction === 'right' ? scrollAmount : -scrollAmount,
+   402→   902→   902→      behavior: 'smooth',
+   403→   903→   903→    });
+   404→   904→   904→  };
+   405→   905→   905→
+   406→   906→   906→  useEffect(() => {
+   407→   907→   907→    Promise.all([
+   408→   908→   908→      fetch('/api/categories').then(r => r.json()),
+   409→   909→   909→      fetch('/api/featured').then(r => r.json()),
+   410→   910→   910→      fetch('/api/brands').then(r => r.json()),
+   411→   911→   911→      fetch('/api/brands?all=true').then(r => r.json()).catch(() => []),
+   412→   912→   912→      fetch('/api/products?discounted=true&limit=20').then(r => r.json()).then(d => d.products || []).catch(() => []),
+   413→   913→   913→    ])
+   414→   914→   914→      .then(([cats, feat, brs, allBrands, discProds]) => {
+   415→   915→   915→        setCategories(cats);
+   416→   916→   916→        setFeatured(feat);
+   417→   917→   917→        setBrands(brs);
+   418→   918→   918→        setAllBrandsList(Array.isArray(allBrands) ? allBrands : brs);
+   419→   919→   919→        setTotalBrandCount(Array.isArray(allBrands) ? allBrands.length : brs.length);
+   420→   920→   920→        setDiscounted(discProds);
+   421→   921→   921→        setLoading(false);
+   422→   922→   922→      })
+   423→   923→   923→      .catch(() => setLoading(false));
+   424→   924→   924→  }, []);
+   425→   925→   925→
+   426→   926→   926→  return (
+   427→   927→   927→    <div className="flex flex-col gap-8 pb-8">
+   428→   928→   928→      {/* ===== HERO SLIDER ===== */}
+   429→   929→   929→      <HeroSlider onNavigate={onNavigate} />
+   430→   930→   930→
+   431→   931→   931→      {/* ===== MAIN CATEGORIES ===== */}
+   432→   932→   932→      <section className="max-w-7xl mx-auto px-4 sm:px-6">
+   433→   933→   933→        <div className="flex items-center justify-between mb-4">
+   434→   934→   934→          <div>
+   435→   935→   935→            <h2 className="text-base sm:text-lg font-bold text-mersadent-dark">دسته‌بندی محصولات</h2>
+   436→   936→   936→          </div>
+   437→   937→   937→          <Button
+   438→   938→   938→            variant="ghost"
+   439→   939→   939→            onClick={() => onNavigate({ type: 'category', categoryId: 0, slug: 'all' })}
+   440→   940→   940→            className="text-mersadent-accent text-sm"
+   441→   941→   941→          >
+   442→   942→   942→            مشاهده همه
+   443→   943→   943→            <ChevronLeft className="w-4 h-4 mr-1" />
+   444→   944→   944→          </Button>
+   445→   945→   945→        </div>
+   446→   946→   946→
+   447→   947→   947→        {loading ? (
+   448→   948→   948→          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+   449→   949→   949→            {Array.from({ length: 7 }).map((_, i) => (
+   450→   950→   950→              <Skeleton key={i} className="h-24 rounded-xl" />
+   451→   951→   951→            ))}
+   452→   952→   952→          </div>
+   453→   953→   953→        ) : (
+   454→   954→   954→          <motion.div
+   455→   955→   955→            variants={staggerContainer}
+   456→   956→   956→            initial="initial"
+   457→   957→   957→            animate="animate"
+   458→   958→   958→            className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-2.5"
+   459→   959→   959→          >
+   460→   960→   960→            {categories.map((cat) => (
+   461→   961→   961→              <motion.button
+   462→   962→   962→                key={cat.id}
+   463→   963→   963→                variants={staggerItem}
+   464→   964→   964→                whileHover={{ scale: 1.03 }}
+   465→   965→   965→                whileTap={{ scale: 0.97 }}
+   466→   966→   966→                onClick={() => onNavigate({
+   467→   967→   967→                  type: 'category',
+   468→   968→   968→                  categoryId: cat.id,
+   469→   969→   969→                  slug: cat.slug,
+   470→   970→   970→                })}
+   471→   971→   971→                className="flex flex-col items-center gap-2 p-3 sm:p-4 bg-white rounded-xl border border-gray-100 hover:border-mersadent-accent/30 hover:shadow-md transition-all group"
+   472→   972→   972→              >
+   473→   973→   973→                <div className="p-2.5 rounded-xl bg-mersadent-bg group-hover:bg-mersadent-accent/10 text-mersadent-dark group-hover:text-mersadent-accent transition-colors">
+   474→   974→   974→                  {getCategoryIcon(cat.slug)}
+   475→   975→   975→                </div>
+   476→   976→   976→                <div className="text-center">
+   477→   977→   977→                  <span className="text-[11px] sm:text-xs font-semibold text-mersadent-dark block">{cat.name}</span>
+   478→   978→   978→                  <span className="text-[9px] sm:text-[10px] text-gray-400 mt-0.5 block">{cat.children.length} زیردسته</span>
+   479→   979→   979→                </div>
+   480→   980→   980→              </motion.button>
+   481→   981→   981→            ))}
+   482→   982→   982→          </motion.div>
+   483→   983→   983→        )}
+   484→   984→   984→      </section>
+   485→   985→   985→
+   486→   986→   986→      {/* ===== FEATURED PRODUCTS ===== */}
+   487→   987→   987→      {featured.length > 0 && (
+   488→   988→   988→        <section className="max-w-7xl mx-auto px-4 sm:px-6">
+   489→   989→   989→          <div className="flex items-center justify-between mb-4">
+   490→   990→   990→            <h2 className="text-base sm:text-lg font-bold text-mersadent-dark">محصولات ویژه</h2>
+   491→   991→   991→          </div>
+   492→   992→   992→          <div className="relative group">
+   493→   993→   993→            {/* Scroll arrows - desktop only */}
+   494→   994→   994→            {featured.length > 4 && (
+   495→   995→   995→              <>
+   496→   996→   996→                <button
+   497→   997→   997→                  onClick={() => scrollContainer(featuredRef, 'right')}
+   498→   998→   998→                  className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/90 hover:bg-white shadow-md rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hidden md:flex"
+   499→   999→   999→                  aria-label="اسکرول به راست"
+   500→  1000→  1000→                >
+
+[showing lines 1-500 of 502; use offset=501 with limit to continue reading]
