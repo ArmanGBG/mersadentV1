@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { Separator } from '@/components/ui/separator';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from '@/components/ui/dialog';
@@ -18,15 +19,22 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import {
-  Search, Plus, Pencil, Trash2, Upload, X, ChevronLeft, ChevronRight, ImageIcon, Loader2
+  Search, Plus, Pencil, Trash2, Upload, X, ChevronLeft, ChevronRight, ImageIcon, Loader2, Wand2, FileText, CheckCircle2, AlertTriangle
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { adminFetch, formatNumber, toSlug } from '@/lib/admin-utils';
+import { parseSuperPrompt } from '@/lib/parse-super-prompt';
 
 interface AdminProduct {
   id: number; name: string; slug: string; model: string | null;
   price: number | null; priceType: string; availability: string;
-  specs: string | null; featured: boolean; order: number;
+  specs: string | null; featured: boolean; order: number; discountPercent: number;
+  description: string | null;
+  strengths: string | null;
+  weaknesses: string | null;
+  metaTitle: string | null;
+  metaDescription: string | null;
+  keywords: string | null;
   category: { id: number; name: string; slug: string };
   brand: { id: number; name: string; slug: string };
   _count: { images: number };
@@ -35,7 +43,19 @@ interface AdminProduct {
 interface SimpleCategory { id: number; name: string; slug: string; parentId: number | null; }
 interface SimpleBrand { id: number; name: string; slug: string; }
 
-const emptyProduct = { name: '', slug: '', model: '', price: '', priceType: 'fixed', availability: 'in_stock', specs: '', categoryId: '', brandId: '', featured: false };
+interface ProductForm {
+  name: string; slug: string; model: string; price: string; priceType: string;
+  availability: string; specs: string; categoryId: string; brandId: string;
+  featured: boolean; discountPercent: string;
+  description: string; strengths: string[]; weaknesses: string[];
+  metaTitle: string; metaDescription: string; keywords: string;
+}
+
+const emptyProduct: ProductForm = {
+  name: '', slug: '', model: '', price: '', priceType: 'fixed', availability: 'in_stock',
+  specs: '', categoryId: '', brandId: '', featured: false, discountPercent: '0',
+  description: '', strengths: [], weaknesses: [], metaTitle: '', metaDescription: '', keywords: '',
+};
 
 export function AdminProducts({ token }: { token: string }) {
   const [products, setProducts] = useState<AdminProduct[]>([]);
@@ -51,8 +71,12 @@ export function AdminProducts({ token }: { token: string }) {
   // Dialog state
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<AdminProduct | null>(null);
-  const [form, setForm] = useState({ ...emptyProduct });
+  const [form, setForm] = useState<ProductForm>({ ...emptyProduct });
   const [saving, setSaving] = useState(false);
+
+  // Super-prompt state
+  const [superPromptText, setSuperPromptText] = useState('');
+  const [parsing, setParsing] = useState(false);
 
   // Delete state
   const [deleteTarget, setDeleteTarget] = useState<AdminProduct | null>(null);
@@ -103,6 +127,7 @@ export function AdminProducts({ token }: { token: string }) {
   const openCreate = () => {
     setEditing(null);
     setForm({ ...emptyProduct });
+    setSuperPromptText('');
     setDialogOpen(true);
   };
 
@@ -119,7 +144,15 @@ export function AdminProducts({ token }: { token: string }) {
       categoryId: String(p.category.id),
       brandId: String(p.brand.id),
       featured: p.featured,
+      discountPercent: String(p.discountPercent ?? 0),
+      description: p.description || '',
+      strengths: p.strengths ? (() => { try { return JSON.parse(p.strengths); } catch { return []; } })() : [],
+      weaknesses: p.weaknesses ? (() => { try { return JSON.parse(p.weaknesses); } catch { return []; } })() : [],
+      metaTitle: p.metaTitle || '',
+      metaDescription: p.metaDescription || '',
+      keywords: p.keywords || '',
     });
+    setSuperPromptText('');
     setDialogOpen(true);
   };
 
@@ -130,12 +163,24 @@ export function AdminProducts({ token }: { token: string }) {
     }
     setSaving(true);
     try {
-      const body = {
-        ...form,
-        price: form.price === '' ? null : Number(form.price),
+      const body: Record<string, unknown> = {
+        name: form.name,
         slug: form.slug || toSlug(form.name),
+        model: form.model || null,
+        price: form.price === '' ? null : Number(form.price),
+        discountPercent: Number(form.discountPercent) || 0,
+        priceType: form.priceType,
+        availability: form.availability,
+        specs: form.specs || null,
         categoryId: Number(form.categoryId),
         brandId: Number(form.brandId),
+        featured: form.featured,
+        description: form.description || null,
+        strengths: form.strengths.length > 0 ? JSON.stringify(form.strengths) : null,
+        weaknesses: form.weaknesses.length > 0 ? JSON.stringify(form.weaknesses) : null,
+        metaTitle: form.metaTitle || null,
+        metaDescription: form.metaDescription || null,
+        keywords: form.keywords || null,
       };
 
       if (editing) {
@@ -154,6 +199,52 @@ export function AdminProducts({ token }: { token: string }) {
       loadProducts();
     } catch { toast.error('خطا در ذخیره محصول'); }
     finally { setSaving(false); }
+  };
+
+  const handleParseSuperPrompt = () => {
+    if (!superPromptText.trim()) {
+      toast.error('ابتدا متن خروجی را وارد کنید');
+      return;
+    }
+    setParsing(true);
+    // Use setTimeout to allow UI to update before synchronous parse
+    setTimeout(() => {
+      try {
+        const parsed = parseSuperPrompt(superPromptText);
+        setForm(f => ({
+          ...f,
+          description: parsed.description || f.description,
+          strengths: parsed.strengths.length > 0 ? parsed.strengths : f.strengths,
+          weaknesses: parsed.weaknesses.length > 0 ? parsed.weaknesses : f.weaknesses,
+          metaTitle: parsed.metaTitle || f.metaTitle,
+          metaDescription: parsed.metaDescription || f.metaDescription,
+          keywords: parsed.keywords || f.keywords,
+        }));
+        const foundCount = [
+          parsed.description ? 'توضیحات' : '',
+          parsed.strengths.length ? `${parsed.strengths.length} نقطه قوت` : '',
+          parsed.weaknesses.length ? `${parsed.weaknesses.length} نقطه ضعف` : '',
+        ].filter(Boolean);
+        if (foundCount.length > 0) {
+          toast.success(`تحلیل موفق: ${foundCount.join('، ')}`);
+        } else {
+          toast.warning('متن پردازش شد اما بخش مشخصی یافت نشد');
+        }
+      } catch (e) {
+        toast.error('خطا در تحلیل متن');
+        console.error('Parse error:', e);
+      } finally {
+        setParsing(false);
+      }
+    }, 50);
+  };
+
+  const removeStrength = (idx: number) => {
+    setForm(f => ({ ...f, strengths: f.strengths.filter((_, i) => i !== idx) }));
+  };
+
+  const removeWeakness = (idx: number) => {
+    setForm(f => ({ ...f, weaknesses: f.weaknesses.filter((_, i) => i !== idx) }));
   };
 
   const handleDelete = async () => {
@@ -382,6 +473,19 @@ export function AdminProducts({ token }: { token: string }) {
               />
             </div>
             <div className="space-y-2">
+              <Label>درصد تخفیف (۰ تا ۱۰۰)</Label>
+              <Input
+                type="number"
+                min="0"
+                max="100"
+                step="0.1"
+                value={form.discountPercent}
+                onChange={e => setForm(f => ({ ...f, discountPercent: e.target.value }))}
+                placeholder="0"
+                dir="ltr"
+              />
+            </div>
+            <div className="space-y-2">
               <Label>نوع قیمت</Label>
               <Select value={form.priceType} onValueChange={v => setForm(f => ({ ...f, priceType: v }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
@@ -416,6 +520,130 @@ export function AdminProducts({ token }: { token: string }) {
                 dir="ltr"
                 className="font-mono text-sm"
               />
+            </div>
+
+            {/* ─── Super-Prompt Section ─── */}
+            <div className="md:col-span-2 mt-2">
+              <Separator className="mb-4" />
+              <div className="rounded-xl border-2 border-dashed border-[#2FC4C9]/30 bg-[#2FC4C9]/5 p-4 space-y-3">
+                <div className="flex items-center gap-2 text-[#16233F] font-semibold text-sm">
+                  <FileText className="w-4 h-4 text-[#2FC4C9]" />
+                  📋 خروجی سوپرپرامپت
+                </div>
+                <Textarea
+                  value={superPromptText}
+                  onChange={e => setSuperPromptText(e.target.value)}
+                  placeholder="متن خروجی AI را اینجا قرار دهید..."
+                  rows={6}
+                  className="text-sm resize-y"
+                />
+                <Button
+                  type="button"
+                  onClick={handleParseSuperPrompt}
+                  disabled={parsing || !superPromptText.trim()}
+                  className="w-full bg-[#2FC4C9] hover:bg-[#2FC4C9]/90 text-white"
+                >
+                  {parsing ? (
+                    <Loader2 className="w-4 h-4 ml-2 animate-spin" />
+                  ) : (
+                    <Wand2 className="w-4 h-4 ml-2" />
+                  )}
+                  تحلیل و پر کردن خودکار 🪄
+                </Button>
+              </div>
+            </div>
+
+            {/* ─── Parsed Fields: Strengths ─── */}
+            <div className="md:col-span-2 space-y-2">
+              <Label className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                نقاط قوت
+              </Label>
+              {form.strengths.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {form.strengths.map((s, idx) => (
+                    <Badge key={idx} variant="secondary" className="bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 pr-1 pl-2 py-1.5 gap-1">
+                      <span className="text-xs">{s}</span>
+                      <button onClick={() => removeStrength(idx)} className="mr-1 hover:text-red-500 transition-colors">
+                        <X className="w-3 h-3" />
+                      </button>
+                    </Badge>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">هنوز نقطه‌ای اضافه نشده — از سوپرپرامپت استفاده کنید</p>
+              )}
+            </div>
+
+            {/* ─── Parsed Fields: Weaknesses ─── */}
+            <div className="md:col-span-2 space-y-2">
+              <Label className="flex items-center gap-1.5">
+                <AlertTriangle className="w-4 h-4 text-amber-600" />
+                نقاط ضعف
+              </Label>
+              {form.weaknesses.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {form.weaknesses.map((w, idx) => (
+                    <Badge key={idx} variant="secondary" className="bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100 pr-1 pl-2 py-1.5 gap-1">
+                      <span className="text-xs">{w}</span>
+                      <button onClick={() => removeWeakness(idx)} className="mr-1 hover:text-red-500 transition-colors">
+                        <X className="w-3 h-3" />
+                      </button>
+                    </Badge>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">هنوز نقطه‌ای اضافه نشده — از سوپرپرامپت استفاده کنید</p>
+              )}
+            </div>
+
+            {/* ─── Parsed Fields: Description ─── */}
+            <div className="md:col-span-2 space-y-2">
+              <Label>توضیحات</Label>
+              <Textarea
+                value={form.description}
+                onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
+                placeholder="توضیحات کامل محصول..."
+                rows={4}
+                className="text-sm"
+              />
+            </div>
+
+            {/* ─── SEO Fields ─── */}
+            <div className="md:col-span-2 mt-1">
+              <Separator className="mb-3" />
+              <p className="text-xs font-semibold text-muted-foreground mb-3 uppercase tracking-wide">تنظیمات سئو</p>
+            </div>
+            <div className="space-y-2">
+              <Label>Meta Title</Label>
+              <Input
+                value={form.metaTitle}
+                onChange={e => setForm(f => ({ ...f, metaTitle: e.target.value }))}
+                placeholder="عنوان سئو (خودکار تولید می‌شود)"
+                className="text-sm"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>کلمات کلیدی</Label>
+              <Input
+                value={form.keywords}
+                onChange={e => setForm(f => ({ ...f, keywords: e.target.value }))}
+                placeholder="دندانپزشکی، مرصادنت، ..."
+                className="text-sm"
+              />
+            </div>
+            <div className="space-y-2 md:col-span-2">
+              <Label>Meta Description</Label>
+              <Textarea
+                value={form.metaDescription}
+                onChange={e => setForm(f => ({ ...f, metaDescription: e.target.value }))}
+                placeholder="توضیحات متا (حداکثر ۱۵۰ کاراکتر)"
+                rows={2}
+                className="text-sm"
+              />
+              {form.metaDescription.length > 160 && (
+                <p className="text-xs text-amber-600">طول توضیحات متا بیشتر از ۱۶۰ کاراکتر است ({form.metaDescription.length})</p>
+              )}
             </div>
           </div>
           <div className="flex justify-end gap-3 mt-6">

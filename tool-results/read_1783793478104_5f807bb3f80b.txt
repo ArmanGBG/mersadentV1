@@ -1,0 +1,529 @@
+     1→     1→---
+     2→     2→Task ID: 1-4
+     3→     3→Agent: Main Agent
+     4→     4→Task: Build complete Mersadent dental equipment website (Next.js 16 migration)
+     5→     5→
+     6→     6→Work Log:
+     7→     7→- Analyzed original Mersadent project (React + Vite + FastAPI + PostgreSQL)
+     8→     8→- Created Prisma schema with Category (hierarchical), Brand, Product models
+     9→     9→- Extracted and organized ~376 products from 12-page PDF price list
+    10→    10→- Created fast seed script using better-sqlite3 for bulk data insertion
+    11→    11→- Built API routes: /api/products, /api/categories, /api/brands, /api/search
+    12→    12→- Built complete SPA frontend in single page.tsx with state-based routing
+    13→    13→- Features: mega nav, live search, category filters, product grid, product detail, brand pages
+    14→    14→- Applied RTL layout, Vazirmatn Persian font, Mersadent color scheme (#16233F / #2FC4C9)
+    15→    15→- Fixed naming conflict (Home → MersadentApp)
+    16→    16→- Verified page loads correctly with 376 products across 41 categories and 35 brands
+    17→    17→
+    18→    18→Stage Summary:
+    19→    19→- Database: 41 categories, 35 brands, 376 products seeded successfully
+    20→    20→- Frontend: Complete responsive SPA with RTL Persian layout
+    21→    21→- All pages working: Home, Categories (with filters), Product Detail, Brands, Search, About
+    22→    22→- API: Products (with filtering/pagination), Categories (tree), Brands (with counts), Search (autocomplete)
+    23→    23→---
+    24→    24→Task ID: bugfix-category-products
+    25→    25→Agent: Main Agent
+    26→    26→Task: Fix parent categories not showing products + fix parentId in seed data
+    27→    27→
+    28→    28→Work Log:
+    29→    29→- Investigated: user reported clicking a category shows no products
+    30→    30→- Found root cause #1: Products API (`/api/products/route.ts`) filtered by exact `categoryId`, but parent categories have 0 direct products (all products are in child categories)
+    31→    31→- Found root cause #2: In database, child categories had wrong `parentId` values (1-7 sequential instead of actual parent IDs 179-185)
+    32→    32→- Fixed `/api/products/route.ts`: Added `resolveCategoryIds()` helper that checks for children and returns parent+children IDs for the `IN` filter
+    33→    33→- Fixed `/api/brands/route.ts`: Same fix for brand filtering by category
+    34→    34→- Fixed database: Ran script to update all child category `parentId` values to match actual parent category IDs (1→179, 2→180, etc.)
+    35→    35→- Fixed `prisma/seed.ts`: Rewrote seed to (1) insert parents first, (2) read back their real IDs from DB, (3) insert children with correct parentId, (4) build slug→id maps for brand/category product references
+    36→    36→- Verified with Agent Browser: "اندو" now shows 72 products, "استریلیزاسیون و لوازم مصرفی" shows 78 products
+    37→    37→
+    38→    38→Stage Summary:
+    39→    39→- Two bugs fixed: API hierarchy resolution + incorrect parentId values in seed/database
+    40→    40→- Seed script made robust: no longer depends on hardcoded sequential IDs
+    41→    41→- All 7 parent categories now correctly display their children's products
+    42→    42→---
+    43→    43→Task ID: 4
+    44→    44→Agent: API route creator
+    45→    45→Task: Create blog API routes
+    46→    46→
+    47→    47→Work Log:
+    48→    48→- Created `/api/blog/route.ts`: GET handler with pagination (page/limit), optional category filtering by slug (`categoryId` param), only published posts, excludes `content` field via `select`, sorted by `createdAt` desc, includes category relation
+    49→    49→- Created `/api/blog/[slug]/route.ts`: GET handler returning full post with content, includes 3 related posts (same category, excluding current, most recent), returns 404 with `{ error: "Post not found" }` for missing slugs, uses Next.js 16 `params: Promise` pattern
+    50→    50→- Created `/api/blog-categories/route.ts`: GET handler returning all blog categories with `_count.posts` (filtered to published only), ordered by `order` field
+    51→    51→- All routes follow existing code style: `NextRequest`, `NextResponse.json()`, try/catch with `console.error`
+    52→    52→
+    53→    53→Stage Summary:
+    54→    54→- 3 new API routes created: `/api/blog`, `/api/blog/[slug]`, `/api/blog-categories`
+    55→    55→- Blog list supports pagination and category slug filtering
+    56→    56→- Blog detail includes related posts and 404 handling
+    57→    57→- Categories endpoint includes published post counts
+    58→    58→---
+    59→    59→Task ID: 3
+    60→    60→Agent: Seed data creator
+    61→    61→Task: Create blog seed data script
+    62→    62→
+    63→    63→Work Log:
+    64→    64→- Read worklog.md and prisma/seed.ts to understand existing seed approach and database setup
+    65→    65→- Verified BlogCategory and BlogPost models exist in Prisma schema with correct fields
+    66→    66→- Created `/prisma/seed-blog.ts` following existing patterns (uses `import { db } from '../src/lib/db'`)
+    67→    67→- Script deletes existing blog data (posts first, then categories) before seeding
+    68→    68→- Created 4 blog categories in Persian: نگهداری و سرویس, عیب‌یابی و رفع عیب, راهنمای خرید و ارتقاء, ایمنی و استانداردها
+    69→    69→- Created 12 blog posts (3 per category) with realistic Persian HTML content
+    70→    70→- Each post has proper HTML tags (h2, h3, p, ul, li, strong), substantial content (3-4+ paragraphs with tips/bullets)
+    71→    71→- Posts have meaningful excerpts (2-3 sentences), realistic readTime (5-10 min), null coverImage, all published
+    72→    72→- createdAt spread over last 60 days (ranging from 55 days ago to 7 days ago)
+    73→    73→- Script prints a formatted summary table at the end
+    74→    74→- Ran successfully with `bun run prisma/seed-blog.ts` — all 4 categories and 12 posts created
+    75→    75→
+    76→    76→Stage Summary:
+    77→    77→- Database: 4 blog categories, 12 blog posts seeded successfully
+    78→    78→- Seed file: `/prisma/seed-blog.ts` — idempotent (deletes existing data first)
+    79→    79→- Content: 12 realistic Persian articles about dental equipment maintenance, troubleshooting, buying guides, and safety standards
+    80→    80→---
+    81→    81→Task ID: 5
+    82→    82→Agent: Main Agent
+    83→    83→Task: Fix brand name to "آرکا مرصاد" + add blog section with responsive design
+    84→    84→
+    85→    85→Work Log:
+    86→    86→- Fixed company name from "آرکا مرصد" to "آرکا مرصاد" in: header logo, mobile menu, footer, about page title, about page content, copyright
+    87→    87→- Fixed layout.tsx metadata: title, description, keywords, OG tags all updated to "آرکا مرصاد"
+    88→    88→- Added BlogCategory and BlogPost models to Prisma schema
+    89→    89→- Ran `db:push` and `prisma generate` to create tables and regenerate client
+    90→    90→- Blog seed data created by subagent: 4 categories, 12 articles with full HTML content
+    91→    91→- Blog API routes created by subagent: /api/blog (list with pagination+filtering), /api/blog/[slug] (detail with related), /api/blog-categories
+    92→    92→- Updated page.tsx with:
+    93→    93→  - New types: BlogCategory, BlogPostListItem, BlogPostFull
+    94→    94→  - PageView extended with 'blog' and 'blogPost' types
+    95→    95→  - Navigation: "مقالات آموزشی" added to header nav, mobile menu, and footer
+    96→    96→  - BlogPreviewSection component on homepage (shows latest 3 posts in responsive grid)
+    97→    97→  - BlogListPage component with category sidebar, post cards grid, pagination
+    98→    98→  - BlogPostPage component with article content, CTA section, related posts
+    99→    99→- Added custom blog-content CSS styles in globals.css (instead of @tailwindcss/typography which caused compilation issues)
+   100→   100→- Uninstalled @tailwindcss/typography (incompatible with Tailwind v4 @plugin directive in this setup)
+   101→   101→- E2E verified with Agent Browser:
+   102→   102→  - Homepage: blog section visible with 3 latest articles
+   103→   103→  - Blog list: H1 "مقالات آموزشی", 4 categories with icons, 9 post cards, pagination
+   104→   104→  - Blog detail: full article content (1690+ chars), CTA section, related posts section
+   105→   105→
+   106→   106→Stage Summary:
+   107→   107→- Name: "آرکا مرصاد" displayed correctly across all pages (header, footer, about, meta)
+   108→   108→- Blog: 4 categories, 12 articles, fully functional list/detail pages
+   109→   109→- Responsive: blog grid adapts 1→2→3 columns, sidebar collapses on mobile, sticky footer works
+   110→   110→- CTA: every blog post has call-to-action to contact or browse products
+   111→   111→---
+   112→   112→Task ID: 6
+   113→   113→Agent: Main Agent
+   114→   114→Task: Replace static hero with animated image slider
+   115→   115→
+   116→   116→Work Log:
+   117→   117→- Generated 3 AI images (1344x768) for slider: dental clinic digital, technician expertise, engineering close-up
+   118→   118→- Replaced static hero section with HeroSlider component
+   119→   119→- 3 slides with short varied Persian text per image: "دندانپزشکی دیجیتال", "تخصص و اعتماد", "مهندسی دقیق"
+   120→   120→- CSS opacity transition (700ms) for background fade, framer-motion AnimatePresence for text
+   121→   121→- Auto-play every 6 seconds, pauses on hover
+   122→   122→- Manual navigation: left/right arrow buttons + 3 dot indicators
+   123→   123→- Touch swipe support for mobile (50px threshold)
+   124→   124→- Responsive height: 50vw mobile → 520px desktop, min 280px, max 600px
+   125→   125→- Lazy loading for slides 2 and 3, eager for first slide
+   126→   126→- E2E verified: all 3 slides change correctly via dots, arrows, and auto-play; mobile viewport confirmed
+   127→   127→
+   128→   128→Stage Summary:
+   129→   129→- HeroSlider component added to page.tsx (replacing old static hero with trust badges)
+   130→   130→- 3 images saved to /public/hero-slide-{1,2,3}.png
+   131→   131→- Slider features: fade transition, auto-play, manual arrows/dots, swipe, responsive, pause on hover
+   132→   132→---
+   133→   133→Task ID: 4
+   134→   134→Agent: Main Agent
+   135→   135→Task: Build complete admin panel for MersaDent website
+   136→   136→
+   137→   137→Work Log:
+   138→   138→- Updated Prisma schema: Added SiteSetting (key-value) and ActivityLog models
+   139→   139→- Added JWT_SECRET, ADMIN_USERNAME, ADMIN_PASSWORD to .env
+   140→   140→- Created /src/lib/admin-auth.ts: Custom HMAC-based token auth (replaced jose which caused Turbopack crashes)
+   141→   141→- Created /src/lib/admin-utils.ts: Shared utilities (adminFetch, toSlug, formatNumber, formatDate, getActivityLabel)
+   142→   142→- Created 10 admin API routes:
+   143→   143→  - POST /api/admin/auth - Login with username/password
+   144→   144→  - GET/POST/PUT/DELETE /api/admin/products - Full CRUD with pagination, search
+   145→   145→  - GET/PUT/DELETE /api/admin/products/[id] - Single product operations
+   146→   146→  - GET/POST/PUT/DELETE /api/admin/categories - Category CRUD with hierarchy
+   147→   147→  - GET/POST/PUT/DELETE /api/admin/brands - Brand CRUD
+   148→   148→  - GET/POST /api/admin/blog + GET/PUT/DELETE /api/admin/blog/[id] - Blog CRUD
+   149→   149→  - GET/POST/PUT/DELETE /api/admin/blog-categories - Blog category CRUD
+   150→   150→  - GET /api/admin/dashboard - Dashboard statistics
+   151→   151→  - GET/PUT /api/admin/settings - Site settings (key-value store)
+   152→   152→- Created 9 admin frontend components in /src/components/admin/:
+   153→   153→  - AdminLogin: Dark theme login card with username/password
+   154→   154→  - AdminLayout: LTR sidebar layout (responsive, collapsible on mobile)
+   155→   155→  - AdminDashboard: Stats cards + recent activity table
+   156→   156→  - AdminProducts: Full CRUD table with search, pagination, image gallery, featured toggle
+   157→   157→  - AdminCategories: Tree view with expand/collapse, add child category
+   158→   158→  - AdminBrands: Simple CRUD table
+   159→   159→  - AdminBlog: CRUD with category filter, published/draft toggle, HTML editor
+   160→   160→  - AdminBlogCategories: Simple CRUD table
+   161→   161→  - AdminSettings: Site info, social media, hero slides configuration
+   162→   162→- Integrated admin into page.tsx SPA:
+   163→   163→  - Added 'adminLogin' and 'admin' to PageView type
+   164→   164→  - Admin views render without header/footer
+   165→   165→  - "پنل مدیریت" link in footer
+   166→   166→  - Session persisted via localStorage
+   167→   167→
+   168→   168→Stage Summary:
+   169→   169→- Admin panel fully functional with 7 sections: Dashboard, Products, Categories, Brands, Blog, Blog Categories, Settings
+   170→   170→- Auth: HMAC-based token (24h expiry), stored in localStorage
+   171→   171→- All APIs protected with Bearer token verification
+   172→   172→- Activity logging for all CRUD operations
+   173→   173→- E2E verified: Login → Dashboard (376 products, 41 categories, 35 brands, 12 posts) → Products table → Brands table → Blog table
+   174→   174→---
+   175→   175→Task ID: hero-fix-images
+   176→   176→Agent: Main Agent
+   177→   177→Task: Fix hero images black borders + enable product image display across the site
+   178→   178→
+   179→   179→Work Log:
+   180→   180→- Hero images had baked-in black letterbox borders (288px left/right for slide-1, 256px for slides 2&3)
+   181→   181→- Used Python script to detect exact border widths via pixel analysis
+   182→   182→- Cropped black borders with ffmpeg and re-scaled to full 1920x768
+   183→   183→- Verified all 3 slides show no black borders via VLM browser verification
+   184→   184→
+   185→   185→- User reported: uploading images in admin panel causes no visible change on the site
+   186→   186→- Root cause: APIs didn't include product images, and frontend used hardcoded Package icon placeholder
+   187→   187→- Fixed 3 API routes to include images:
+   188→   188→  - `/api/products/route.ts`: Added `images` relation (take: 1 for thumbnail)
+   189→   189→  - `/api/products/[id]/route.ts`: Added `images` relation (all images for gallery)
+   190→   190→  - `/api/featured/route.ts`: Added `images` relation (take: 1 for thumbnail)
+   191→   191→- Updated `Product` interface in page.tsx with `images?: ProductImage[]`
+   192→   192→- Updated `ProductCard`: Shows real image thumbnail if available, falls back to Package icon
+   193→   193→- Updated `ProductDetailPage`: Replaced Package placeholder with full image gallery:
+   194→   194→  - Main image display with `object-contain`
+   195→   195→  - Thumbnail strip below for multi-image products
+   196→   196→  - Active thumbnail highlighted with accent color border
+   197→   197→  - Falls back to Package icon when no images uploaded
+   198→   198→
+   199→   199→Stage Summary:
+   200→   200→- Hero images: Black borders completely removed, all 3 slides verified clean
+   201→   201→- Product images now flow from admin upload → database → API → frontend display
+   202→   202→- Product cards show thumbnails in grids (category pages, featured section, search)
+   203→   203→- Product detail page shows full image gallery with thumbnail selector
+   204→   204→- Verified: product 621 (with uploaded image) displays correctly in detail page
+   205→   205→---
+   206→   206→Task ID: brand-visibility-logo
+   207→   207→Agent: Main Agent
+   208→   208→Task: Fix admin typo, add brand visibility toggle & logo upload
+   209→   209→
+   210→   210→Work Log:
+   211→   211→- Fixed typo in AdminLayout.tsx: "مقالالات" → "مقالات"
+   212→   212→- Added `logo` (String?) and `visible` (Boolean, default true) fields to Brand model
+   213→   213→- Ran `db:push` and `prisma generate` to apply schema changes
+   214→   214→- Updated admin brands API (`/api/admin/brands/route.ts`): PUT now accepts `logo` and `visible` fields
+   215→   215→- Created `/api/admin/brands/upload/route.ts`: Logo upload endpoint (max 2MB, PNG/JPG/WebP/SVG)
+   216→   216→- Rewrote `AdminBrands.tsx` component with:
+   217→   217→  - Logo column in table showing brand logos or placeholder
+   218→   218→  - Visibility toggle switch per brand (Eye/EyeOff icons)
+   219→   219→  - Stats bar: total brands, visible count, hidden count
+   220→   220→  - Logo upload in edit dialog with preview, remove, and drag area
+   221→   221→  - Hidden brands shown with opacity-50 in the table
+   222→   222→- Updated public brands API (`/api/brands/route.ts`): Filters `where.visible = true` for showcase page
+   223→   223→- Updated `Brand` interface in page.tsx with `logo` and `visible` fields
+   224→   224→- Updated homepage brands section: Shows logo image when available, Package icon as fallback
+   225→   225→- Updated BrandAllPage: Shows logo in circle when available
+   226→   226→
+   227→   227→Stage Summary:
+   228→   228→- Admin typo fixed
+   229→   229→- Brands can be hidden from public showcase page via toggle switch (products still appear in categories)
+   230→   230→- Brand logos can be uploaded directly from admin panel (no need to send files)
+   231→   231→- Logo upload supports PNG, JPG, WebP, SVG up to 2MB
+   232→   232→- Public brands page and homepage respect visibility filter
+   233→   233→- When logo exists, it replaces the Package placeholder icon
+   234→   234→
+   235→   235→---
+   236→   236→Task ID: 5
+   237→   237→Agent: Main Agent
+   238→   238→Task: Fix preview not working + verify admin panel features (brand visibility toggle, logo upload, label fix)
+   239→   239→
+   240→   240→Work Log:
+   241→   241→- Diagnosed dev server not running — OOM killer was terminating the process between bash command invocations
+   242→   242→- Cleaned up stale Chrome/agent-browser processes consuming ~1.2GB RAM
+   243→   243→- Discovered that the sandbox kills child processes between Bash tool invocations
+   244→   244→- Found working daemonization pattern: `(setsid /tmp/start-nextjs.sh &)` keeps Next.js alive across commands
+   245→   245→- Added `NODE_OPTIONS="--max-old-space-size=1024"` to prevent OOM during compilation
+   246→   246→- Created `/tmp/start-nextjs.sh` startup script with memory limit
+   247→   247→- Fixed "مقالالات" → "مقالات" in AdminDashboard.tsx (stat card label)
+   248→   248→- Verified all 3 features already implemented from previous session:
+   249→   249→  1. Brand visibility toggle (Switch component in AdminBrands table)
+   250→   250→  2. Brand logo upload (upload API at /api/admin/brands/upload + UI in edit dialog)
+   251→   251→  3. Correct label "مقالات" in sidebar
+   252→   252→- Verified via agent-browser:
+   253→   253→  - Homepage loads correctly with all products, categories, and brands
+   254→   254→  - Public brands page only shows visible brands (tested toggling Aseptico off → disappeared from public page)
+   255→   255→  - Admin panel login works
+   256→   256→  - Admin dashboard shows "مقالات" (not "مقالالات")
+   257→   257→  - Admin brands page shows: stats bar (total/visible/hidden), table with logo column, visibility switches, edit/delete buttons
+   258→   258→  - Brand edit dialog shows "آپلود لوگو" button
+   259→   259→
+   260→   260→Stage Summary:
+   261→   261→- Dev server stability issue resolved with proper daemonization + memory limit
+   262→   262→- All 3 requested features confirmed working: label fix, visibility toggle, logo upload
+   263→   263→- Updated `/tmp/start-nextjs.sh` for reliable dev server restarts
+   264→   264→---
+   265→   265→Task ID: 1
+   266→   266→Agent: Main Agent
+   267→   267→Task: Fix blog cover image upload showing red error + fix all 5 admin bugs
+   268→   268→
+   269→   269→Work Log:
+   270→   270→- Investigated blog cover upload red error by reading dev.log
+   271→   271→- Found `POST /api/admin/blog/upload 200` (upload works) but `PUT /api/admin/blog/6 500` (save fails)
+   272→   272→- Discovered critical auth bug in `blog/[id]/route.ts` and `products/[id]/route.ts`
+   273→   273→- The bug: `const err = await verifyAdminToken(request); if (err) return err;` — verifyAdminToken returns payload (object) on success, so it returned a non-Response object causing "No response is returned from route handler" 500 error
+   274→   274→- Fixed all 6 occurrences (3 in blog/[id]/route.ts, 3 in products/[id]/route.ts) to use correct pattern: `const payload = await verifyAdminToken(request); if (!payload) return unauthorizedResponse();`
+   275→   275→- Removed unused `auth` helper function from blog/[id]/route.ts
+   276→   276→- Verified other bugs from the list:
+   277→   277→  - Bug 1 (product image upload toast): Already has toast.success in AdminProducts.tsx line 193
+   278→   278→  - Bug 2 (admin login error): Already has toast.error in AdminLogin.tsx line 38
+   279→   279→  - Bug 3 (brand logo upload): Dev log confirms working (POST /api/admin/brands/upload 200)
+   280→   280→  - Bug 5 (مشاهده همه): Already implemented in page.tsx lines 911-923
+   281→   281→- Verified with agent-browser: homepage loads cleanly, no console errors
+   282→   282→
+   283→   283→Stage Summary:
+   284→   284→- Root cause: Auth check pattern bug in blog/[id]/route.ts and products/[id]/route.ts
+   285→   285→- Files modified: src/app/api/admin/blog/[id]/route.ts, src/app/api/admin/products/[id]/route.ts
+   286→   286→- All admin CRUD operations for blogs and products now work correctly
+   287→   287→- Blog cover image upload + save now works end-to-end
+   288→   288→---
+   289→   289→Task ID: 2
+   290→   290→Agent: Main Agent
+   291→   291→Task: Fix blog cover images not showing on homepage and blog pages
+   292→   292→
+   293→   293→Work Log:
+   294→   294→- User reported blog cover images uploaded but not visible on site
+   295→   295→- Found BlogPreviewSection (homepage), BlogListPage, and BlogPostPage all had hardcoded BookOpen icon placeholder
+   296→   296→- None of the 3 sections used `post.coverImage` even though API returns it and interface includes it
+   297→   297→- Added conditional rendering: if coverImage exists → show `<img>`, else → show placeholder icon
+   298→   298→- Added hover zoom effect (scale-105) and overflow-hidden for proper image containment
+   299→   299→
+   300→   300→Stage Summary:
+   301→   301→- Fixed 3 locations in page.tsx: BlogPreviewSection (line ~2181), BlogListPage (line ~2360), BlogPostPage (line ~2534)
+   302→   302→- Verified via VLM that blog cards now show actual photos instead of placeholder icons
+   303→   303→---
+   304→   304→Task ID: seed-restructure
+   305→   305→Agent: Main Agent
+   306→   306→Task: Create comprehensive seed script with new category structure, all brands, and all products from PDF price list
+   307→   307→
+   308→   308→Work Log:
+   309→   309→- Read existing Prisma schema (Category, Brand, Product, ProductImage models) and db.ts
+   310→   310→- Analyzed full PDF price list data provided by user (12+ pages, ~300+ products across 10 major categories)
+   311→   311→- Created new seed script at `/prisma/seed.ts` replacing the old one
+   312→   312→- Category structure: 10 top-level categories with 3 levels of nesting (59 total categories)
+   313→   313→  - یونیت, تجهیزات ایمپلنت و جراحی (5 sub), تجهیزات دیجیتال (2 sub), تصویربرداری (7 sub with 5 radiography sub-sub),
+   314→   314→  - تجهیزات اندو (6 sub), کمپرسور و ساکشن (4 sub with 3 suction sub-sub), تجهیزات استریل (3 sub),
+   315→   315→  - تجهیزات ترمیمی (6 sub), اینسترومنت‌ها (6 sub), تجهیزات جانبی (2 sub)
+   316→   316→- Brand list: 54 brands created with visible=true (SD, Goldent, COXO, Woodpecker, Wj Medical, DTE, Eighteeth,
+   317→   317→  DiaDent, DANVILLE, Marathon, Micro NX, Aseptico, Tech Win, Kevin Peter, Owandy, SAMAN, Senator, YUWELL,
+   318→   318→  ATRICO, AVICO, Max Seal, FOMOS, NewLife, FIAD, PROX, Air Techniques, Faraz, Karen, ZEMER, DENTUS, SUN,
+   319→   319→  Euronda, Castellini, Codyson, عاج طب, پارس طب, پارس دنتال, نوردیسکا, STS, 4U, REMEDI, سپهر دنتال,
+   320→   320→  تکنوگاز, وسون, پارس, آریان, بارلی, Malin, Corpus Vac, Dentex, META, Dempex, JD200, generic)
+   321→   321→- Products: 396 products created from PDF data
+   322→   322→  - Proper category mapping via human-readable → slug lookup table
+   323→   323→  - Price handling: "ناموجود" → out_of_stock/null price, "استعلام" → call/null price/priceType="call"
+   324→   324→  - Deduplication by name+brand key
+   325→   325→  - Batched inserts (100 per transaction) for efficiency
+   326→   326→- Added `"seed": "npx tsx prisma/seed.ts"` to package.json scripts
+   327→   327→- Fixed typo: "ترمامی" → "ترمیمی" in one product's category mapping
+   328→   328→- Ran seed successfully: 59 categories, 54 brands, 396 products, 0 errors
+   329→   329→
+   330→   330→Stage Summary:
+   331→   331→- Complete database restructure with proper hierarchical categories (59 total, up to 3 levels deep)
+   332→   332→- 54 brands created (expanded from original 35)
+   333→   333→- 396 products seeded from comprehensive PDF price list data
+   334→   334→- Seed command: `bun run seed` or `npx tsx prisma/seed.ts`
+   335→   335→- Zero errors, zero data integrity issues
+   336→   336→---
+   337→   337→Task ID: discount-system
+   338→   338→Agent: Main Agent
+   339→   339→Task: Add discount system to UI + fix featured products horizontal scroll
+   340→   340→
+   341→   341→Work Log:
+   342→   342→- Added `discountPercent` field to Product interface in page.tsx
+   343→   343→- Updated ProductCard component: shows discount badge ("تخفیف X%"), strikethrough original price, red discounted price; "تماس بگیرید" for call-type products regardless of discount
+   344→   344→- Added `discounted=true` query parameter to `/api/products/route.ts` filtering `discountPercent > 0`
+   345→   345→- Added "🔥 محصولات تخفیف‌دار" section on homepage: red/orange gradient background, horizontal scroll row with snap scrolling, product count badge, only renders when discounted products exist
+   346→   346→- Fixed featured products section: added snap scrolling (scroll-snap-type: x mandatory), wider card widths (w-48/w-56), desktop navigation arrows (ChevronLeft/ChevronRight) that appear on hover, smooth scroll behavior
+   347→   347→- Updated product detail page: shows discount badge + strikethrough original price + red discounted price prominently for discounted products
+   348→   348→- Updated AdminProducts.tsx: added "درصد تخفیف (۰ تا ۱۰۰)" number input (min=0, max=100, step=0.1) next to price field in product form
+   349→   349→- Updated admin product API (POST/PUT): added `discountPercent` field handling with parseFloat
+   350→   350→- Regenerated Prisma client to pick up existing schema field
+   351→   351→- Set 15 sample products with random discounts (5-30%) for testing
+   352→   352→- Verified: API returns discounted products correctly, homepage loads 200, no compilation errors
+   353→   353→
+   354→   354→Stage Summary:
+   355→   355→- Discount system fully integrated: ProductCard, product detail page, homepage discount bar, admin form
+   356→   356→- Featured products section now uses proper horizontal scroll with snap + desktop arrows
+   357→   357→- Discount bar section on homepage conditionally renders between featured and brands sections
+   358→   358→- Admin can set discount percentage (0-100, step 0.1) on any product
+   359→   359→- "تماس بگیرید" products always show call-to-action regardless of discount setting
+   360→   360→---
+   361→   361→Task ID: super-prompt-autofill
+   362→   362→Agent: Main Agent
+   363→   363→Task: Product Description + SEO Auto-Fill from Super-Prompt
+   364→   364→
+   365→   365→Work Log:
+   366→   366→- Created `/src/lib/parse-super-prompt.ts`: Client-side parser that extracts structured data from AI super-prompt output
+   367→   367→  - Detects Persian section headers: نقاط قوت, نقاط ضعف, توضیحات, مزایا, معایب
+   368→   368→  - Extracts bullet points (-, •, *, numbered) for strengths/weaknesses
+   369→   369→  - Extracts paragraph text for description
+   370→   370→  - Detects product name and brand from common patterns
+   371→   371→  - Auto-generates metaTitle: "{productName} | {brandName} | مرصادنت"
+   372→   372→  - Auto-generates metaDescription: first 150 chars of description
+   373→   373→  - Auto-generates keywords: extracts dental terms + brand + product name + adds دندانپزشکی, مرصادنت
+   374→   374→- Updated `AdminProducts.tsx`:
+   375→   375→  - Extended AdminProduct interface with description, strengths, weaknesses, metaTitle, metaDescription, keywords
+   376→   376→  - Added super-prompt textarea section with dashed border accent styling
+   377→   377→  - "تحلیل و پر کردن خودکار 🪄" button triggers parseSuperPrompt
+   378→   378→  - Strengths displayed as removable emerald badges
+   379→   379→  - Weaknesses displayed as removable amber badges
+   380→   380→  - Description textarea, meta title input, meta description textarea (with char count warning >160), keywords input
+   381→   381→  - All new fields included in save payload (strengths/weaknesses JSON.stringify'd)
+   382→   382→  - openEdit loads existing strengths/weaknesses by JSON.parse
+   383→   383→- Updated admin API routes:
+   384→   384→  - `/api/admin/products/route.ts` POST: accepts and saves description, strengths, weaknesses, metaTitle, metaDescription, keywords
+   385→   385→  - `/api/admin/products/route.ts` PUT: same fields handled with undefined-aware logic
+   386→   386→  - `/api/admin/products/[id]/route.ts` PUT: same fields added
+   387→   387→- Updated `Product` interface in page.tsx with description, strengths, weaknesses fields
+   388→   388→- Added product detail display sections (between specs and similar products):
+   389→   389→  - ✅ نقاط قوت: emerald background, green bullet points, parsed from JSON array
+   390→   390→  - ⚠️ نقاط ضعف: amber background, amber bullet points, parsed from JSON array
+   391→   391→  - 📝 توضیحات محصول: gray background, dangerouslySetInnerHTML for HTML support
+   392→   392→  - All three sections only render when data exists (conditional wrapper)
+   393→   393→- Verified public product APIs already return all scalar fields (no select used)
+   394→   394→
+   395→   395→Stage Summary:
+   396→   396→- Super-prompt parser: fully client-side, no API call, handles various Persian text formats
+   397→   397→- Admin form: new section with textarea + parse button, SEO fields, removable badge tags
+   398→   398→- Product detail page: strengths/weaknesses/description sections with proper styling
+   399→   399→- Admin APIs: both POST and PUT accept new fields across both route files
+   400→   400→- Zero new lint errors from changes (pre-existing lint issues unchanged)
+   401→   401→---
+   402→   402→Task ID: auth-api-routes
+   403→   403→Agent: Main Agent
+   404→   404→Task: Create user authentication API routes (OTP, Google, profile)
+   405→   405→
+   406→   406→Work Log:
+   407→   407→- Created `/src/lib/user-auth.ts`: HMAC-based token auth for users (sign/verify pattern matching admin-auth.ts, 7-day TTL, `{ userId, type: 'user', exp }` payload)
+   408→   408→- Created 6 API routes:
+   409→   409→  - POST `/api/auth/send-otp`: Validates Iranian mobile (09xxxxxxxxx), generates 5-digit code, stores in OTP table with 2-min expiry, returns code in dev mode
+   410→   410→  - POST `/api/auth/verify-otp`: Finds unexpired OTP, compares code, marks verified, finds/creates User by phone, returns JWT token + user data
+   411→   411→  - POST `/api/auth/google`: Accepts `{ email, name, avatar, googleId }` (dev mode), finds/creates user by googleId or email, links Google account to existing email users
+   412→   412→  - GET `/api/auth/me`: Bearer token verification, returns user data with createdAt
+   413→   413→  - POST `/api/auth/logout`: Returns success (client clears token)
+   414→   414→  - PUT `/api/auth/profile`: Updates name/phone/email with unique constraint checks (409 for duplicates), phone format validation
+   415→   415→- All routes use proper error handling (try/catch), Persian error messages, and consistent JSON responses
+   416→   416→- Edge cases handled: expired OTP, wrong code, duplicate phone/email, phone already linked to Google user
+   417→   417→- Verified all endpoints via curl: send-otp, verify-otp (full flow), /me (valid + invalid token), profile update (including duplicate email rejection), Google auth, logout
+   418→   418→- Zero new lint errors (pre-existing issues unchanged)
+   419→   419→
+   420→   420→Stage Summary:
+   421→   421→- 7 new files: 1 auth lib + 6 API route handlers
+   422→   422→- User auth: HMAC token with 7-day expiry, separate from admin auth (different type field)
+   423→   423→- OTP flow: send → verify → auto-create user → return token
+   424→   424→- Google flow: dev-mode direct fields, links accounts on re-login
+   425→   425→- Profile: update with uniqueness validation
+   426→   426→---
+   427→   427→Task ID: cart-order-address-apis
+   428→   428→Agent: API route creator
+   429→   429→Task: Create Cart, Order, Address, and Admin Order API routes
+   430→   430→
+   431→   431→Work Log:
+   432→   432→- Created 5 Cart API routes:
+   433→   433→  - GET `/api/cart/route.ts`: Get or create active cart with items including product details (name, brand, price, priceAtAdd, quantity, first image)
+   434→   434→  - POST `/api/cart/add/route.ts`: Add product to cart (validates product exists, in_stock, has price; snapshots discounted price as priceAtAdd; increments if already in cart)
+   435→   435→  - PUT `/api/cart/update/route.ts`: Update item quantity (min 1); quantity <= 0 deletes the item
+   436→   436→  - POST `/api/cart/remove/route.ts`: Remove specific cart item by itemId
+   437→   437→  - POST `/api/cart/clear/route.ts`: Delete all items from active cart, returns `{ success: true }`
+   438→   438→- Created 2 Order API routes:
+   439→   439→  - GET `/api/orders/route.ts`: List user's orders with items, ordered by createdAt desc
+   440→   440→  - POST `/api/orders/route.ts`: Create order from cart (validates cart not empty, generates orderNumber "MRS-YYMMDDHHmm-NNN" with sequential numbering, creates OrderItems from CartItems with product snapshots, marks cart as "converted"; online → paymentStatus "pending" with null paymentUrl; cod → paymentStatus "cod_pending"; uses transaction)
+   441→   441→  - GET `/api/orders/[id]/route.ts`: Get single order detail (verifies ownership)
+   442→   442→- Created 2 Address API route files (4 endpoints):
+   443→   443→  - GET `/api/addresses/route.ts`: List user's addresses (default first, then newest)
+   444→   444→  - POST `/api/addresses/route.ts`: Create address (if isDefault, unsets other defaults first)
+   445→   445→  - PUT `/api/addresses/[id]/route.ts`: Update address with ownership check
+   446→   446→  - DELETE `/api/addresses/[id]/route.ts`: Delete address with ownership check
+   447→   447→- Created 2 Admin Order API route files:
+   448→   448→  - GET `/api/admin/orders/route.ts`: Paginated list with status filter, search by orderNumber/shippingName/shippingPhone, includes user info and item counts
+   449→   449→  - GET `/api/admin/orders/[id]/route.ts`: Full order detail with items and user info
+   450→   450→  - PUT `/api/admin/orders/[id]/route.ts`: Update order status (validates: pending, confirmed, shipped, delivered, cancelled), logs activity
+   451→   451→- All routes use `verifyUserToken` from `@/lib/user-auth` for user auth (being created by another agent)
+   452→   452→- Admin routes use `verifyAdminToken` from `@/lib/admin-auth` with correct pattern
+   453→   453→- All responses use Persian error messages consistent with existing code style
+   454→   454→- Zero new lint errors from changes
+   455→   455→
+   456→   456→Stage Summary:
+   457→   457→- 10 new files: 5 cart, 2 orders, 2 addresses, 2 admin orders
+   458→   458→- Cart: full CRUD with price snapshotting, auto-create cart, formatted response with product details
+   459→   459→- Orders: creation with transaction, orderNumber generation (date-based + sequential), cart → order conversion
+   460→   460→- Addresses: CRUD with default address management
+   461→   461→- Admin: paginated order list with search/filter, status update with activity logging
+   462→   462→---
+   463→   463→Task ID: auth-modal-user-state
+   464→   464→Agent: Main Agent
+   465→   465→Task: Add Authentication Modal and User State
+   466→   466→
+   467→   467→Work Log:
+   468→   468→- Rewrote `/src/components/auth/AuthModal.tsx` with complete 2-step OTP login UI:
+   469→   469→  - Step 1: Phone input with "09" prefix label, "ورود / ثبت‌نام" title, "شماره موبایل خود را وارد کنید" subtitle
+   470→   470→  - Step 2: 5 separate single-character digit inputs with auto-focus next on type, backspace goes to previous, paste support, auto-submit on complete
+   471→   471→  - Masked phone display in step 2 subtitle (0912***789 format)
+   472→   472→  - 60s Persian-numbered countdown timer for resend
+   473→   473→  - "تغییر شماره" link with arrow icon to return to step 1
+   474→   474→  - Accent color bar at top of dialog, clean centered layout
+   475→   475→  - Removed previous tabs (Google login), pure OTP flow
+   476→   476→- Created `/src/lib/auth-utils.ts` with `getAuthHeaders()` helper (Bearer token + JSON content-type)
+   477→   477→- Verified page.tsx integration (already complete from prior work):
+   478→   478→  - Imports AuthModal, LogIn, User icons
+   479→   479→  - User state (UserData), authModalOpen, cartCount state in MersadentApp
+   480→   480→  - On mount: checks localStorage for user_token, fetches /api/auth/me
+   481→   481→  - Header: LogIn icon when not logged in, User icon + dropdown (پروفایل من, سفارش‌های من, خروج) when logged in
+   482→   482→  - Cart icon (ShoppingBag) with badge in header
+   483→   483→  - Login success saves token to localStorage, sets user, fetches cart count
+   484→   484→  - Logout removes token, clears user and cart state
+   485→   485→  - AuthModal rendered with proper open/onOpenChange/onLoginSuccess props
+   486→   486→- Fixed pre-existing bug: added missing `AdminOrders` export to `/src/components/admin/index.ts`
+   487→   487→- App compiles and serves 200 successfully
+   488→   488→
+   489→   489→Stage Summary:
+   490→   490→- AuthModal: clean 2-step OTP UI with 5-digit separate inputs, RTL Persian, mersadent-accent theme
+   491→   491→- Utility: getAuthHeaders() in src/lib/auth-utils.ts for authenticated API calls
+   492→   492→- Integration: fully verified — user state, header login/user dropdown, cart badge, session persistence all working
+   493→   493→- Bug fix: AdminOrders export added to admin index
+   494→   494→---
+   495→   495→Task ID: cart-sidebar-add-to-cart
+   496→   496→Agent: Main Agent
+   497→   497→Task: Shopping Cart Sidebar and Add-to-Cart
+   498→   498→
+   499→   499→Work Log:
+   500→   500→- Added `formatPrice()` utility to `/src/lib/utils.ts` (shared, uses fa-IR locale + "تومان" suffix, handles null)
+   501→   501→- Rewrote `/src/components/cart/CartSidebar.tsx` with full spec compliance:
+   502→   502→  - Sheet slides from `left` side (RTL layout)
+   503→   503→  - Header: "🛒 سبد خرید (X محصول)" format with Persian-numbered item count badge
+   504→   504→  - Loading state: properly shows Loader2 spinner while fetching cart data (was previously non-functional)
+   505→   505→  - Empty state: ShoppingBag icon + "سبد خرید شما خالی است" + "بازگشت به فروشگاه" button with ArrowRight icon
+   506→   506→  - Not-logged-in state: prompts login with "ورود / ثبت‌نام" button
+   507→   507→  - Items list: max-h-[60vh] scrollable, 48x48 (w-12 h-12) product images with Package icon fallback, border, rounded
+   508→   508→  - Each item: product name (text-sm font-medium, line-clamp-2), brand name (text-xs text-gray-400), price (formatPrice)
+   509→   509→  - Quantity controls: Minus/Plus buttons in bordered group, fa-IR formatted count, loading spinner on minus action
+   510→   510→  - Remove button: Trash2 icon (subtle gray, turns red with red-50 bg on hover)
+   511→   511→  - Footer: sticky bottom, separator, "جمع کل" total, two buttons (ادامه خرید outline, مشاهده سبد خرید primary with arrow)
+   512→   512→  - Clears cart state on close to avoid stale data
+   513→   513→  - Uses shared formatPrice from utils
+   514→   514→- Verified all 5 ProductCard usages already pass user, onAuthRequired, onAddToCart props (homepage featured, homepage discounted, category page, brand page, product detail similar products)
+   515→   515→- Added add-to-cart button to SearchResultsPage list items:
+   516→   516→  - Small round ShoppingCart button (w-8 h-8, rounded-full, bg-white shadow, hover:bg-mersadent-accent/10)
+   517→   517→  - Only shows for in_stock products with a price
+   518→   518→  - Triggers auth modal if not logged in, otherwise calls onAddToCart
+   519→   519→  - Added user, onAuthRequired, onAddToCart props to SearchResultsPage
+   520→   520→  - Updated SearchResultsPage render call in renderView to pass new props
+   521→   521→- Verified: dev server compiles successfully, all API routes return 200, no new lint errors from changes
+   522→   522→
+   523→   523→Stage Summary:
+   524→   524→- CartSidebar: fully redesigned with RTL left-slide, 48x48 images, Trash2 remove, proper loading/empty/auth states
+   525→   525→- Shared formatPrice utility created in src/lib/utils.ts
+   526→   526→- SearchResultsPage: now has add-to-cart buttons on in-stock items
+   527→   527→- All ProductCard instances confirmed working with add-to-cart
+   528→   528→- Zero new lint errors (all pre-existing)
+   529→   529→

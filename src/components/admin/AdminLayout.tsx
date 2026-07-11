@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import {
   LayoutDashboard, Package, FolderOpen, Award, FileText, FolderCog,
-  Settings, LogOut, Menu, X, ChevronRight
+  Settings, LogOut, Menu, X, ChevronRight, ShoppingCart
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -16,6 +16,7 @@ const NAV_ITEMS = [
   { id: 'brands', label: 'برندها', icon: Award },
   { id: 'blog', label: 'مقالات', icon: FileText },
   { id: 'blog-categories', label: 'دسته بلاگ', icon: FolderCog },
+  { id: 'orders', label: 'سفارشات', icon: ShoppingCart },
   { id: 'settings', label: 'تنظیمات', icon: Settings },
 ];
 

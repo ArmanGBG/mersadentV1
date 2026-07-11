@@ -300,3 +300,274 @@ Work Log:
 Stage Summary:
 - Fixed 3 locations in page.tsx: BlogPreviewSection (line ~2181), BlogListPage (line ~2360), BlogPostPage (line ~2534)
 - Verified via VLM that blog cards now show actual photos instead of placeholder icons
+---
+Task ID: seed-restructure
+Agent: Main Agent
+Task: Create comprehensive seed script with new category structure, all brands, and all products from PDF price list
+
+Work Log:
+- Read existing Prisma schema (Category, Brand, Product, ProductImage models) and db.ts
+- Analyzed full PDF price list data provided by user (12+ pages, ~300+ products across 10 major categories)
+- Created new seed script at `/prisma/seed.ts` replacing the old one
+- Category structure: 10 top-level categories with 3 levels of nesting (59 total categories)
+  - یونیت, تجهیزات ایمپلنت و جراحی (5 sub), تجهیزات دیجیتال (2 sub), تصویربرداری (7 sub with 5 radiography sub-sub),
+  - تجهیزات اندو (6 sub), کمپرسور و ساکشن (4 sub with 3 suction sub-sub), تجهیزات استریل (3 sub),
+  - تجهیزات ترمیمی (6 sub), اینسترومنت‌ها (6 sub), تجهیزات جانبی (2 sub)
+- Brand list: 54 brands created with visible=true (SD, Goldent, COXO, Woodpecker, Wj Medical, DTE, Eighteeth,
+  DiaDent, DANVILLE, Marathon, Micro NX, Aseptico, Tech Win, Kevin Peter, Owandy, SAMAN, Senator, YUWELL,
+  ATRICO, AVICO, Max Seal, FOMOS, NewLife, FIAD, PROX, Air Techniques, Faraz, Karen, ZEMER, DENTUS, SUN,
+  Euronda, Castellini, Codyson, عاج طب, پارس طب, پارس دنتال, نوردیسکا, STS, 4U, REMEDI, سپهر دنتال,
+  تکنوگاز, وسون, پارس, آریان, بارلی, Malin, Corpus Vac, Dentex, META, Dempex, JD200, generic)
+- Products: 396 products created from PDF data
+  - Proper category mapping via human-readable → slug lookup table
+  - Price handling: "ناموجود" → out_of_stock/null price, "استعلام" → call/null price/priceType="call"
+  - Deduplication by name+brand key
+  - Batched inserts (100 per transaction) for efficiency
+- Added `"seed": "npx tsx prisma/seed.ts"` to package.json scripts
+- Fixed typo: "ترمامی" → "ترمیمی" in one product's category mapping
+- Ran seed successfully: 59 categories, 54 brands, 396 products, 0 errors
+
+Stage Summary:
+- Complete database restructure with proper hierarchical categories (59 total, up to 3 levels deep)
+- 54 brands created (expanded from original 35)
+- 396 products seeded from comprehensive PDF price list data
+- Seed command: `bun run seed` or `npx tsx prisma/seed.ts`
+- Zero errors, zero data integrity issues
+---
+Task ID: discount-system
+Agent: Main Agent
+Task: Add discount system to UI + fix featured products horizontal scroll
+
+Work Log:
+- Added `discountPercent` field to Product interface in page.tsx
+- Updated ProductCard component: shows discount badge ("تخفیف X%"), strikethrough original price, red discounted price; "تماس بگیرید" for call-type products regardless of discount
+- Added `discounted=true` query parameter to `/api/products/route.ts` filtering `discountPercent > 0`
+- Added "🔥 محصولات تخفیف‌دار" section on homepage: red/orange gradient background, horizontal scroll row with snap scrolling, product count badge, only renders when discounted products exist
+- Fixed featured products section: added snap scrolling (scroll-snap-type: x mandatory), wider card widths (w-48/w-56), desktop navigation arrows (ChevronLeft/ChevronRight) that appear on hover, smooth scroll behavior
+- Updated product detail page: shows discount badge + strikethrough original price + red discounted price prominently for discounted products
+- Updated AdminProducts.tsx: added "درصد تخفیف (۰ تا ۱۰۰)" number input (min=0, max=100, step=0.1) next to price field in product form
+- Updated admin product API (POST/PUT): added `discountPercent` field handling with parseFloat
+- Regenerated Prisma client to pick up existing schema field
+- Set 15 sample products with random discounts (5-30%) for testing
+- Verified: API returns discounted products correctly, homepage loads 200, no compilation errors
+
+Stage Summary:
+- Discount system fully integrated: ProductCard, product detail page, homepage discount bar, admin form
+- Featured products section now uses proper horizontal scroll with snap + desktop arrows
+- Discount bar section on homepage conditionally renders between featured and brands sections
+- Admin can set discount percentage (0-100, step 0.1) on any product
+- "تماس بگیرید" products always show call-to-action regardless of discount setting
+---
+Task ID: super-prompt-autofill
+Agent: Main Agent
+Task: Product Description + SEO Auto-Fill from Super-Prompt
+
+Work Log:
+- Created `/src/lib/parse-super-prompt.ts`: Client-side parser that extracts structured data from AI super-prompt output
+  - Detects Persian section headers: نقاط قوت, نقاط ضعف, توضیحات, مزایا, معایب
+  - Extracts bullet points (-, •, *, numbered) for strengths/weaknesses
+  - Extracts paragraph text for description
+  - Detects product name and brand from common patterns
+  - Auto-generates metaTitle: "{productName} | {brandName} | مرصادنت"
+  - Auto-generates metaDescription: first 150 chars of description
+  - Auto-generates keywords: extracts dental terms + brand + product name + adds دندانپزشکی, مرصادنت
+- Updated `AdminProducts.tsx`:
+  - Extended AdminProduct interface with description, strengths, weaknesses, metaTitle, metaDescription, keywords
+  - Added super-prompt textarea section with dashed border accent styling
+  - "تحلیل و پر کردن خودکار 🪄" button triggers parseSuperPrompt
+  - Strengths displayed as removable emerald badges
+  - Weaknesses displayed as removable amber badges
+  - Description textarea, meta title input, meta description textarea (with char count warning >160), keywords input
+  - All new fields included in save payload (strengths/weaknesses JSON.stringify'd)
+  - openEdit loads existing strengths/weaknesses by JSON.parse
+- Updated admin API routes:
+  - `/api/admin/products/route.ts` POST: accepts and saves description, strengths, weaknesses, metaTitle, metaDescription, keywords
+  - `/api/admin/products/route.ts` PUT: same fields handled with undefined-aware logic
+  - `/api/admin/products/[id]/route.ts` PUT: same fields added
+- Updated `Product` interface in page.tsx with description, strengths, weaknesses fields
+- Added product detail display sections (between specs and similar products):
+  - ✅ نقاط قوت: emerald background, green bullet points, parsed from JSON array
+  - ⚠️ نقاط ضعف: amber background, amber bullet points, parsed from JSON array
+  - 📝 توضیحات محصول: gray background, dangerouslySetInnerHTML for HTML support
+  - All three sections only render when data exists (conditional wrapper)
+- Verified public product APIs already return all scalar fields (no select used)
+
+Stage Summary:
+- Super-prompt parser: fully client-side, no API call, handles various Persian text formats
+- Admin form: new section with textarea + parse button, SEO fields, removable badge tags
+- Product detail page: strengths/weaknesses/description sections with proper styling
+- Admin APIs: both POST and PUT accept new fields across both route files
+- Zero new lint errors from changes (pre-existing lint issues unchanged)
+---
+Task ID: auth-api-routes
+Agent: Main Agent
+Task: Create user authentication API routes (OTP, Google, profile)
+
+Work Log:
+- Created `/src/lib/user-auth.ts`: HMAC-based token auth for users (sign/verify pattern matching admin-auth.ts, 7-day TTL, `{ userId, type: 'user', exp }` payload)
+- Created 6 API routes:
+  - POST `/api/auth/send-otp`: Validates Iranian mobile (09xxxxxxxxx), generates 5-digit code, stores in OTP table with 2-min expiry, returns code in dev mode
+  - POST `/api/auth/verify-otp`: Finds unexpired OTP, compares code, marks verified, finds/creates User by phone, returns JWT token + user data
+  - POST `/api/auth/google`: Accepts `{ email, name, avatar, googleId }` (dev mode), finds/creates user by googleId or email, links Google account to existing email users
+  - GET `/api/auth/me`: Bearer token verification, returns user data with createdAt
+  - POST `/api/auth/logout`: Returns success (client clears token)
+  - PUT `/api/auth/profile`: Updates name/phone/email with unique constraint checks (409 for duplicates), phone format validation
+- All routes use proper error handling (try/catch), Persian error messages, and consistent JSON responses
+- Edge cases handled: expired OTP, wrong code, duplicate phone/email, phone already linked to Google user
+- Verified all endpoints via curl: send-otp, verify-otp (full flow), /me (valid + invalid token), profile update (including duplicate email rejection), Google auth, logout
+- Zero new lint errors (pre-existing issues unchanged)
+
+Stage Summary:
+- 7 new files: 1 auth lib + 6 API route handlers
+- User auth: HMAC token with 7-day expiry, separate from admin auth (different type field)
+- OTP flow: send → verify → auto-create user → return token
+- Google flow: dev-mode direct fields, links accounts on re-login
+- Profile: update with uniqueness validation
+---
+Task ID: cart-order-address-apis
+Agent: API route creator
+Task: Create Cart, Order, Address, and Admin Order API routes
+
+Work Log:
+- Created 5 Cart API routes:
+  - GET `/api/cart/route.ts`: Get or create active cart with items including product details (name, brand, price, priceAtAdd, quantity, first image)
+  - POST `/api/cart/add/route.ts`: Add product to cart (validates product exists, in_stock, has price; snapshots discounted price as priceAtAdd; increments if already in cart)
+  - PUT `/api/cart/update/route.ts`: Update item quantity (min 1); quantity <= 0 deletes the item
+  - POST `/api/cart/remove/route.ts`: Remove specific cart item by itemId
+  - POST `/api/cart/clear/route.ts`: Delete all items from active cart, returns `{ success: true }`
+- Created 2 Order API routes:
+  - GET `/api/orders/route.ts`: List user's orders with items, ordered by createdAt desc
+  - POST `/api/orders/route.ts`: Create order from cart (validates cart not empty, generates orderNumber "MRS-YYMMDDHHmm-NNN" with sequential numbering, creates OrderItems from CartItems with product snapshots, marks cart as "converted"; online → paymentStatus "pending" with null paymentUrl; cod → paymentStatus "cod_pending"; uses transaction)
+  - GET `/api/orders/[id]/route.ts`: Get single order detail (verifies ownership)
+- Created 2 Address API route files (4 endpoints):
+  - GET `/api/addresses/route.ts`: List user's addresses (default first, then newest)
+  - POST `/api/addresses/route.ts`: Create address (if isDefault, unsets other defaults first)
+  - PUT `/api/addresses/[id]/route.ts`: Update address with ownership check
+  - DELETE `/api/addresses/[id]/route.ts`: Delete address with ownership check
+- Created 2 Admin Order API route files:
+  - GET `/api/admin/orders/route.ts`: Paginated list with status filter, search by orderNumber/shippingName/shippingPhone, includes user info and item counts
+  - GET `/api/admin/orders/[id]/route.ts`: Full order detail with items and user info
+  - PUT `/api/admin/orders/[id]/route.ts`: Update order status (validates: pending, confirmed, shipped, delivered, cancelled), logs activity
+- All routes use `verifyUserToken` from `@/lib/user-auth` for user auth (being created by another agent)
+- Admin routes use `verifyAdminToken` from `@/lib/admin-auth` with correct pattern
+- All responses use Persian error messages consistent with existing code style
+- Zero new lint errors from changes
+
+Stage Summary:
+- 10 new files: 5 cart, 2 orders, 2 addresses, 2 admin orders
+- Cart: full CRUD with price snapshotting, auto-create cart, formatted response with product details
+- Orders: creation with transaction, orderNumber generation (date-based + sequential), cart → order conversion
+- Addresses: CRUD with default address management
+- Admin: paginated order list with search/filter, status update with activity logging
+---
+Task ID: auth-modal-user-state
+Agent: Main Agent
+Task: Add Authentication Modal and User State
+
+Work Log:
+- Rewrote `/src/components/auth/AuthModal.tsx` with complete 2-step OTP login UI:
+  - Step 1: Phone input with "09" prefix label, "ورود / ثبت‌نام" title, "شماره موبایل خود را وارد کنید" subtitle
+  - Step 2: 5 separate single-character digit inputs with auto-focus next on type, backspace goes to previous, paste support, auto-submit on complete
+  - Masked phone display in step 2 subtitle (0912***789 format)
+  - 60s Persian-numbered countdown timer for resend
+  - "تغییر شماره" link with arrow icon to return to step 1
+  - Accent color bar at top of dialog, clean centered layout
+  - Removed previous tabs (Google login), pure OTP flow
+- Created `/src/lib/auth-utils.ts` with `getAuthHeaders()` helper (Bearer token + JSON content-type)
+- Verified page.tsx integration (already complete from prior work):
+  - Imports AuthModal, LogIn, User icons
+  - User state (UserData), authModalOpen, cartCount state in MersadentApp
+  - On mount: checks localStorage for user_token, fetches /api/auth/me
+  - Header: LogIn icon when not logged in, User icon + dropdown (پروفایل من, سفارش‌های من, خروج) when logged in
+  - Cart icon (ShoppingBag) with badge in header
+  - Login success saves token to localStorage, sets user, fetches cart count
+  - Logout removes token, clears user and cart state
+  - AuthModal rendered with proper open/onOpenChange/onLoginSuccess props
+- Fixed pre-existing bug: added missing `AdminOrders` export to `/src/components/admin/index.ts`
+- App compiles and serves 200 successfully
+
+Stage Summary:
+- AuthModal: clean 2-step OTP UI with 5-digit separate inputs, RTL Persian, mersadent-accent theme
+- Utility: getAuthHeaders() in src/lib/auth-utils.ts for authenticated API calls
+- Integration: fully verified — user state, header login/user dropdown, cart badge, session persistence all working
+- Bug fix: AdminOrders export added to admin index
+---
+Task ID: cart-sidebar-add-to-cart
+Agent: Main Agent
+Task: Shopping Cart Sidebar and Add-to-Cart
+
+Work Log:
+- Added `formatPrice()` utility to `/src/lib/utils.ts` (shared, uses fa-IR locale + "تومان" suffix, handles null)
+- Rewrote `/src/components/cart/CartSidebar.tsx` with full spec compliance:
+  - Sheet slides from `left` side (RTL layout)
+  - Header: "🛒 سبد خرید (X محصول)" format with Persian-numbered item count badge
+  - Loading state: properly shows Loader2 spinner while fetching cart data (was previously non-functional)
+  - Empty state: ShoppingBag icon + "سبد خرید شما خالی است" + "بازگشت به فروشگاه" button with ArrowRight icon
+  - Not-logged-in state: prompts login with "ورود / ثبت‌نام" button
+  - Items list: max-h-[60vh] scrollable, 48x48 (w-12 h-12) product images with Package icon fallback, border, rounded
+  - Each item: product name (text-sm font-medium, line-clamp-2), brand name (text-xs text-gray-400), price (formatPrice)
+  - Quantity controls: Minus/Plus buttons in bordered group, fa-IR formatted count, loading spinner on minus action
+  - Remove button: Trash2 icon (subtle gray, turns red with red-50 bg on hover)
+  - Footer: sticky bottom, separator, "جمع کل" total, two buttons (ادامه خرید outline, مشاهده سبد خرید primary with arrow)
+  - Clears cart state on close to avoid stale data
+  - Uses shared formatPrice from utils
+- Verified all 5 ProductCard usages already pass user, onAuthRequired, onAddToCart props (homepage featured, homepage discounted, category page, brand page, product detail similar products)
+- Added add-to-cart button to SearchResultsPage list items:
+  - Small round ShoppingCart button (w-8 h-8, rounded-full, bg-white shadow, hover:bg-mersadent-accent/10)
+  - Only shows for in_stock products with a price
+  - Triggers auth modal if not logged in, otherwise calls onAddToCart
+  - Added user, onAuthRequired, onAddToCart props to SearchResultsPage
+  - Updated SearchResultsPage render call in renderView to pass new props
+- Verified: dev server compiles successfully, all API routes return 200, no new lint errors from changes
+
+Stage Summary:
+- CartSidebar: fully redesigned with RTL left-slide, 48x48 images, Trash2 remove, proper loading/empty/auth states
+- Shared formatPrice utility created in src/lib/utils.ts
+- SearchResultsPage: now has add-to-cart buttons on in-stock items
+- All ProductCard instances confirmed working with add-to-cart
+- Zero new lint errors (all pre-existing)
+---
+Task ID: checkout-user-admin-orders
+Agent: Main Agent
+Task: Checkout Page refinement, User Panel improvements, Admin Orders, OrderDetailPage, and page.tsx integration
+
+Work Log:
+- Added "سفارشات" (Orders) to AdminLayout nav items with ShoppingCart icon, placed between "دسته بلاگ" and "تنظیمات"
+- Rewrote CheckoutPage.tsx:
+  - Added `onOrderSuccess` prop for post-order navigation
+  - Reordered layout: left column = order summary (col-span-2), right column = shipping form (col-span-3)
+  - Added brand name display in order summary item list
+  - Reordered payment options: "پرداخت آنلاین" (with "به زودی" note) first, then "پرداخت در محل"
+  - Updated success dialog title to "✅ سفارش شما با موفقیت ثبت شد"
+  - Changed "بازگشت به خانه" button to "بازگشت به فروشگاه"
+  - "مشاهده سفارشات" button now navigates to `user` tab `orders`
+- Fixed UserPanel.tsx:
+  - Added missing `Textarea` import from @/components/ui/textarea
+  - Added `defaultTab` prop to support navigating to specific tabs
+  - Changed order "جزئیات" button to navigate to order-detail page instead of opening dialog
+- Updated AdminOrders.tsx:
+  - Added `#` row number column to orders table
+  - Row numbers are Persian-formatted and account for pagination offset
+- Created `/src/components/user/OrderDetailPage.tsx`:
+  - Full-page order detail view with breadcrumb (خانه > سفارش‌های من > جزئیات سفارش)
+  - Back button to return to orders list
+  - Header card with order number, date, status badge, total price
+  - Shipping info card (name, phone, address, notes, payment method/status)
+  - Items table with product name, quantity, unit price, and row total
+  - Loading skeleton and empty/not-found states
+- Updated page.tsx:
+  - Added `{ type: 'order-detail'; orderId: number }` to PageView union type
+  - Updated `{ type: 'user' }` to `{ type: 'user'; tab?: string }`
+  - Added `OrderDetailPage` import
+  - Updated checkout case to pass `onOrderSuccess` callback
+  - Updated user case to pass `defaultTab` from current view
+  - Added `order-detail` case rendering `OrderDetailPage`
+- Verified: dev server compiles successfully (Compiled in 228ms), no compilation errors
+
+Stage Summary:
+- AdminLayout: "سفارشات" nav item added for admin order management access
+- CheckoutPage: layout corrected (summary left, form right), improved payment UX, better success dialog
+- UserPanel: Textarea import fixed, defaultTab prop for tab navigation, order details link to full page
+- AdminOrders: row numbers added to table
+- OrderDetailPage: new full-page order detail component created
+- page.tsx: new PageView types, all components properly integrated with correct props

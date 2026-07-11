@@ -25,6 +25,7 @@ export async function GET(request: NextRequest) {
   const availability = searchParams.get('availability');
   const sort = searchParams.get('sort') || 'newest';
   const search = searchParams.get('search');
+  const discounted = searchParams.get('discounted');
 
   const where: Prisma.ProductWhereInput = {};
 
@@ -46,6 +47,7 @@ export async function GET(request: NextRequest) {
   if (maxPrice) priceFilter.lte = parseInt(maxPrice);
   if (minPrice || maxPrice) where.price = priceFilter;
   if (availability) where.availability = availability;
+  if (discounted === 'true') where.discountPercent = { gt: 0 };
   if (search) {
     where.OR = [
       { name: { contains: search } },

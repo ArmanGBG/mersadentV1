@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { name, slug, model, price, priceType, availability, specs, categoryId, brandId, featured, order } = body;
+    const { name, slug, model, price, priceType, availability, specs, categoryId, brandId, featured, order, discountPercent, description, strengths, weaknesses, metaTitle, metaDescription, keywords } = body;
 
     if (!name || !categoryId || !brandId) {
       return NextResponse.json({ error: 'نام، دسته‌بندی و برند الزامی هستند' }, { status: 400 });
@@ -104,6 +104,13 @@ export async function POST(request: NextRequest) {
         brandId: parseInt(brandId),
         featured: !!featured,
         order: order || 0,
+        discountPercent: discountPercent !== undefined && discountPercent !== '' ? parseFloat(discountPercent) : 0,
+        description: description || null,
+        strengths: strengths || null,
+        weaknesses: weaknesses || null,
+        metaTitle: metaTitle || null,
+        metaDescription: metaDescription || null,
+        keywords: keywords || null,
       },
       include: { category: true, brand: true },
     });
@@ -123,7 +130,7 @@ export async function PUT(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { id, name, slug, model, price, priceType, availability, specs, featured, categoryId, brandId, order } = body;
+    const { id, name, slug, model, price, priceType, availability, specs, featured, categoryId, brandId, order, discountPercent, description, strengths, weaknesses, metaTitle, metaDescription, keywords } = body;
 
     if (!id || !name) {
       return NextResponse.json({ error: 'نام محصول الزامی است' }, { status: 400 });
@@ -139,6 +146,13 @@ export async function PUT(request: NextRequest) {
       specs: specs ?? null,
       featured: !!featured,
       order: order ?? undefined,
+      discountPercent: discountPercent !== undefined && discountPercent !== '' ? parseFloat(discountPercent) : 0,
+      description: description !== undefined ? (description || null) : undefined,
+      strengths: strengths !== undefined ? (strengths || null) : undefined,
+      weaknesses: weaknesses !== undefined ? (weaknesses || null) : undefined,
+      metaTitle: metaTitle !== undefined ? (metaTitle || null) : undefined,
+      metaDescription: metaDescription !== undefined ? (metaDescription || null) : undefined,
+      keywords: keywords !== undefined ? (keywords || null) : undefined,
     };
 
     if (categoryId) updateData.category = { connect: { id: parseInt(categoryId) } };

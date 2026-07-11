@@ -11,8 +11,19 @@ import {
   Package, ShoppingBag, MessageCircle, Truck, Shield, Award,
   Users, FileText, Cog, Lightbulb, Camera, Zap, Settings, ShieldCheck,
   RotateCcw, Send, CheckCircle2, AlertCircle, BookOpen, Calendar, ArrowLeft,
-  Wrench, AlertTriangle, ShoppingCart, HeartPulse, ExternalLink
+  Wrench, AlertTriangle, ShoppingCart, HeartPulse, ExternalLink,
+  LogIn, User, X, Plus, Loader2
 } from 'lucide-react';
+import { AuthModal } from '@/components/auth/AuthModal';
+import { CartSidebar } from '@/components/cart/CartSidebar';
+import { CartPage } from '@/components/cart/CartPage';
+import { CheckoutPage } from '@/components/checkout/CheckoutPage';
+import { UserPanel } from '@/components/user/UserPanel';
+import { OrderDetailPage } from '@/components/user/OrderDetailPage';
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuLabel
+} from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -50,6 +61,7 @@ import { toast, Toaster } from 'sonner';
 import {
   AdminLogin, AdminLayout, AdminDashboard, AdminProducts,
   AdminCategories, AdminBrands, AdminBlog, AdminBlogCategories, AdminSettings,
+  AdminOrders,
 } from '@/components/admin';
 
 // ============================================================
@@ -100,9 +112,13 @@ interface Product {
   priceType: string;
   availability: string;
   specs: string | null;
+  description: string | null;
+  strengths: string | null;
+  weaknesses: string | null;
   categoryId: number;
   brandId: number;
   featured: boolean;
+  discountPercent: number;
   brand: { id: number; name: string; slug: string };
   category: { id: number; name: string; slug: string; parent?: { id: number; name: string; slug: string } | null };
   images?: ProductImage[];
@@ -146,6 +162,14 @@ interface SearchResult {
   featured: boolean;
 }
 
+interface UserData {
+  id: number;
+  name: string | null;
+  phone: string | null;
+  email: string | null;
+  avatar: string | null;
+}
+
 type PageView =
   | { type: 'home' }
   | { type: 'category'; categoryId: number; slug: string; parentName?: string; parentSlug?: string }
@@ -156,7 +180,11 @@ type PageView =
   | { type: 'blog'; categorySlug?: string }
   | { type: 'blogPost'; slug: string }
   | { type: 'adminLogin' }
-  | { type: 'admin'; section?: string };
+  | { type: 'admin'; section?: string }
+  | { type: 'cart' }
+  | { type: 'checkout' }
+  | { type: 'user'; tab?: string }
+  | { type: 'order-detail'; orderId: number };
 
 // ============================================================
 // HELPERS
@@ -220,8 +248,22 @@ const staggerItem = {
 // ============================================================
 // PRODUCT CARD
 // ============================================================
-function ProductCard({ product, onClick }: { product: Product; onClick: () => void }) {
+function ProductCard({ product, onClick, user, onAuthRequired, onAddToCart }: { product: Product; onClick: () => void; user: UserData | null; onAuthRequired: () => void; onAddToCart: (productId: number) => void }) {
   const av = availabilityLabel(product.availability);
+  const hasDiscount = product.discountPercent > 0 && product.price !== null && product.priceType !== 'call';
+  const discountedPrice = hasDiscount ? Math.round(product.price! * (1 - product.discountPercent / 100)) : null;
+  const canAdd = product.availability === 'in_stock' && product.price !== null && product.priceType !== 'call';
+  const [adding, setAdding] = useState(false);
+
+  const handleAddToCart = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!user) { onAuthRequired(); return; }
+    if (adding) return;
+    setAdding(true);
+    await onAddToCart(product.id);
+    setAdding(false);
+  };
+
   return (
     <motion.div whileHover={{ y: -4 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}>
       <Card
@@ -241,11 +283,30 @@ function ProductCard({ product, onClick }: { product: Product; onClick: () => vo
             ) : (
               <Package className="w-10 h-10 text-gray-300 group-hover:text-mersadent-accent/50 transition-colors" />
             )}
-            {product.featured && (
-              <Badge className="absolute top-1.5 left-1.5 bg-amber-500 text-white text-[9px] px-1 py-0">
-                <Star className="w-2.5 h-2.5 ml-0.5" />
-                ویژه
-              </Badge>
+            {/* Top badges: featured + discount */}
+            <div className="absolute top-1.5 left-1.5 flex flex-col gap-1">
+              {hasDiscount && (
+                <Badge className="bg-red-500 text-white text-[9px] px-1.5 py-0">
+                  تخفیف {product.discountPercent}%
+                </Badge>
+              )}
+              {product.featured && (
+                <Badge className="bg-amber-500 text-white text-[9px] px-1 py-0">
+                  <Star className="w-2.5 h-2.5 ml-0.5" />
+                  ویژه
+                </Badge>
+              )}
+            </div>
+            {/* Add to cart button */}
+            {canAdd && (
+              <button
+                onClick={handleAddToCart}
+                disabled={adding}
+                className="absolute bottom-1.5 left-1.5 w-7 h-7 bg-white/90 hover:bg-mersadent-accent text-mersadent-dark hover:text-white rounded-full flex items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-all duration-200 disabled:opacity-60"
+                title="افزودن به سبد خرید"
+              >
+                {adding ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ShoppingCart className="w-3.5 h-3.5" />}
+              </button>
             )}
             {product.availability === 'out_of_stock' && (
               <div className="absolute inset-0 bg-white/70 rounded-lg flex items-center justify-center">
@@ -264,14 +325,23 @@ function ProductCard({ product, onClick }: { product: Product; onClick: () => vo
 
           {/* Price & availability */}
           <div className="flex flex-col gap-1 pt-1.5 border-t border-gray-100">
-            {product.price !== null ? (
+            {product.priceType === 'call' || product.price === null ? (
+              <Badge className="w-fit bg-mersadent-accent/10 text-mersadent-accent border-mersadent-accent/20 text-xs font-medium">
+                تماس بگیرید
+              </Badge>
+            ) : hasDiscount && discountedPrice !== null ? (
+              <div className="flex flex-col gap-0.5">
+                <span className="text-[11px] text-gray-400 line-through">
+                  {formatPrice(product.price)}
+                </span>
+                <span className="text-sm font-bold text-red-600">
+                  {formatPrice(discountedPrice)}
+                </span>
+              </div>
+            ) : (
               <span className="text-sm font-bold text-mersadent-dark">
                 {formatPrice(product.price)}
               </span>
-            ) : (
-              <Badge className="w-fit bg-mersadent-accent/10 text-mersadent-accent border-mersadent-accent/20 text-xs font-medium">
-                استعلام قیمت
-              </Badge>
             )}
             <span className={`text-[11px] px-2 py-0.5 rounded-full w-fit ${av.color}`}>
               {av.text}
@@ -289,11 +359,21 @@ function ProductCard({ product, onClick }: { product: Product; onClick: () => vo
 function Header({
   onNavigate,
   onSearch,
-  categories
+  categories,
+  user,
+  cartCount,
+  onAuthRequired,
+  onLogout,
+  onOpenCart,
 }: {
   onNavigate: (view: PageView) => void;
   onSearch: (query: string) => void;
   categories: Category[];
+  user: UserData | null;
+  cartCount: number;
+  onAuthRequired: () => void;
+  onLogout: () => void;
+  onOpenCart: () => void;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [catMenuOpen, setCatMenuOpen] = useState(false);
@@ -548,8 +628,52 @@ function Header({
             </AnimatePresence>
           </div>
 
-          {/* Mobile menu */}
-          <div className="md:hidden">
+          {/* Header action buttons */}
+          <div className="flex items-center gap-1">
+            {/* Cart button */}
+            <Button variant="ghost" size="icon" onClick={onOpenCart} className="relative text-mersadent-dark hover:text-mersadent-accent">
+              <ShoppingBag className="w-5 h-5" />
+              {cartCount > 0 && (
+                <span className="absolute -top-0.5 -left-0.5 w-4.5 h-4.5 min-w-[18px] bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
+                  {new Intl.NumberFormat('fa-IR').format(cartCount)}
+                </span>
+              )}
+            </Button>
+
+            {/* User button */}
+            {user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="text-mersadent-dark hover:text-mersadent-accent">
+                    <User className="w-5 h-5" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-44">
+                  <DropdownMenuLabel className="text-right">
+                    <div className="font-semibold text-sm">{user.name || 'کاربر'}</div>
+                    <div className="text-[11px] text-gray-400 font-normal" dir="ltr">{user.phone}</div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => onNavigate({ type: 'user' })} className="cursor-pointer text-sm text-right">
+                    پروفایل من
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => onNavigate({ type: 'user' })} className="cursor-pointer text-sm text-right">
+                    سفارش‌های من
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={onLogout} className="cursor-pointer text-sm text-red-500 text-right focus:text-red-500">
+                    خروج
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Button variant="ghost" size="icon" onClick={onAuthRequired} className="text-mersadent-dark hover:text-mersadent-accent">
+                <LogIn className="w-5 h-5" />
+              </Button>
+            )}
+
+            {/* Mobile menu */}
+            <div className="md:hidden">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="text-mersadent-dark">
@@ -579,6 +703,7 @@ function Header({
                 </div>
               </SheetContent>
             </Sheet>
+          </div>
           </div>
         </div>
       </div>
@@ -756,13 +881,25 @@ function HeroSlider({ onNavigate }: { onNavigate: (view: PageView) => void }) {
 // ============================================================
 // HOMEPAGE
 // ============================================================
-function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
+function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigate: (view: PageView) => void; user: UserData | null; onAuthRequired: () => void; onAddToCart: (productId: number) => void }) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [featured, setFeatured] = useState<Product[]>([]);
+  const [discounted, setDiscounted] = useState<Product[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
   const [allBrandsList, setAllBrandsList] = useState<Brand[]>([]);
   const [totalBrandCount, setTotalBrandCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const featuredRef = useRef<HTMLDivElement>(null);
+  const discountRef = useRef<HTMLDivElement>(null);
+
+  const scrollContainer = (ref: React.RefObject<HTMLDivElement | null>, direction: 'left' | 'right') => {
+    if (!ref.current) return;
+    const scrollAmount = 280;
+    ref.current.scrollBy({
+      left: direction === 'right' ? scrollAmount : -scrollAmount,
+      behavior: 'smooth',
+    });
+  };
 
   useEffect(() => {
     Promise.all([
@@ -770,13 +907,15 @@ function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
       fetch('/api/featured').then(r => r.json()),
       fetch('/api/brands').then(r => r.json()),
       fetch('/api/brands?all=true').then(r => r.json()).catch(() => []),
+      fetch('/api/products?discounted=true&limit=20').then(r => r.json()).then(d => d.products || []).catch(() => []),
     ])
-      .then(([cats, feat, brs, allBrands]) => {
+      .then(([cats, feat, brs, allBrands, discProds]) => {
         setCategories(cats);
         setFeatured(feat);
         setBrands(brs);
         setAllBrandsList(Array.isArray(allBrands) ? allBrands : brs);
         setTotalBrandCount(Array.isArray(allBrands) ? allBrands.length : brs.length);
+        setDiscounted(discProds);
         setLoading(false);
       })
       .catch(() => setLoading(false));
@@ -848,15 +987,92 @@ function HomePage({ onNavigate }: { onNavigate: (view: PageView) => void }) {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-base sm:text-lg font-bold text-mersadent-dark">محصولات ویژه</h2>
           </div>
-          <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 -mx-4 px-4 sm:mx-0 sm:px-0">
-            {featured.map((p) => (
-              <div key={p.id} className="flex-shrink-0 w-44 sm:w-52">
-                <ProductCard
-                  product={p}
-                  onClick={() => onNavigate({ type: 'product', productId: p.id })}
-                />
+          <div className="relative group">
+            {/* Scroll arrows - desktop only */}
+            {featured.length > 4 && (
+              <>
+                <button
+                  onClick={() => scrollContainer(featuredRef, 'right')}
+                  className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/90 hover:bg-white shadow-md rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hidden md:flex"
+                  aria-label="اسکرول به راست"
+                >
+                  <ChevronRight className="w-5 h-5 text-mersadent-dark" />
+                </button>
+                <button
+                  onClick={() => scrollContainer(featuredRef, 'left')}
+                  className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/90 hover:bg-white shadow-md rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hidden md:flex"
+                  aria-label="اسکرول به چپ"
+                >
+                  <ChevronLeft className="w-5 h-5 text-mersadent-dark" />
+                </button>
+              </>
+            )}
+            <div
+              ref={featuredRef}
+              className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 scroll-smooth [scroll-snap-type:x_mandatory] -mx-4 px-4 sm:mx-0 sm:px-0"
+            >
+              {featured.map((p) => (
+                <div key={p.id} className="flex-shrink-0 w-48 sm:w-56 [scroll-snap-align:start]">
+                  <ProductCard
+                    product={p}
+                    onClick={() => onNavigate({ type: 'product', productId: p.id })}
+                    user={user}
+                    onAuthRequired={onAuthRequired}
+                    onAddToCart={onAddToCart}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ===== DISCOUNTED PRODUCTS ===== */}
+      {discounted.length > 0 && (
+        <section className="bg-gradient-to-r from-red-50 to-orange-50 py-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-base sm:text-lg font-bold text-mersadent-dark flex items-center gap-2">
+                🔥 محصولات تخفیف‌دار
+              </h2>
+              <Badge className="bg-red-500 text-white text-xs">{discounted.length} محصول</Badge>
+            </div>
+            <div className="relative group">
+              {discounted.length > 4 && (
+                <>
+                  <button
+                    onClick={() => scrollContainer(discountRef, 'right')}
+                    className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/90 hover:bg-white shadow-md rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hidden md:flex"
+                    aria-label="اسکرول به راست"
+                  >
+                    <ChevronRight className="w-5 h-5 text-mersadent-dark" />
+                  </button>
+                  <button
+                    onClick={() => scrollContainer(discountRef, 'left')}
+                    className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/90 hover:bg-white shadow-md rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hidden md:flex"
+                    aria-label="اسکرول به چپ"
+                  >
+                    <ChevronLeft className="w-5 h-5 text-mersadent-dark" />
+                  </button>
+                </>
+              )}
+              <div
+                ref={discountRef}
+                className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 scroll-smooth [scroll-snap-type:x_mandatory] -mx-4 px-4 sm:mx-0 sm:px-0"
+              >
+                {discounted.map((p) => (
+                  <div key={p.id} className="flex-shrink-0 w-48 sm:w-56 [scroll-snap-align:start]">
+                    <ProductCard
+                      product={p}
+                      onClick={() => onNavigate({ type: 'product', productId: p.id })}
+                      user={user}
+                      onAuthRequired={onAuthRequired}
+                      onAddToCart={onAddToCart}
+                    />
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
           </div>
         </section>
       )}
@@ -1020,11 +1236,17 @@ function CategoryAllPage({ categories, onNavigate }: { categories: Category[]; o
 function CategoryPage({
   view,
   onNavigate,
-  categories
+  categories,
+  user,
+  onAuthRequired,
+  onAddToCart,
 }: {
   view: Extract<PageView, { type: 'category' }>;
   onNavigate: (view: PageView) => void;
   categories: Category[];
+  user: UserData | null;
+  onAuthRequired: () => void;
+  onAddToCart: (productId: number) => void;
 }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [total, setTotal] = useState(0);
@@ -1361,6 +1583,9 @@ function CategoryPage({
                     <ProductCard
                       product={p}
                       onClick={() => onNavigate({ type: 'product', productId: p.id })}
+                      user={user}
+                      onAuthRequired={onAuthRequired}
+                      onAddToCart={onAddToCart}
                     />
                   </motion.div>
                 ))}
@@ -1483,10 +1708,16 @@ function BrandAllPage({ brands, onNavigate }: { brands: Brand[]; onNavigate: (vi
 // ============================================================
 function BrandPage({
   view,
-  onNavigate
+  onNavigate,
+  user,
+  onAuthRequired,
+  onAddToCart,
 }: {
   view: Extract<PageView, { type: 'brand' }>;
   onNavigate: (view: PageView) => void;
+  user: UserData | null;
+  onAuthRequired: () => void;
+  onAddToCart: (productId: number) => void;
 }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [total, setTotal] = useState(0);
@@ -1558,6 +1789,9 @@ function BrandPage({
                 <ProductCard
                   product={p}
                   onClick={() => onNavigate({ type: 'product', productId: p.id })}
+                  user={user}
+                  onAuthRequired={onAuthRequired}
+                  onAddToCart={onAddToCart}
                 />
               </motion.div>
             ))}
@@ -1604,16 +1838,24 @@ function BrandPage({
 // ============================================================
 function ProductDetailPage({
   view,
-  onNavigate
+  onNavigate,
+  user,
+  onAuthRequired,
+  onAddToCart,
 }: {
   view: Extract<PageView, { type: 'product' }>;
   onNavigate: (view: PageView) => void;
+  user: UserData | null;
+  onAuthRequired: () => void;
+  onAddToCart: (productId: number) => void;
 }) {
   const [product, setProduct] = useState<Product | null>(null);
   const [similar, setSimilar] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [orderDialogOpen, setOrderDialogOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState(0);
+  const [addQty, setAddQty] = useState(1);
+  const [addingToCart, setAddingToCart] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -1660,6 +1902,18 @@ function ProductDetailPage({
 
   const av = availabilityLabel(product.availability);
   const specs: Record<string, string> = product.specs ? JSON.parse(product.specs) : {};
+  const canAdd = product.availability === 'in_stock' && product.price !== null && product.priceType !== 'call';
+
+  const handleAddToCart = async () => {
+    if (!user) { onAuthRequired(); return; }
+    if (addingToCart) return;
+    setAddingToCart(true);
+    for (let i = 0; i < addQty; i++) {
+      await onAddToCart(product.id);
+    }
+    setAddingToCart(false);
+    setAddQty(1);
+  };
 
   return (
     <motion.div {...fadeIn} className="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
@@ -1779,13 +2033,27 @@ function ProductDetailPage({
           </div>
 
           {/* Price */}
-          <div className="flex items-center gap-3">
-            {product.price !== null ? (
-              <span className="text-2xl font-extrabold text-mersadent-dark">{formatPrice(product.price)}</span>
-            ) : (
-              <Badge className="bg-mersadent-accent/10 text-mersadent-accent border-mersadent-accent/20 px-4 py-1.5 text-sm font-semibold">
-                استعلام قیمت
+          <div className="flex flex-col gap-2">
+            {product.priceType === 'call' || product.price === null ? (
+              <Badge className="w-fit bg-mersadent-accent/10 text-mersadent-accent border-mersadent-accent/20 px-4 py-1.5 text-sm font-semibold">
+                تماس بگیرید
               </Badge>
+            ) : product.discountPercent > 0 ? (
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl font-extrabold text-red-600">
+                    {formatPrice(Math.round(product.price! * (1 - product.discountPercent / 100)))}
+                  </span>
+                  <Badge className="bg-red-500 text-white text-sm px-2.5 py-0.5 font-bold">
+                    {product.discountPercent}% تخفیف
+                  </Badge>
+                </div>
+                <span className="text-sm text-gray-400 line-through">
+                  {formatPrice(product.price)}
+                </span>
+              </div>
+            ) : (
+              <span className="text-2xl font-extrabold text-mersadent-dark">{formatPrice(product.price)}</span>
             )}
           </div>
 
@@ -1832,24 +2100,125 @@ function ProductDetailPage({
           </div>
 
           {/* Actions */}
-          <div className="flex flex-col sm:flex-row gap-3 mt-2">
-            <Button
-              className="flex-1 bg-mersadent-accent hover:bg-mersadent-accent/90 text-white h-12 rounded-xl font-semibold"
-              onClick={() => setOrderDialogOpen(true)}
-            >
-              <ShoppingBag className="w-4 h-4 ml-2" />
-              ثبت سفارش / استعلام
-            </Button>
-            <Button
-              variant="outline"
-              className="flex-1 h-12 rounded-xl border-mersadent-dark/20 text-mersadent-dark hover:bg-mersadent-bg"
-            >
-              <MessageCircle className="w-4 h-4 ml-2" />
-              مشاوره فنی
-            </Button>
+          <div className="flex flex-col gap-3 mt-2">
+            {canAdd && (
+              <div className="flex items-center gap-3">
+                <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden">
+                  <button
+                    onClick={() => setAddQty(q => Math.max(1, q - 1))}
+                    className="w-10 h-11 flex items-center justify-center text-gray-500 hover:text-mersadent-accent hover:bg-mersadent-accent/5 transition-colors"
+                  >
+                    <Minus className="w-4 h-4" />
+                  </button>
+                  <span className="w-10 text-center text-sm font-bold text-mersadent-dark">
+                    {new Intl.NumberFormat('fa-IR').format(addQty)}
+                  </span>
+                  <button
+                    onClick={() => setAddQty(q => q + 1)}
+                    className="w-10 h-11 flex items-center justify-center text-gray-500 hover:text-mersadent-accent hover:bg-mersadent-accent/5 transition-colors"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </div>
+                <Button
+                  onClick={handleAddToCart}
+                  disabled={addingToCart}
+                  className="flex-1 bg-mersadent-accent hover:bg-mersadent-accent/90 text-white h-12 rounded-xl font-semibold"
+                >
+                  {addingToCart ? <Loader2 className="w-4 h-4 animate-spin" /> : <><ShoppingCart className="w-4 h-4 ml-2" /> افزودن به سبد خرید</>}
+                </Button>
+              </div>
+            )}
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Button
+                className="flex-1 bg-mersadent-dark/10 hover:bg-mersadent-dark/15 text-mersadent-dark h-12 rounded-xl font-semibold"
+                onClick={() => setOrderDialogOpen(true)}
+              >
+                <MessageCircle className="w-4 h-4 ml-2" />
+                مشاوره فنی
+              </Button>
+              {!canAdd && (
+                <Button
+                  className="flex-1 bg-mersadent-accent hover:bg-mersadent-accent/90 text-white h-12 rounded-xl font-semibold"
+                  onClick={() => setOrderDialogOpen(true)}
+                >
+                  <ShoppingBag className="w-4 h-4 ml-2" />
+                  ثبت سفارش / استعلام
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Strengths, Weaknesses, Description */}
+      {(product.strengths || product.weaknesses || product.description) && (
+        <div className="mt-8 space-y-6">
+          {/* Strengths */}
+          {(() => {
+            let items: string[] = [];
+            if (product.strengths) {
+              try { items = JSON.parse(product.strengths); } catch { items = []; }
+            }
+            if (items.length === 0) return null;
+            return (
+              <div className="bg-emerald-50/60 border border-emerald-200/60 rounded-xl p-5">
+                <h3 className="text-sm font-bold text-emerald-800 mb-3 flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4" />
+                  نقاط قوت
+                </h3>
+                <ul className="space-y-2">
+                  {items.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2 text-sm text-gray-700">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 flex-shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })()}
+
+          {/* Weaknesses */}
+          {(() => {
+            let items: string[] = [];
+            if (product.weaknesses) {
+              try { items = JSON.parse(product.weaknesses); } catch { items = []; }
+            }
+            if (items.length === 0) return null;
+            return (
+              <div className="bg-amber-50/60 border border-amber-200/60 rounded-xl p-5">
+                <h3 className="text-sm font-bold text-amber-800 mb-3 flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4" />
+                  نقاط ضعف
+                </h3>
+                <ul className="space-y-2">
+                  {items.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2 text-sm text-gray-700">
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1.5 flex-shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })()}
+
+          {/* Description */}
+          {product.description && (
+            <div className="bg-gray-50/60 border border-gray-200/60 rounded-xl p-5">
+              <h3 className="text-sm font-bold text-mersadent-dark mb-3 flex items-center gap-2">
+                <FileText className="w-4 h-4 text-mersadent-accent" />
+                توضیحات محصول
+              </h3>
+              <div
+                className="text-sm text-gray-700 leading-7 whitespace-pre-line"
+                dangerouslySetInnerHTML={{ __html: product.description }}
+              />
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Similar Products */}
       {similar.length > 0 && (
@@ -1864,6 +2233,9 @@ function ProductDetailPage({
                   window.scrollTo(0, 0);
                   onNavigate({ type: 'product', productId: p.id });
                 }}
+                user={user}
+                onAuthRequired={onAuthRequired}
+                onAddToCart={onAddToCart}
               />
             ))}
           </div>
@@ -1923,10 +2295,16 @@ function ProductDetailPage({
 // ============================================================
 function SearchResultsPage({
   query,
-  onNavigate
+  onNavigate,
+  user,
+  onAuthRequired,
+  onAddToCart,
 }: {
   query: string;
   onNavigate: (view: PageView) => void;
+  user: UserData | null;
+  onAuthRequired: () => void;
+  onAddToCart: (productId: number) => void;
 }) {
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(true);
@@ -2001,16 +2379,31 @@ function SearchResultsPage({
                       <span className="text-xs text-gray-400">{r.category}</span>
                     </div>
                   </div>
-                  <div className="flex-shrink-0 text-left">
-                    {r.price !== null ? (
-                      <span className="text-sm font-bold text-mersadent-dark">
-                        {new Intl.NumberFormat('fa-IR').format(r.price)} تومان
-                      </span>
-                    ) : (
-                      <Badge className="bg-mersadent-accent/10 text-mersadent-accent border-mersadent-accent/20 text-[10px]">
-                        استعلام
-                      </Badge>
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    {r.price !== null && r.availability === 'in_stock' && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!user) { onAuthRequired(); return; }
+                          onAddToCart(r.id);
+                        }}
+                        className="w-8 h-8 rounded-full bg-white shadow hover:bg-mersadent-accent/10 text-mersadent-dark hover:text-mersadent-accent flex items-center justify-center transition-colors"
+                        title="افزودن به سبد خرید"
+                      >
+                        <ShoppingCart className="w-4 h-4" />
+                      </button>
                     )}
+                    <div className="text-left">
+                      {r.price !== null ? (
+                        <span className="text-sm font-bold text-mersadent-dark">
+                          {new Intl.NumberFormat('fa-IR').format(r.price)} تومان
+                        </span>
+                      ) : (
+                        <Badge className="bg-mersadent-accent/10 text-mersadent-accent border-mersadent-accent/20 text-[10px]">
+                          استعلام
+                        </Badge>
+                      )}
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -2793,11 +3186,90 @@ export default function MersadentApp() {
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [adminSection, setAdminSection] = useState('dashboard');
 
-  // Check for existing admin session
+  // User & Cart state
+  const [user, setUser] = useState<UserData | null>(null);
+  const [cartCount, setCartCount] = useState(0);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [cartSidebarOpen, setCartSidebarOpen] = useState(false);
+
+  // Check for existing sessions on mount
   useEffect(() => {
-    const token = localStorage.getItem('admin_token');
-    if (token) setAdminToken(token);
+    const adminT = localStorage.getItem('admin_token');
+    if (adminT) setAdminToken(adminT);
+
+    const userT = localStorage.getItem('user_token');
+    if (userT) {
+      fetch('/api/auth/me', {
+        headers: { 'Authorization': `Bearer ${userT}` },
+      })
+        .then(r => {
+          if (r.ok) return r.json();
+          throw new Error('Not authenticated');
+        })
+        .then(data => {
+          if (data.user) setUser(data.user);
+        })
+        .catch(() => {
+          localStorage.removeItem('user_token');
+        });
+    }
   }, []);
+
+  // Fetch cart count when user changes
+  const fetchCartCount = useCallback(async () => {
+    if (!user) { setCartCount(0); return; }
+    try {
+      const token = localStorage.getItem('user_token');
+      const res = await fetch('/api/cart', {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setCartCount(data.itemCount || 0);
+      }
+    } catch {
+      // silent
+    }
+  }, [user]);
+
+  useEffect(() => {
+    fetchCartCount();
+  }, [fetchCartCount]);
+
+  // Add to cart handler
+  const handleAddToCart = useCallback(async (productId: number) => {
+    try {
+      const token = localStorage.getItem('user_token');
+      const res = await fetch('/api/cart/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ productId }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setCartCount(data.itemCount || 0);
+        toast.success('به سبد خرید اضافه شد');
+      } else {
+        const data = await res.json();
+        toast.error(data.error || 'خطا در افزودن به سبد خرید');
+      }
+    } catch {
+      toast.error('خطای شبکه');
+    }
+  }, []);
+
+  // Login success handler
+  const handleLoginSuccess = (u: UserData, token: string) => {
+    setUser(u);
+  };
+
+  // Logout handler
+  const handleUserLogout = () => {
+    localStorage.removeItem('user_token');
+    setUser(null);
+    setCartCount(0);
+    toast.success('با موفقیت خارج شدید');
+  };
 
   // Load categories and brands on mount
   useEffect(() => {
@@ -2843,6 +3315,7 @@ export default function MersadentApp() {
       case 'brands': return <AdminBrands token={adminToken} />;
       case 'blog': return <AdminBlog token={adminToken} />;
       case 'blog-categories': return <AdminBlogCategories token={adminToken} />;
+      case 'orders': return <AdminOrders token={adminToken} />;
       case 'settings': return <AdminSettings token={adminToken} />;
       default: return <AdminDashboard token={adminToken} />;
     }
@@ -2866,26 +3339,35 @@ export default function MersadentApp() {
           </AdminLayout>
         );
       case 'home':
-        return <HomePage onNavigate={navigate} />;
+        return <HomePage onNavigate={navigate} user={user} onAuthRequired={() => setAuthModalOpen(true)} onAddToCart={handleAddToCart} />;
       case 'category':
-        return <CategoryPage view={currentView} onNavigate={navigate} categories={categories} />;
+        return <CategoryPage view={currentView} onNavigate={navigate} categories={categories} user={user} onAuthRequired={() => setAuthModalOpen(true)} onAddToCart={handleAddToCart} />;
       case 'brand':
         if (currentView.brandId === 0) {
           return <BrandAllPage brands={allBrandsList} onNavigate={navigate} />;
         }
-        return <BrandPage view={currentView} onNavigate={navigate} />;
+        return <BrandPage view={currentView} onNavigate={navigate} user={user} onAuthRequired={() => setAuthModalOpen(true)} onAddToCart={handleAddToCart} />;
       case 'product':
-        return <ProductDetailPage view={currentView} onNavigate={navigate} />;
+        return <ProductDetailPage view={currentView} onNavigate={navigate} user={user} onAuthRequired={() => setAuthModalOpen(true)} onAddToCart={handleAddToCart} />;
       case 'search':
-        return <SearchResultsPage query={searchQuery} onNavigate={navigate} />;
+        return <SearchResultsPage query={searchQuery} onNavigate={navigate} user={user} onAuthRequired={() => setAuthModalOpen(true)} onAddToCart={handleAddToCart} />;
       case 'about':
         return <AboutPage onNavigate={navigate} />;
       case 'blog':
         return <BlogListPage onNavigate={navigate} categorySlug={currentView.categorySlug} />;
       case 'blogPost':
         return <BlogPostPage onNavigate={navigate} slug={currentView.slug} />;
+      case 'cart':
+        return <CartPage user={user} onNavigate={navigate} onAuthRequired={() => setAuthModalOpen(true)} onCartChange={fetchCartCount} />;
+      case 'checkout':
+        if (!user) { setAuthModalOpen(true); navigate({ type: 'home' }); return null; }
+        return <CheckoutPage user={user} onNavigate={navigate} onAuthRequired={() => setAuthModalOpen(true)} onCartChange={fetchCartCount} onOrderSuccess={(orderId, orderNumber) => { navigate({ type: 'order-detail', orderId }); }} />;
+      case 'user':
+        return <UserPanel user={user} setUser={setUser} onNavigate={navigate} onAuthRequired={() => setAuthModalOpen(true)} defaultTab={(currentView as any).tab} />;
+      case 'order-detail':
+        return <OrderDetailPage orderId={currentView.orderId} onNavigate={navigate} onAuthRequired={() => setAuthModalOpen(true)} />;
       default:
-        return <HomePage onNavigate={navigate} />;
+        return <HomePage onNavigate={navigate} user={user} onAuthRequired={() => setAuthModalOpen(true)} onAddToCart={handleAddToCart} />;
     }
   };
 
@@ -2903,7 +3385,16 @@ export default function MersadentApp() {
 
   return (
     <div className="min-h-screen flex flex-col bg-mersadent-bg">
-      <Header onNavigate={navigate} onSearch={handleSearch} categories={categories} />
+      <Header
+        onNavigate={navigate}
+        onSearch={handleSearch}
+        categories={categories}
+        user={user}
+        cartCount={cartCount}
+        onAuthRequired={() => setAuthModalOpen(true)}
+        onLogout={handleUserLogout}
+        onOpenCart={() => setCartSidebarOpen(true)}
+      />
       <main className="flex-1 py-6 sm:py-8">
         <AnimatePresence mode="wait">
           {renderView()}
@@ -2911,6 +3402,23 @@ export default function MersadentApp() {
       </main>
       <Footer onNavigate={navigate} />
       <Toaster position="top-center" richColors closeButton />
+
+      {/* Auth Modal */}
+      <AuthModal
+        open={authModalOpen}
+        onOpenChange={setAuthModalOpen}
+        onLoginSuccess={handleLoginSuccess}
+      />
+
+      {/* Cart Sidebar */}
+      <CartSidebar
+        open={cartSidebarOpen}
+        onOpenChange={setCartSidebarOpen}
+        user={user}
+        onAuthRequired={() => setAuthModalOpen(true)}
+        onCartChange={fetchCartCount}
+        onViewCart={() => { setCartSidebarOpen(false); navigate({ type: 'cart' }); }}
+      />
     </div>
   );
 }

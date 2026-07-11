@@ -41,7 +41,7 @@ export async function PUT(
   try {
     const { id } = await params;
     const body = await request.json();
-    const { name, slug, model, price, priceType, availability, specs, featured, categoryId, brandId, order } = body;
+    const { name, slug, model, price, priceType, availability, specs, featured, categoryId, brandId, order, description, strengths, weaknesses, metaTitle, metaDescription, keywords } = body;
 
     if (!name) {
       return NextResponse.json({ error: 'نام محصول الزامی است' }, { status: 400 });
@@ -53,6 +53,12 @@ export async function PUT(
     if (categoryId !== undefined) updateData.categoryId = parseInt(categoryId);
     if (brandId !== undefined) updateData.brandId = parseInt(brandId);
     if (order !== undefined) updateData.order = parseInt(order);
+    if (description !== undefined) updateData.description = description || null;
+    if (strengths !== undefined) updateData.strengths = strengths || null;
+    if (weaknesses !== undefined) updateData.weaknesses = weaknesses || null;
+    if (metaTitle !== undefined) updateData.metaTitle = metaTitle || null;
+    if (metaDescription !== undefined) updateData.metaDescription = metaDescription || null;
+    if (keywords !== undefined) updateData.keywords = keywords || null;
 
     const product = await db.product.update({
       where: { id: parseInt(id) },

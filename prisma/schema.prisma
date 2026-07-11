@@ -22,33 +22,43 @@ model Brand {
   id       Int       @id @default(autoincrement())
   name     String    @unique
   slug     String    @unique
-  logo     String?   // Logo URL
-  visible  Boolean   @default(true) // Show on public brands page
+  logo     String?
+  visible  Boolean   @default(true)
   products Product[]
 }
 
 model Product {
-  id          Int      @id @default(autoincrement())
-  name        String
-  slug        String
-  model       String?
-  price       Int?     // Price in toman (null = call for price)
-  priceType   String   @default("fixed") // "fixed" | "call"
-  availability String  @default("in_stock") // "in_stock" | "out_of_stock" | "call"
-  specs       String?  // JSON string
-  categoryId  Int
-  category    Category @relation(fields: [categoryId], references: [id])
-  brandId     Int
-  brand       Brand    @relation(fields: [brandId], references: [id])
-  order       Int      @default(0)
-  featured    Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  images      ProductImage[]
+  id              Int      @id @default(autoincrement())
+  name            String
+  slug            String
+  model           String?
+  price           Int?
+  priceType       String   @default("fixed") // "fixed" | "call"
+  availability    String   @default("in_stock") // "in_stock" | "out_of_stock" | "call"
+  specs           String?
+  discountPercent Float    @default(0) // 0-100
+  description     String?  // Full product description (HTML)
+  strengths       String?  // JSON array of strings
+  weaknesses      String?  // JSON array of strings
+  metaTitle       String?
+  metaDescription String?
+  keywords        String?  // comma-separated keywords
+  categoryId      Int
+  category        Category @relation(fields: [categoryId], references: [id])
+  brandId         Int
+  brand           Brand    @relation(fields: [brandId], references: [id])
+  order           Int      @default(0)
+  featured        Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  images          ProductImage[]
+  orderItems      OrderItem[]
+  cartItems       CartItem[]
 
   @@index([categoryId])
   @@index([brandId])
   @@index([name])
+  @@index([discountPercent])
 }
 
 model ProductImage {
@@ -61,6 +71,103 @@ model ProductImage {
   createdAt DateTime @default(now())
 
   @@index([productId])
+}
+
+model User {
+  id            Int       @id @default(autoincrement())
+  phone         String?   @unique
+  email         String?   @unique
+  name          String?
+  googleId      String?   @unique
+  avatar        String?
+  isAdmin       Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  addresses     Address[]
+  carts         Cart[]
+  orders        Order[]
+}
+
+model OTP {
+  id         Int       @id @default(autoincrement())
+  phone      String
+  code       String
+  expiresAt  DateTime
+  verifiedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([phone])
+}
+
+model Address {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String?  // e.g. "خانه", "مطعم"
+  province   String?
+  city       String?
+  fullAddress String
+  postalCode String?
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Cart {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    String   @default("active") // "active" | "converted"
+  createdAt DateTime @default(now())
+  items     CartItem[]
+}
+
+model CartItem {
+  id        Int      @id @default(autoincrement())
+  cartId    Int
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id])
+  quantity  Int      @default(1)
+  priceAtAdd Int     // Price snapshot at time of adding
+  createdAt DateTime @default(now())
+}
+
+model Order {
+  id             Int      @id @default(autoincrement())
+  orderNumber    String   @unique
+  userId         Int
+  user           User     @relation(fields: [userId], references: [id])
+  status         String   @default("pending") // pending, confirmed, shipped, delivered, cancelled
+  totalPrice     Int      // Total in toman
+  paymentMethod  String?  // "online", "cod"
+  paymentRef     String?  // Transaction reference
+  paymentStatus  String   @default("pending") // pending, paid, failed
+  shippingName   String?
+  shippingPhone  String
+  shippingAddress String
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  items          OrderItem[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id          Int     @id @default(autoincrement())
+  orderId     Int
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   Int
+  product     Product @relation(fields: [productId], references: [id])
+  productName String  // Snapshot
+  quantity    Int
+  unitPrice   Int     // Snapshot
+  totalPrice  Int
+
+  @@index([orderId])
 }
 
 model BlogCategory {
@@ -99,7 +206,7 @@ model SiteSetting {
 
 model ActivityLog {
   id        Int      @id @default(autoincrement())
-  action    String   // "product.create", "product.update", "product.delete", "category.create", etc.
+  action    String
   detail    String?
   userId    String?
   createdAt DateTime @default(now())
