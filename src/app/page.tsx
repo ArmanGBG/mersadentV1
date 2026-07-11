@@ -1111,69 +1111,81 @@ function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigat
         </section>
       )}
 
-      {/* ===== BRANDS ===== */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between mb-4">
+      {/* ===== BRANDS MARQUEE ===== */}
+      <section className="overflow-hidden py-2">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between mb-3">
           <h2 className="text-base sm:text-lg font-bold text-mersadent-dark">برندها</h2>
           <Button
             variant="ghost"
             onClick={() => onNavigate({ type: 'brand', brandId: 0, brandName: 'all' })}
             className="text-mersadent-accent text-sm"
           >
-            همه
+            مشاهده همه ({totalBrandCount} برند)
             <ChevronLeft className="w-3.5 h-3.5 mr-0.5" />
           </Button>
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-7 gap-2">
-            {Array.from({ length: 14 }).map((_, i) => (
-              <Skeleton key={i} className="h-16 rounded-xl" />
+          <div className="flex gap-3 overflow-hidden">
+            {Array.from({ length: 10 }).map((_, i) => (
+              <Skeleton key={i} className="h-20 w-28 flex-shrink-0 rounded-xl" />
             ))}
           </div>
         ) : (
-          <motion.div
-            variants={staggerContainer}
-            initial="initial"
-            animate="animate"
-            className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-7 gap-2"
-          >
-            {brands.map((b) => (
-              <motion.button
-                key={b.id}
-                variants={staggerItem}
-                whileHover={{ scale: 1.04 }}
-                onClick={() => onNavigate({
-                  type: 'brand',
-                  brandId: b.id,
-                  brandName: b.name,
-                })}
-                className="flex flex-col items-center justify-center gap-1.5 p-2.5 bg-white rounded-xl border border-gray-100 hover:border-mersadent-accent/30 hover:shadow-sm transition-all group"
-              >
-                {b.logo ? (
-                  <img src={b.logo} alt={b.name} className="w-6 h-6 object-contain" />
-                ) : (
-                  <Package className="w-5 h-5 text-gray-300 group-hover:text-mersadent-accent transition-colors" />
-                )}
-                <span className="text-[10px] sm:text-xs font-semibold text-mersadent-dark truncate w-full text-center">{b.name}</span>
-              </motion.button>
-            ))}
-            {/* View All Brands */}
-            <motion.button
-              variants={staggerItem}
-              whileHover={{ scale: 1.04 }}
-              onClick={() => onNavigate({ type: 'brand', brandId: 0, brandName: 'all' })}
-              className="flex flex-col items-center justify-center gap-1.5 p-2.5 bg-mersadent-accent/5 rounded-xl border-2 border-dashed border-mersadent-accent/30 hover:border-mersadent-accent/60 hover:bg-mersadent-accent/10 transition-all group"
+          <div className="group/marquee relative">
+            {/* Fade edges */}
+            <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
+            <div className="absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
+
+            <div
+              className="flex gap-3 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_3%,black_97%,transparent)]"
+              style={{
+                animation: 'brand-marquee 40s linear infinite',
+                animationPlayState: 'running',
+              }}
+              onMouseEnter={(e) => { (e.currentTarget.style.animationPlayState = 'paused'); }}
+              onMouseLeave={(e) => { (e.currentTarget.style.animationPlayState = 'running'); }}
             >
-              <ChevronLeft className="w-5 h-5 text-mersadent-accent" />
-              <span className="text-[10px] sm:text-xs font-bold text-mersadent-accent text-center leading-tight">
-                مشاهده همه
-                <br />
-                ({totalBrandCount} برند)
-              </span>
-            </motion.button>
-          </motion.div>
+              {/* Original list */}
+              {brands.map((b) => (
+                <button
+                  key={`a-${b.id}`}
+                  onClick={() => onNavigate({ type: 'brand', brandId: b.id, brandName: b.name })}
+                  className="flex flex-col items-center justify-center gap-1.5 w-24 sm:w-28 h-20 flex-shrink-0 bg-white rounded-xl border border-gray-100 hover:border-mersadent-accent/30 hover:shadow-md transition-all group/card cursor-pointer"
+                >
+                  {b.logo ? (
+                    <img src={b.logo} alt={b.name} className="w-7 h-7 object-contain" />
+                  ) : (
+                    <Package className="w-6 h-6 text-gray-300 group-hover/card:text-mersadent-accent transition-colors" />
+                  )}
+                  <span className="text-[10px] sm:text-xs font-semibold text-mersadent-dark truncate w-full text-center px-1">{b.name}</span>
+                </button>
+              ))}
+              {/* Duplicated list for seamless loop */}
+              {brands.map((b) => (
+                <button
+                  key={`b-${b.id}`}
+                  onClick={() => onNavigate({ type: 'brand', brandId: b.id, brandName: b.name })}
+                  className="flex flex-col items-center justify-center gap-1.5 w-24 sm:w-28 h-20 flex-shrink-0 bg-white rounded-xl border border-gray-100 hover:border-mersadent-accent/30 hover:shadow-md transition-all group/card cursor-pointer"
+                >
+                  {b.logo ? (
+                    <img src={b.logo} alt={b.name} className="w-7 h-7 object-contain" />
+                  ) : (
+                    <Package className="w-6 h-6 text-gray-300 group-hover/card:text-mersadent-accent transition-colors" />
+                  )}
+                  <span className="text-[10px] sm:text-xs font-semibold text-mersadent-dark truncate w-full text-center px-1">{b.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
         )}
+
+        <style jsx>{`
+          @keyframes brand-marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+          }
+        `}</style>
       </section>
 
       {/* ===== BLOG PREVIEW ===== */}
