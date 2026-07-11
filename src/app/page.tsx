@@ -925,8 +925,7 @@ function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigat
   const [loading, setLoading] = useState(true);
   const featuredRef = useRef<HTMLDivElement>(null);
   const discountRef = useRef<HTMLDivElement>(null);
-  const marqueeTrackRef = useRef<HTMLDivElement>(null);
-  const marqueePosRef = useRef(0);
+  const marqueeClipRef = useRef<HTMLDivElement>(null);
   const marqueeRafRef = useRef<number>(0);
   const marqueePausedRef = useRef(false);
   const marqueeLastTimeRef = useRef(0);
@@ -960,21 +959,21 @@ function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigat
       .catch(() => setLoading(false));
   }, []);
 
-  // Pixel-perfect marquee via requestAnimationFrame
+  // Smooth marquee using native scrollLeft
   useEffect(() => {
-    if (!brands.length || !marqueeTrackRef.current) return;
-    const track = marqueeTrackRef.current;
+    if (!brands.length || !marqueeClipRef.current) return;
+    const clipper = marqueeClipRef.current;
+    const track = clipper.firstElementChild as HTMLElement | null;
+    if (!track) return;
 
-    // Measure the exact distance from brand 0 to its next copy (brand 0 in copy 1)
+    // Measure distance from brand 0 to its next copy
     const card0 = track.children[0] as HTMLElement | null;
     const card0Copy1 = track.children[brands.length] as HTMLElement | null;
     if (!card0 || !card0Copy1) return;
     const singleSetWidth = card0Copy1.getBoundingClientRect().left - card0.getBoundingClientRect().left;
-
     if (singleSetWidth <= 0) return;
 
-    const SPEED = 50;
-    marqueePosRef.current = 0;
+    const SPEED = 50; // px per second
     marqueeLastTimeRef.current = 0;
 
     const step = (timestamp: number) => {
@@ -983,11 +982,10 @@ function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigat
       marqueeLastTimeRef.current = timestamp;
 
       if (!marqueePausedRef.current) {
-        marqueePosRef.current -= SPEED * dt;
-        // Continuous wrap — position stays in [-singleSetWidth, 0]
-        marqueePosRef.current = ((marqueePosRef.current % singleSetWidth) + singleSetWidth) % singleSetWidth;
-        if (marqueePosRef.current > 0) marqueePosRef.current -= singleSetWidth;
-        track.style.transform = `translateX(${marqueePosRef.current}px)`;
+        clipper.scrollLeft += SPEED * dt;
+        if (clipper.scrollLeft >= singleSetWidth) {
+          clipper.scrollLeft -= singleSetWidth;
+        }
       }
 
       marqueeRafRef.current = requestAnimationFrame(step);
@@ -1174,15 +1172,14 @@ function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigat
             ))}
           </div>
         ) : (
-          <div className="relative overflow-hidden">
-            <div
-              ref={marqueeTrackRef}
-              dir="ltr"
-              className="flex gap-3 will-change-transform"
-              style={{ width: 'fit-content' }}
-              onMouseEnter={() => { marqueePausedRef.current = true; }}
-              onMouseLeave={() => { marqueePausedRef.current = false; }}
-            >
+          <div
+            ref={marqueeClipRef}
+            dir="ltr"
+            className="overflow-x-auto scrollbar-hide"
+            onMouseEnter={() => { marqueePausedRef.current = true; }}
+            onMouseLeave={() => { marqueePausedRef.current = false; }}
+          >
+            <div className="flex gap-3 w-fit">
               {[0, 1, 2].map((copyIdx) => (
                 brands.map((b) => (
                   <button
