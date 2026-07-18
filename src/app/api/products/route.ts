@@ -2,16 +2,17 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { Prisma } from '@prisma/client';
 
-// Helper: resolve categoryId to include all child categories
+// Helper: resolve categoryId to include ALL descendants recursively
 async function resolveCategoryIds(categoryId: number): Promise<number[]> {
   const children = await db.category.findMany({
     where: { parentId: categoryId },
     select: { id: true },
   });
-  if (children.length > 0) {
-    return [categoryId, ...children.map(c => c.id)];
+  const ids = [categoryId];
+  for (const child of children) {
+    ids.push(...await resolveCategoryIds(child.id));
   }
-  return [categoryId];
+  return ids;
 }
 
 export async function GET(request: NextRequest) {
@@ -26,6 +27,7 @@ export async function GET(request: NextRequest) {
   const sort = searchParams.get('sort') || 'newest';
   const search = searchParams.get('search');
   const discounted = searchParams.get('discounted');
+  const tagSlug = searchParams.get('tag');
 
   const where: Prisma.ProductWhereInput = {};
 
@@ -48,10 +50,16 @@ export async function GET(request: NextRequest) {
   if (minPrice || maxPrice) where.price = priceFilter;
   if (availability) where.availability = availability;
   if (discounted === 'true') where.discountPercent = { gt: 0 };
+  if (tagSlug) {
+    where.tags = {
+      some: { tag: { slug: tagSlug } }
+    };
+  }
   if (search) {
     where.OR = [
       { name: { contains: search } },
       { model: { contains: search } },
+      { sku: { contains: search } },
       { brand: { name: { contains: search } } },
     ];
   }
@@ -68,11 +76,16 @@ export async function GET(request: NextRequest) {
       where,
       include: {
         brand: true,
-        category: true,
+        category: {
+          include: { parent: { include: { parent: true } } }
+        },
         images: {
           select: { id: true, url: true, alt: true, order: true },
           orderBy: { order: 'asc' },
           take: 1,
+        },
+        tags: {
+          include: { tag: { select: { id: true, name: true, slug: true, type: true } } },
         },
       },
       orderBy,

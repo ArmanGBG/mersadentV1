@@ -37,6 +37,8 @@ export async function GET(request: NextRequest) {
       availability: p.availability,
       model: p.model,
       featured: p.featured,
+      country: p.country,
+      sku: p.sku,
     }));
 
     return NextResponse.json({ results, query: q });

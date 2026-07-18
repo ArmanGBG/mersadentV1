@@ -5,26 +5,41 @@ export async function GET() {
   try {
     const categories = await db.category.findMany({
       include: {
-        children: true,
+        children: {
+          include: {
+            children: {
+              include: {
+                _count: { select: { products: true } },
+              },
+              orderBy: { order: 'asc' },
+            },
+            _count: { select: { products: true } },
+          },
+          orderBy: { order: 'asc' },
+        },
         _count: { select: { products: true } },
       },
       orderBy: { order: 'asc' },
     });
 
-    // Build tree structure
+    // Build 3-level tree
     const tree = categories
       .filter((c) => !c.parentId)
-      .map((parent) => ({
-        ...parent,
-        children: categories
-          .filter((c) => c.parentId === parent.id)
-          .map((child) => ({
-            ...child,
-            children: [],
-            productCount: child._count.products,
+      .map((parent) => {
+        const parentChildren = (parent.children || []).map((child) => ({
+          ...child,
+          children: (child.children || []).map((grandchild) => ({
+            ...grandchild,
+            productCount: grandchild._count?.products || 0,
           })),
-        productCount: parent._count.products,
-      }));
+          productCount: (child._count?.products || 0) + (child.children || []).reduce((sum: number, gc: any) => sum + (gc._count?.products || 0), 0),
+        }));
+        return {
+          ...parent,
+          children: parentChildren,
+          productCount: (parent._count?.products || 0) + parentChildren.reduce((sum: number, c: any) => sum + c.productCount, 0),
+        };
+      });
 
     return NextResponse.json(tree);
   } catch (error) {

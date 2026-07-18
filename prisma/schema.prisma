@@ -31,15 +31,20 @@ model Product {
   id              Int      @id @default(autoincrement())
   name            String
   slug            String
+  sku             String?  // e.g. "WD-EP-100"
   model           String?
   price           Int?
   priceType       String   @default("fixed") // "fixed" | "call"
   availability    String   @default("in_stock") // "in_stock" | "out_of_stock" | "call"
-  specs           String?
+  specs           String?  // JSON: Record<string, string> dynamic key-value specs
   discountPercent Float    @default(0) // 0-100
   description     String?  // Full product description (HTML)
   strengths       String?  // JSON array of strings
   weaknesses      String?  // JSON array of strings
+  country         String?  // Country of origin, e.g. "ایران", "چین"
+  warranty        String?  // e.g. "۱ سال گارانتی"
+  weight          String?  // e.g. "۱۰۶ گرم"
+  lowStock        Int      @default(0) // 0 = not tracked; >0 = "only N left"
   metaTitle       String?
   metaDescription String?
   keywords        String?  // comma-separated keywords
@@ -54,11 +59,13 @@ model Product {
   images          ProductImage[]
   orderItems      OrderItem[]
   cartItems       CartItem[]
+  tags            ProductTag[]
 
   @@index([categoryId])
   @@index([brandId])
   @@index([name])
   @@index([discountPercent])
+  @@index([sku])
 }
 
 model ProductImage {
@@ -195,6 +202,24 @@ model BlogPost {
 
   @@index([categoryId])
   @@index([published])
+}
+
+model Tag {
+  id       Int          @id @default(autoincrement())
+  name     String
+  slug     String       @unique
+  type     String       @default("general") // "general" | "consumable" | "feature" | "badge"
+  products ProductTag[]
+  order    Int          @default(0)
+}
+
+model ProductTag {
+  productId Int     @default(0)
+  tagId     Int     @default(0)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  tag       Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([productId, tagId])
 }
 
 model SiteSetting {

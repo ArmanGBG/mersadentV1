@@ -1,0 +1,1097 @@
+- generic
+  - link "عبور به ناوبری" [ref=e3]
+  - link "رفتن به محتوای اصلی" [ref=e4]
+- generic
+  - banner
+    - generic
+      - link "لوگوی سایت" [ref=e20]
+        - image "Logo2"
+      - search
+        - textbox "جستجو" [required, ref=e21]
+        - button "جستجو " [ref=e22]
+          - StaticText "جستجو"
+          - StaticText ""
+      - link "0" [ref=e23]
+        - StaticText "0"
+      - link "ورود یا عضویت" [ref=e24]
+        - image
+        - StaticText "ورود یا عضویت"
+      - navigation "منوی اصلی" [ref=e5]
+        - list
+          - listitem [level=1]
+            - link "دسته بندی ها " [ref=e31]
+              - image
+              - StaticText "دسته بندی ها"
+              - StaticText ""
+          - listitem [level=1]
+            - link "فروش ویژه" [ref=e32]
+              - image
+              - StaticText "فروش ویژه"
+          - listitem [level=1]
+            - link "اقساطی" [ref=e33]
+              - image
+              - StaticText "اقساطی"
+          - listitem [level=1]
+            - link "آموزش دندانپزشکی" [ref=e34]
+              - image
+              - StaticText "آموزش دندانپزشکی"
+          - listitem [level=1]
+            - link "بلاگ" [ref=e35]
+              - image
+              - StaticText "بلاگ"
+          - listitem [level=1]
+            - link "سفارش سریع جدید" [ref=e36]
+              - image
+              - StaticText "سفارش سریع"
+              - StaticText "جدید"
+  - main
+    - article
+      - generic
+        - region "Slides" [ref=e64]
+          - generic
+            - group "1 / 8"
+              - image "وودپیکر"
+              - link [ref=e119]
+            - group "2 / 8"
+              - image "گوتا"
+              - link [ref=e120]
+            - group "3 / 8"
+              - image "سرسوزن"
+              - link [ref=e121]
+            - group "4 / 8"
+              - image "فایل روتاری"
+              - link [ref=e122]
+            - group "5 / 8"
+              - image "Sd"
+              - link [ref=e123]
+            - group "6 / 8"
+              - image "فلزی"
+              - link [ref=e124]
+            - group "7 / 8"
+              - image "یکبار مصرف"
+              - link [ref=e125]
+            - group "8 / 8"
+              - image "کامپوزیت"
+              - link [ref=e126]
+            - group "1 / 8"
+              - image "وودپیکر"
+              - link [ref=e127]
+            - group "2 / 8"
+              - image "گوتا"
+              - link [ref=e128]
+            - group "3 / 8"
+              - image "سرسوزن"
+              - link [ref=e129]
+            - group "4 / 8"
+              - image "فایل روتاری"
+              - link [ref=e130]
+            - group "5 / 8"
+              - image "Sd"
+              - link [ref=e131]
+            - group "6 / 8"
+              - image "فلزی"
+              - link [ref=e132]
+            - group "7 / 8"
+              - image "یکبار مصرف"
+              - link [ref=e133]
+            - group "8 / 8"
+              - image "کامپوزیت"
+              - link [ref=e134]
+            - group "1 / 8"
+              - image "وودپیکر"
+              - link [ref=e135]
+            - group "2 / 8"
+              - image "گوتا"
+              - link [ref=e136]
+            - group "3 / 8"
+              - image "سرسوزن"
+              - link [ref=e137]
+            - group "4 / 8"
+              - image "فایل روتاری"
+              - link [ref=e138]
+            - group "5 / 8"
+              - image "Sd"
+              - link [ref=e139]
+            - group "6 / 8"
+              - image "فلزی"
+              - link [ref=e140]
+            - group "7 / 8"
+              - image "یکبار مصرف"
+              - link [ref=e141]
+            - group "8 / 8"
+              - image "کامپوزیت"
+              - link [ref=e142]
+      - generic
+        - heading "فروش ویژه آکودنت" [level=2, ref=e86]
+        - link "مشاهده" [ref=e87]
+          - StaticText "مشاهده"
+      - generic
+        - generic
+          - group "7 / 12"
+            - link "اتوکلاو 30 لیتری پارس مدل Pico Cubic" [ref=e149]
+              - image "اتوکلاو 30 لیتری پارس مدل Pico Cubic"
+            - link "اتوکلاو 30 لیتری پارس مدل Pico Cubic" [ref=e216]
+            - StaticText "تومانءءء"
+            - StaticText "۳۵۰,۰۰۰,۰۰۰"
+            - StaticText "۳۳۶,۰۰۰,۰۰۰"
+            - StaticText "تخفیف 5%"
+          - group "8 / 12"
+            - link "سنسور RVG ایتیس سایز 1 مدل NanoPix1" [ref=e150]
+              - image "سنسور RVG ایتیس سایز 1 مدل NanoPix1"
+            - link "سنسور RVG ایتیس سایز 1" [ref=e217]
+            - StaticText "تومانءءء"
+            - StaticText "۱۲۰,۰۰۰,۰۰۰"
+            - StaticText "۱۱۴,۰۰۰,۰۰۰"
+            - StaticText "تخفیف 6%"
+          - group "9 / 12"
+            - link "اره بین دندانی N.i.k" [ref=e151]
+              - image "اره بین دندانی N.i.k"
+            - link "اره بین دندانی N.I.K" [ref=e218]
+            - StaticText "تومانءءء"
+            - StaticText "۴۰۰,۰۰۰"
+            - StaticText "۳۷۶,۰۰۰"
+            - StaticText "تخفیف 7%"
+          - group "10 / 12"
+            - link "سینی یکبار مصرف زلال طب شیمی" [ref=e152]
+              - image "سینی یکبار مصرف زلال طب شیمی"
+            - link "سینی یکبار مصرف زلال طب شیمی" [ref=e219]
+            - StaticText "تومانءءء"
+            - StaticText "۳۷۵,۰۰۰"
+            - StaticText "۳۳۷,۰۰۰"
+            - StaticText "تخفیف 11%"
+          - group "11 / 12"
+            - link "کا فایل دستی Lusterdent" [ref=e153]
+              - image "کا فایل دستی Lusterdent"
+            - link "کا فایل دستی lusterdent" [ref=e220]
+            - StaticText "تومانءءء"
+            - StaticText "۴۲۵,۰۰۰"
+            - StaticText "۳۸۲,۰۰۰"
+            - StaticText "تخفیف 11%"
+          - group "12 / 12"
+            - link "توربین کلاس آ گلدنت دو سوراخه" [ref=e154]
+              - image "توربین کلاس آ گلدنت دو سوراخه"
+            - link "توربین کلاس آ گلدنت دو سوراخه" [ref=e221]
+            - StaticText "تومانءءء"
+            - StaticText "۷,۰۰۰,۰۰۰"
+            - StaticText "۶,۵۸۰,۰۰۰"
+            - StaticText "تخفیف 7%"
+          - group "1 / 12"
+            - link "یونیت دنتوس Extra 3006 Chc" [ref=e155]
+              - image "یونیت دنتوس Extra 3006 Chc"
+            - link "یونیت دنتوس EXTRA 3006 CHC" [ref=e222]
+            - StaticText "تومانءءء"
+            - StaticText "۱,۱۰۲,۰۰۰,۰۰۰"
+            - StaticText "۱,۰۶۶,۷۳۶,۰۰۰"
+            - StaticText "تخفیف 4%"
+          - group "2 / 12"
+            - link "موتور ایمپلنت گلدنت" [ref=e156]
+              - image "موتور ایمپلنت گلدنت"
+            - link "موتور ایمپلنت گلدنت" [ref=e223]
+            - StaticText "تومانءءء"
+            - StaticText "۱۷۹,۹۰۰,۰۰۰"
+            - StaticText "۱۶۹,۱۰۶,۰۰۰"
+            - StaticText "تخفیف 7%"
+          - group "3 / 12"
+            - link "پین تیتانیومی دایرکتا" [ref=e157]
+              - image "پین تیتانیومی دایرکتا"
+            - StaticText "فقط 1 عدد مانده"
+            - link "پین تیتانیومی دایرکتا" [ref=e224]
+            - StaticText "تومانءءء"
+            - StaticText "۲,۴۵۰,۰۰۰"
+            - StaticText "۲,۲۰۵,۰۰۰"
+            - StaticText "تخفیف 10%"
+          - group "4 / 12"
+            - link "الواتور لوکساتور کوبلن پیشرودنت" [ref=e158]
+              - image "الواتور لوکساتور کوبلن پیشرودنت"
+            - StaticText "فقط 2 عدد مانده"
+            - link "الواتور لوکساتور کوبلن پیشرودنت" [ref=e225]
+            - StaticText "تومانءءء"
+            - StaticText "۱,۲۱۰,۰۰۰"
+            - StaticText "۱,۰۸۹,۰۰۰"
+            - StaticText "تخفیف 10%"
+          - group "5 / 12"
+            - link "محلول اسید سیتریک Cobalt" [ref=e159]
+              - image "محلول اسید سیتریک Cobalt"
+            - StaticText "فقط 5 عدد مانده"
+            - link "محلول اسید سیتریک cobalt" [ref=e226]
+            - StaticText "تومانءءء"
+            - StaticText "۷۵۰,۰۰۰"
+            - StaticText "۶۳۷,۰۰۰"
+            - StaticText "تخفیف 16%"
+          - group "6 / 12"
+            - link "لایت کیور ایتیس مدل Curing Pen" [ref=e160]
+              - image "لایت کیور ایتیس مدل Curing Pen"
+            - link "لایت کیور ایتیس مدل Curing Pen" [ref=e227]
+            - StaticText "تومانءءء"
+            - StaticText "۲۴,۰۰۰,۰۰۰"
+            - StaticText "۲۲,۵۶۰,۰۰۰"
+            - StaticText "تخفیف 7%"
+          - group "7 / 12"
+            - link "اتوکلاو 30 لیتری پارس مدل Pico Cubic" [ref=e161]
+              - image "اتوکلاو 30 لیتری پارس مدل Pico Cubic"
+            - link "اتوکلاو 30 لیتری پارس مدل Pico Cubic" [ref=e228]
+            - StaticText "تومانءءء"
+            - StaticText "۳۵۰,۰۰۰,۰۰۰"
+            - StaticText "۳۳۶,۰۰۰,۰۰۰"
+            - StaticText "تخفیف 5%"
+          - group "8 / 12"
+            - link "سنسور RVG ایتیس سایز 1 مدل NanoPix1" [ref=e162]
+              - image "سنسور RVG ایتیس سایز 1 مدل NanoPix1"
+            - link "سنسور RVG ایتیس سایز 1" [ref=e229]
+            - StaticText "تومانءءء"
+            - StaticText "۱۲۰,۰۰۰,۰۰۰"
+            - StaticText "۱۱۴,۰۰۰,۰۰۰"
+            - StaticText "تخفیف 6%"
+          - group "9 / 12"
+            - link "اره بین دندانی N.i.k" [ref=e163]
+              - image "اره بین دندانی N.i.k"
+            - link "اره بین دندانی N.I.K" [ref=e230]
+            - StaticText "تومانءءء"
+            - StaticText "۴۰۰,۰۰۰"
+            - StaticText "۳۷۶,۰۰۰"
+            - StaticText "تخفیف 7%"
+          - group "10 / 12"
+            - link "سینی یکبار مصرف زلال طب شیمی" [ref=e164]
+              - image "سینی یکبار مصرف زلال طب شیمی"
+            - link "سینی یکبار مصرف زلال طب شیمی" [ref=e231]
+            - StaticText "تومانءءء"
+            - StaticText "۳۷۵,۰۰۰"
+            - StaticText "۳۳۷,۰۰۰"
+            - StaticText "تخفیف 11%"
+          - group "11 / 12"
+            - link "کا فایل دستی Lusterdent" [ref=e165]
+              - image "کا فایل دستی Lusterdent"
+            - link "کا فایل دستی lusterdent" [ref=e232]
+            - StaticText "تومانءءء"
+            - StaticText "۴۲۵,۰۰۰"
+            - StaticText "۳۸۲,۰۰۰"
+            - StaticText "تخفیف 11%"
+          - group "12 / 12"
+            - link "توربین کلاس آ گلدنت دو سوراخه" [ref=e166]
+              - image "توربین کلاس آ گلدنت دو سوراخه"
+            - link "توربین کلاس آ گلدنت دو سوراخه" [ref=e233]
+            - StaticText "تومانءءء"
+            - StaticText "۷,۰۰۰,۰۰۰"
+            - StaticText "۶,۵۸۰,۰۰۰"
+            - StaticText "تخفیف 7%"
+          - group "1 / 12"
+            - link "یونیت دنتوس Extra 3006 Chc" [ref=e167]
+              - image "یونیت دنتوس Extra 3006 Chc"
+            - link "یونیت دنتوس EXTRA 3006 CHC" [ref=e234]
+            - StaticText "تومانءءء"
+            - StaticText "۱,۱۰۲,۰۰۰,۰۰۰"
+            - StaticText "۱,۰۶۶,۷۳۶,۰۰۰"
+            - StaticText "تخفیف 4%"
+          - group "2 / 12"
+            - link "موتور ایمپلنت گلدنت" [ref=e168]
+              - image "موتور ایمپلنت گلدنت"
+            - link "موتور ایمپلنت گلدنت" [ref=e235]
+            - StaticText "تومانءءء"
+            - StaticText "۱۷۹,۹۰۰,۰۰۰"
+            - StaticText "۱۶۹,۱۰۶,۰۰۰"
+            - StaticText "تخفیف 7%"
+          - group "3 / 12"
+            - link "پین تیتانیومی دایرکتا" [ref=e169]
+              - image "پین تیتانیومی دایرکتا"
+            - StaticText "فقط 1 عدد مانده"
+            - link "پین تیتانیومی دایرکتا" [ref=e236]
+            - StaticText "تومانءءء"
+            - StaticText "۲,۴۵۰,۰۰۰"
+            - StaticText "۲,۲۰۵,۰۰۰"
+            - StaticText "تخفیف 10%"
+          - group "4 / 12"
+            - link "الواتور لوکساتور کوبلن پیشرودنت" [ref=e170]
+              - image "الواتور لوکساتور کوبلن پیشرودنت"
+            - StaticText "فقط 2 عدد مانده"
+            - link "الواتور لوکساتور کوبلن پیشرودنت" [ref=e237]
+            - StaticText "تومانءءء"
+            - StaticText "۱,۲۱۰,۰۰۰"
+            - StaticText "۱,۰۸۹,۰۰۰"
+            - StaticText "تخفیف 10%"
+          - group "5 / 12"
+            - link "محلول اسید سیتریک Cobalt" [ref=e171]
+              - image "محلول اسید سیتریک Cobalt"
+            - StaticText "فقط 5 عدد مانده"
+            - link "محلول اسید سیتریک cobalt" [ref=e238]
+            - StaticText "تومانءءء"
+            - StaticText "۷۵۰,۰۰۰"
+            - StaticText "۶۳۷,۰۰۰"
+            - StaticText "تخفیف 16%"
+          - group "6 / 12"
+            - link "لایت کیور ایتیس مدل Curing Pen" [ref=e172]
+              - image "لایت کیور ایتیس مدل Curing Pen"
+            - link "لایت کیور ایتیس مدل Curing Pen" [ref=e239]
+            - StaticText "تومانءءء"
+            - StaticText "۲۴,۰۰۰,۰۰۰"
+            - StaticText "۲۲,۵۶۰,۰۰۰"
+            - StaticText "تخفیف 7%"
+      - link "ابــزار و وسایـل رابــردم" [ref=e88]
+        - image "ابــزار و وسایـل رابــردم"
+      - link "انواع هندپیس های دندانپرشکی" [ref=e89]
+        - image "انواع هندپیس های دندانپرشکی"
+      - generic
+        - link "در آکودنت فروشنده شوید" [ref=e90]
+          - image "در آکودنت فروشنده شوید"
+      - generic
+        - link "ضمانت بازگشت کالا آکودنت" [ref=e91]
+          - image "ضمانت بازگشت کالا آکودنت"
+      - link "انواع لوپ و میکروسکوپ" [ref=e65]
+        - image "انواع لوپ و میکروسکوپ"
+      - generic
+        - heading "جدیدترین مواد و تجهیزات دندانپزشکی" [level=2, ref=e92]
+        - link "مشاهده" [ref=e93]
+          - StaticText "مشاهده"
+      - generic
+        - generic
+          - group "7 / 12"
+            - link "اپکر کبالت" [ref=e173]
+              - image "اپکر کبالت"
+            - link "اپکر COBALT" [ref=e240]
+            - StaticText "۱,۳۵۰,۰۰۰"
+            - StaticText "تومانءءء"
+          - group "8 / 12"
+            - link "پیزوسرجری وودپیکر Surgic Touch" [ref=e174]
+              - image "پیزوسرجری وودپیکر Surgic Touch"
+            - link "پیزوسرجری وودپیکر Surgic Touch" [ref=e241]
+            - StaticText "۵۶۹,۹۰۰,۰۰۰"
+            - StaticText "تومانءءء"
+          - group "9 / 12"
+            - link "دیسک خورشیدی چند منظوره Toboom" [ref=e175]
+              - image "دیسک خورشیدی چند منظوره Toboom"
+            - link "دیسک خورشیدی چند منظوره TOBOOM" [ref=e242]
+            - StaticText "۱,۲۰۰,۰۰۰"
+            - StaticText "تومانءءء"
+          - group "10 / 12"
+            - link "نوار پرداخت استیل الماسه مرکز اره Microdont" [ref=e176]
+              - image "نوار پرداخت استیل الماسه مرکز اره Microdont"
+            - link "نوار پرداخت استیل الماسه مرکز اره Microdont" [ref=e243]
+            - StaticText "۱,۳۲۰,۰۰۰"
+            - StaticText "تومانءءء"
+          - group "11 / 12"
+            - link "نوار پرداخت استیل الماسه Microdont" [ref=e177]
+              - image "نوار پرداخت استیل الماسه Microdont"
+            - link "نوار پرداخت استیل الماسه Microdont" [ref=e244]
+            - StaticText "۹۹۰,۰۰۰"
+            - StaticText "تومانءءء"
+          - group "12 / 12"
+            - link "دستگاه آب مقطر ساز SD چهار لیتری با فیلتر کربنی" [ref=e178]
+              - image "دستگاه آب مقطر ساز SD چهار لیتری با فیلتر کربنی"
+            - link "دستگاه آب مقطر ساز SD بدنه ABS" [ref=e245]
+            - StaticText "تومانءءء"
+            - StaticText "۲۶,۹۰۰,۰۰۰"
+            - StaticText "۲۵,۸۲۴,۰۰۰"
+            - StaticText "تخفیف 5%"
+          - group "1 / 12"
+            - link "رادیوگرافی پرتابل Xpedent Evoray" [ref=e179]
+              - image "رادیوگرافی پرتابل Xpedent Evoray"
+            - StaticText "فقط 1 عدد مانده"
+            - link "رادیوگرافی پرتابل Xpedent" [ref=e246]
+            - StaticText "۱۷۴,۰۰۰,۰۰۰"
+            - StaticText "تومانءءء"
+          - group "2 / 12"
+            - link "مینی یونیت دنتوس مدل MS600E؛ یونیت دندانپزشکی پرتابل قابل حمل" [ref=e180]
+              - image "مینی یونیت دنتوس مدل MS600E؛ یونیت دندانپزشکی پرتابل قابل حمل"
+            - link "مینی یونیت دنتوس مدل MS600E" [ref=e247]
+            - StaticText "۱۴۸,۰۰۰,۰۰۰"
+            - StaticText "تومانءءء"
+          - group "3 / 12"
+            - link "گناد بند سربی عاج طب محافظ رادیوگرافی دندانپزشکی" [ref=e181]
+              - image "گناد بند سربی عاج طب محافظ رادیوگرافی دندانپزشکی"
+            - link "گناد بند سربی عاج طب" [ref=e248]
+            - StaticText "۵,۰۰۰,۰۰۰"
+            - StaticText "تومانءءء"
+          - group "4 / 12"
+            - link "نگاتسکوپ عاج طب مدل Pg D" [ref=e182]
+              - image "نگاتسکوپ عاج طب مدل Pg D"
+            - link "نگاتسکوپ عاج طب مدل PG D" [ref=e249]
+            - StaticText "۱۳,۲۰۰,۰۰۰"
+            - StaticText "تومانءءء"
+          - group "5 / 12"
+            - link "روپوش سربی اطفال عاج طب با سرب لاستیک آلمانی سه لایه" [ref=e183]
+              - image "روپوش سربی اطفال عاج طب با سرب لاستیک آلمانی سه لایه"
+            - link "روپوش سربی اطفال عاج طب" [ref=e250]
+            - StaticText "۱۲,۰۰۰,۰۰۰"
+            - StaticText "تومانءءء"
+          - group "6 / 12"
+            - link "کلاه سربی عاج طب" [ref=e184]
+              - image "کلاه سربی عاج طب"
+            - link "کلاه سربی عاج طب" [ref=e251]
+            - StaticText "۵,۰۰۰,۰۰۰"
+            - StaticText "تومانءءء"
+          - group "7 / 12"
+            - link "اپکر کبالت" [ref=e185]
+              - image "اپکر کبالت"
+            - link "اپکر COBALT" [ref=e252]
+            - StaticText "۱,۳۵۰,۰۰۰"
+            - StaticText "تومانءءء"
+          - group "8 / 12"
+            - link "پیزوسرجری وودپیکر Surgic Touch" [ref=e186]
+              - image "پیزوسرجری وودپیکر Surgic Touch"
+            - link "پیزوسرجری وودپیکر Surgic Touch" [ref=e253]
+            - StaticText "۵۶۹,۹۰۰,۰۰۰"
+            - StaticText "تومانءءء"
+          - group "9 / 12"
+            - link "دیسک خورشیدی چند منظوره Toboom" [ref=e187]
+              - image "دیسک خورشیدی چند منظوره Toboom"
+            - link "دیسک خورشیدی چند منظوره TOBOOM" [ref=e254]
+            - StaticText "۱,۲۰۰,۰۰۰"
+            - StaticText "تومانءءء"
+          - group "10 / 12"
+            - link "نوار پرداخت استیل الماسه مرکز اره Microdont" [ref=e188]
+              - image "نوار پرداخت استیل الماسه مرکز اره Microdont"
+            - link "نوار پرداخت استیل الماسه مرکز اره Microdont" [ref=e255]
+            - StaticText "۱,۳۲۰,۰۰۰"
+            - StaticText "تومانءءء"
+          - group "11 / 12"
+            - link "نوار پرداخت استیل الماسه Microdont" [ref=e189]
+              - image "نوار پرداخت استیل الماسه Microdont"
+            - link "نوار پرداخت استیل الماسه Microdont" [ref=e256]
+            - StaticText "۹۹۰,۰۰۰"
+            - StaticText "تومانءءء"
+          - group "12 / 12"
+            - link "دستگاه آب مقطر ساز SD چهار لیتری با فیلتر کربنی" [ref=e190]
+              - image "دستگاه آب مقطر ساز SD چهار لیتری با فیلتر کربنی"
+            - link "دستگاه آب مقطر ساز SD بدنه ABS" [ref=e257]
+            - StaticText "تومانءءء"
+            - StaticText "۲۶,۹۰۰,۰۰۰"
+            - StaticText "۲۵,۸۲۴,۰۰۰"
+            - StaticText "تخفیف 5%"
+          - group "1 / 12"
+            - link "رادیوگرافی پرتابل Xpedent Evoray" [ref=e191]
+              - image "رادیوگرافی پرتابل Xpedent Evoray"
+            - StaticText "فقط 1 عدد مانده"
+            - link "رادیوگرافی پرتابل Xpedent" [ref=e258]
+            - StaticText "۱۷۴,۰۰۰,۰۰۰"
+            - StaticText "تومانءءء"
+          - group "2 / 12"
+            - link "مینی یونیت دنتوس مدل MS600E؛ یونیت دندانپزشکی پرتابل قابل حمل" [ref=e192]
+              - image "مینی یونیت دنتوس مدل MS600E؛ یونیت دندانپزشکی پرتابل قابل حمل"
+            - link "مینی یونیت دنتوس مدل MS600E" [ref=e259]
+            - StaticText "۱۴۸,۰۰۰,۰۰۰"
+            - StaticText "تومانءءء"
+          - group "3 / 12"
+            - link "گناد بند سربی عاج طب محافظ رادیوگرافی دندانپزشکی" [ref=e193]
+              - image "گناد بند سربی عاج طب محافظ رادیوگرافی دندانپزشکی"
+            - link "گناد بند سربی عاج طب" [ref=e260]
+            - StaticText "۵,۰۰۰,۰۰۰"
+            - StaticText "تومانءءء"
+          - group "4 / 12"
+            - link "نگاتسکوپ عاج طب مدل Pg D" [ref=e194]
+              - image "نگاتسکوپ عاج طب مدل Pg D"
+            - link "نگاتسکوپ عاج طب مدل PG D" [ref=e261]
+            - StaticText "۱۳,۲۰۰,۰۰۰"
+            - StaticText "تومانءءء"
+          - group "5 / 12"
+            - link "روپوش سربی اطفال عاج طب با سرب لاستیک آلمانی سه لایه" [ref=e195]
+              - image "روپوش سربی اطفال عاج طب با سرب لاستیک آلمانی سه لایه"
+            - link "روپوش سربی اطفال عاج طب" [ref=e262]
+            - StaticText "۱۲,۰۰۰,۰۰۰"
+            - StaticText "تومانءءء"
+          - group "6 / 12"
+            - link "کلاه سربی عاج طب" [ref=e196]
+              - image "کلاه سربی عاج طب"
+            - link "کلاه سربی عاج طب" [ref=e263]
+            - StaticText "۵,۰۰۰,۰۰۰"
+            - StaticText "تومانءءء"
+      - link "انواع فایل دستی و روتاری" [ref=e66]
+        - image "انواع فایل دستی و روتاری"
+      - generic
+        - heading "تجهیزات دندانپزشکی اقساطی" [level=2, ref=e94]
+        - link "مشاهده" [ref=e95]
+          - StaticText "مشاهده"
+      - generic
+        - generic
+          - group "4 / 9"
+            - link "یونیت وصال گستر 5400 اقساطی" [ref=e197]
+              - image "یونیت وصال گستر 5400 اقساطی"
+            - link "یونیت وصال گستر 5400 اقساطی" [ref=e264]
+            - generic
+              - StaticText "تعداد چک:"
+              - StaticText "7 چک"
+              - StaticText "قیمت کل:"
+              - StaticText "1,050,000,000"
+              - StaticText "تومانءءء"
+              - StaticText "پیش پرداخت:"
+              - StaticText "210,000,000"
+              - StaticText "تومانءءء"
+            - StaticText "اقساطی"
+          - group "5 / 9"
+            - link "یونیت وصال گستر فول آپشن 1200 اقساطی" [ref=e198]
+              - image "یونیت وصال گستر فول آپشن 1200 اقساطی"
+            - link "یونیت وصال گستر فول آپشن 1200 اقساطی" [ref=e265]
+            - generic
+              - StaticText "تعداد چک:"
+              - StaticText "6 چک"
+              - StaticText "قیمت کل:"
+              - StaticText "963,000,000"
+              - StaticText "تومانءءء"
+              - StaticText "پیش پرداخت:"
+              - StaticText "240,750,000"
+              - StaticText "تومانءءء"
+            - StaticText "اقساطی"
+          - group "6 / 9"
+            - link "یونیت وصال گستر فول آپشن 1400 اقساطی" [ref=e199]
+              - image "یونیت وصال گستر فول آپشن 1400 اقساطی"
+            - link "یونیت وصال گستر فول آپشن 1400 اقساطی" [ref=e266]
+            - generic
+              - StaticText "تعداد چک:"
+              - StaticText "6 چک"
+              - StaticText "قیمت کل:"
+              - StaticText "963,000,000"
+              - StaticText "تومانءءء"
+              - StaticText "پیش پرداخت:"
+              - StaticText "240,750,000"
+              - StaticText "تومانءءء"
+            - StaticText "اقساطی"
+          - group "7 / 9"
+            - link "یونیت صندلی V100 شلنگ از پایین اقساطی" [ref=e200]
+              - image "یونیت صندلی V100 شلنگ از پایین اقساطی"
+            - link "یونیت صندلی v100 شلنگ از پایین اقساطی" [ref=e267]
+            - generic
+              - StaticText "تعداد چک:"
+              - StaticText "5 چک"
+              - StaticText "قیمت کل:"
+              - StaticText "655,000,000"
+              - StaticText "تومانءءء"
+              - StaticText "پیش پرداخت:"
+              - StaticText "229,250,000"
+              - StaticText "تومانءءء"
+            - StaticText "اقساطی"
+          - group "8 / 9"
+            - link "ست توربین آنگل ایرموتور Apple Dental اقساطی" [ref=e201]
+              - image "ست توربین آنگل ایرموتور Apple Dental اقساطی"
+            - StaticText "فقط 5 عدد مانده"
+            - link "ست توربین، آنگل پوش باتن، ایرموتور Apple Dental اقساطی" [ref=e268]
+            - generic
+              - StaticText "تعداد چک:"
+              - StaticText "1 چک"
+              - StaticText "قیمت کل:"
+              - StaticText "20,700,000"
+              - StaticText "تومانءءء"
+              - StaticText "پیش پرداخت:"
+              - StaticText "10,350,000"
+              - StaticText "تومانءءء"
+            - StaticText "اقساطی"
+          - group "1 / 9"
+            - link "یونیت وصال گستر بیسیک 1400 اقساطی" [ref=e202]
+              - image "یونیت وصال گستر بیسیک 1400 اقساطی"
+            - link "یونیت وصال گستر بیسیک 1400 اقساطی" [ref=e269]
+            - generic
+              - StaticText "تعداد چک:"
+              - StaticText "6 چک"
+              - StaticText "قیمت کل:"
+              - StaticText "895,000,000"
+              - StaticText "تومانءءء"
+              - StaticText "پیش پرداخت:"
+              - StaticText "223,750,000"
+              - StaticText "تومانءءء"
+            - StaticText "اقساطی"
+          - group "2 / 9"
+            - link "یونیت وصال گستر بیسیک 1200 اقساطی" [ref=e203]
+              - image "یونیت وصال گستر بیسیک 1200 اقساطی"
+            - link "یونیت وصال گستر بیسیک 1200 اقساطی" [ref=e270]
+            - generic
+              - StaticText "تعداد چک:"
+              - StaticText "6 چک"
+              - StaticText "قیمت کل:"
+              - StaticText "895,000,000"
+              - StaticText "تومانءءء"
+              - StaticText "پیش پرداخت:"
+              - StaticText "223,750,000"
+              - StaticText "تومانءءء"
+            - StaticText "اقساطی"
+          - group "3 / 9"
+            - link "یونیت وصال گستر 5200 اقساطی" [ref=e204]
+              - image "یونیت وصال گستر 5200 اقساطی"
+            - link "یونیت وصال گستر 5200 اقساطی" [ref=e271]
+            - generic
+              - StaticText "تعداد چک:"
+              - StaticText "7 چک"
+              - StaticText "قیمت کل:"
+              - StaticText "1,050,000,000"
+              - StaticText "تومانءءء"
+              - StaticText "پیش پرداخت:"
+              - StaticText "210,000,000"
+              - StaticText "تومانءءء"
+            - StaticText "اقساطی"
+          - group "4 / 9"
+            - link "یونیت وصال گستر 5400 اقساطی" [ref=e205]
+              - image "یونیت وصال گستر 5400 اقساطی"
+            - link "یونیت وصال گستر 5400 اقساطی" [ref=e272]
+            - generic
+              - StaticText "تعداد چک:"
+              - StaticText "7 چک"
+              - StaticText "قیمت کل:"
+              - StaticText "1,050,000,000"
+              - StaticText "تومانءءء"
+              - StaticText "پیش پرداخت:"
+              - StaticText "210,000,000"
+              - StaticText "تومانءءء"
+            - StaticText "اقساطی"
+          - group "5 / 9"
+            - link "یونیت وصال گستر فول آپشن 1200 اقساطی" [ref=e206]
+              - image "یونیت وصال گستر فول آپشن 1200 اقساطی"
+            - link "یونیت وصال گستر فول آپشن 1200 اقساطی" [ref=e273]
+            - generic
+              - StaticText "تعداد چک:"
+              - StaticText "6 چک"
+              - StaticText "قیمت کل:"
+              - StaticText "963,000,000"
+              - StaticText "تومانءءء"
+              - StaticText "پیش پرداخت:"
+              - StaticText "240,750,000"
+              - StaticText "تومانءءء"
+            - StaticText "اقساطی"
+          - group "6 / 9"
+            - link "یونیت وصال گستر فول آپشن 1400 اقساطی" [ref=e207]
+              - image "یونیت وصال گستر فول آپشن 1400 اقساطی"
+            - link "یونیت وصال گستر فول آپشن 1400 اقساطی" [ref=e274]
+            - generic
+              - StaticText "تعداد چک:"
+              - StaticText "6 چک"
+              - StaticText "قیمت کل:"
+              - StaticText "963,000,000"
+              - StaticText "تومانءءء"
+              - StaticText "پیش پرداخت:"
+              - StaticText "240,750,000"
+              - StaticText "تومانءءء"
+            - StaticText "اقساطی"
+          - group "7 / 9"
+            - link "یونیت صندلی V100 شلنگ از پایین اقساطی" [ref=e208]
+              - image "یونیت صندلی V100 شلنگ از پایین اقساطی"
+            - link "یونیت صندلی v100 شلنگ از پایین اقساطی" [ref=e275]
+            - generic
+              - StaticText "تعداد چک:"
+              - StaticText "5 چک"
+              - StaticText "قیمت کل:"
+              - StaticText "655,000,000"
+              - StaticText "تومانءءء"
+              - StaticText "پیش پرداخت:"
+              - StaticText "229,250,000"
+              - StaticText "تومانءءء"
+            - StaticText "اقساطی"
+          - group "8 / 9"
+            - link "ست توربین آنگل ایرموتور Apple Dental اقساطی" [ref=e209]
+              - image "ست توربین آنگل ایرموتور Apple Dental اقساطی"
+            - StaticText "فقط 5 عدد مانده"
+            - link "ست توربین، آنگل پوش باتن، ایرموتور Apple Dental اقساطی" [ref=e276]
+            - generic
+              - StaticText "تعداد چک:"
+              - StaticText "1 چک"
+              - StaticText "قیمت کل:"
+              - StaticText "20,700,000"
+              - StaticText "تومانءءء"
+              - StaticText "پیش پرداخت:"
+              - StaticText "10,350,000"
+              - StaticText "تومانءءء"
+            - StaticText "اقساطی"
+          - group "1 / 9"
+            - link "یونیت وصال گستر بیسیک 1400 اقساطی" [ref=e210]
+              - image "یونیت وصال گستر بیسیک 1400 اقساطی"
+            - link "یونیت وصال گستر بیسیک 1400 اقساطی" [ref=e277]
+            - generic
+              - StaticText "تعداد چک:"
+              - StaticText "6 چک"
+              - StaticText "قیمت کل:"
+              - StaticText "895,000,000"
+              - StaticText "تومانءءء"
+              - StaticText "پیش پرداخت:"
+              - StaticText "223,750,000"
+              - StaticText "تومانءءء"
+            - StaticText "اقساطی"
+          - group "2 / 9"
+            - link "یونیت وصال گستر بیسیک 1200 اقساطی" [ref=e211]
+              - image "یونیت وصال گستر بیسیک 1200 اقساطی"
+            - link "یونیت وصال گستر بیسیک 1200 اقساطی" [ref=e278]
+            - generic
+              - StaticText "تعداد چک:"
+              - StaticText "6 چک"
+              - StaticText "قیمت کل:"
+              - StaticText "895,000,000"
+              - StaticText "تومانءءء"
+              - StaticText "پیش پرداخت:"
+              - StaticText "223,750,000"
+              - StaticText "تومانءءء"
+            - StaticText "اقساطی"
+          - group "3 / 9"
+            - link "یونیت وصال گستر 5200 اقساطی" [ref=e212]
+              - image "یونیت وصال گستر 5200 اقساطی"
+            - link "یونیت وصال گستر 5200 اقساطی" [ref=e279]
+            - generic
+              - StaticText "تعداد چک:"
+              - StaticText "7 چک"
+              - StaticText "قیمت کل:"
+              - StaticText "1,050,000,000"
+              - StaticText "تومانءءء"
+              - StaticText "پیش پرداخت:"
+              - StaticText "210,000,000"
+              - StaticText "تومانءءء"
+            - StaticText "اقساطی"
+          - group "4 / 9"
+            - link "یونیت وصال گستر 5400 اقساطی" [ref=e213]
+              - image "یونیت وصال گستر 5400 اقساطی"
+            - link "یونیت وصال گستر 5400 اقساطی" [ref=e280]
+            - generic
+              - StaticText "تعداد چک:"
+              - StaticText "7 چک"
+              - StaticText "قیمت کل:"
+              - StaticText "1,050,000,000"
+              - StaticText "تومانءءء"
+              - StaticText "پیش پرداخت:"
+              - StaticText "210,000,000"
+              - StaticText "تومانءءء"
+            - StaticText "اقساطی"
+          - group "5 / 9"
+            - link "یونیت وصال گستر فول آپشن 1200 اقساطی" [ref=e214]
+              - image "یونیت وصال گستر فول آپشن 1200 اقساطی"
+            - link "یونیت وصال گستر فول آپشن 1200 اقساطی" [ref=e281]
+            - generic
+              - StaticText "تعداد چک:"
+              - StaticText "6 چک"
+              - StaticText "قیمت کل:"
+              - StaticText "963,000,000"
+              - StaticText "تومانءءء"
+              - StaticText "پیش پرداخت:"
+              - StaticText "240,750,000"
+              - StaticText "تومانءءء"
+            - StaticText "اقساطی"
+          - group "6 / 9"
+            - link "یونیت وصال گستر فول آپشن 1400 اقساطی" [ref=e215]
+              - image "یونیت وصال گستر فول آپشن 1400 اقساطی"
+            - link "یونیت وصال گستر فول آپشن 1400 اقساطی" [ref=e282]
+            - generic
+              - StaticText "تعداد چک:"
+              - StaticText "6 چک"
+              - StaticText "قیمت کل:"
+              - StaticText "963,000,000"
+              - StaticText "تومانءءء"
+              - StaticText "پیش پرداخت:"
+              - StaticText "240,750,000"
+              - StaticText "تومانءءء"
+            - StaticText "اقساطی"
+      - link "مواد اندودانتیکس" [ref=e67]
+        - image "مواد اندودانتیکس"
+      - link "مدل آموزشی" [ref=e68]
+        - image "مدل آموزشی"
+      - link "Rvg" [ref=e69]
+        - image "Rvg"
+      - link "موتور ایمپلنت" [ref=e70]
+        - image "موتور ایمپلنت"
+      - link "اندوموتور ها" [ref=e71]
+        - image "اندوموتور ها"
+      - link "کامپوزیت" [ref=e72]
+        - image "کامپوزیت"
+      - link "آکودنت در شبکه اجتماعی" [ref=e96]
+      - generic
+        - region "Carousel" [ref=e97]
+          - generic
+            - group "2 / 14"
+              - generic
+                - image "X Logo"
+                - generic
+                  - StaticText "کاربر X (توییتر)"
+                  - generic
+                    - StaticText "جهارشنبه شب وسط شلوغى بلک فرایدى براى اولین بار از آکودنت خریدم کردم وامروز صبح بسته هام رسید."
+                    - LineBreak "\n"
+                    - StaticText "حقیقتا ایول کیف کردم"
+                    - LineBreak "\n"
+                    - StaticText "چه تجربه جذابى بود خرید از چنین آنلاین شاپى"
+            - group "3 / 14"
+              - generic
+                - image "X Logo"
+                - generic
+                  - StaticText "کاربر X (توییتر)"
+                  - generic
+                    - StaticText "تیم آکودنت اینقد با شخصیت و محترم هستن که اصن نمیدونم چی بگم"
+                    - LineBreak "\n"
+                    - StaticText "و واقعا اگه نبودن تجهیزاتی دانشکده به بهونه های مختلف وسیله درخواستیم رو نمیخرید."
+                    - LineBreak "\n"
+                    - StaticText "خلاصه که به قول دوستان مشتى هستید و پر طرفدار"
+            - group "4 / 14"
+              - generic
+                - image "X Logo"
+                - generic
+                  - StaticText "کاربر X (توییتر)"
+                  - StaticText "آکودنت و کوت نمیکنم و جایزه نمیخوام ولى واقعا ادم حسابین و کیف میکنم از خرید ازشون"
+            - group "5 / 14"
+              - generic
+                - image "X Logo"
+                - generic
+                  - StaticText "کاربر X (توییتر)"
+                  - StaticText "هربار از آکودنت خرید میکنم از یشتیبانى و سرعت ارسالش ذوق میکنم."
+        - generic
+          - button "رفتن به اسلاید 1" [ref=e101]
+          - button "رفتن به اسلاید 2" [ref=e102]
+          - button "رفتن به اسلاید 3" [ref=e103]
+          - button "رفتن به اسلاید 4" [ref=e104]
+          - button "رفتن به اسلاید 5" [ref=e105]
+          - button "رفتن به اسلاید 6" [ref=e106]
+          - button "رفتن به اسلاید 7" [ref=e107]
+          - button "رفتن به اسلاید 8" [ref=e108]
+          - button "رفتن به اسلاید 9" [ref=e109]
+          - button "رفتن به اسلاید 10" [ref=e110]
+          - button "رفتن به اسلاید 11" [ref=e111]
+      - link "برخی از فروشندگان فعال در آکودنت" [ref=e98]
+      - generic
+        - region "Carousel" [ref=e99]
+          - generic
+            - group "4 / 16"
+              - link "توربو دنت توربودنت" [ref=e143]
+                - image "توربو دنت"
+                - StaticText "توربودنت"
+            - group "5 / 16"
+              - link "راگا طب راگا طب" [ref=e144]
+                - image "راگا طب"
+                - StaticText "راگا طب"
+            - group "6 / 16"
+              - link "Farateb 1 فاراطب پیشرو" [ref=e145]
+                - image "Farateb 1"
+                - StaticText "فاراطب پیشرو"
+            - group "7 / 16"
+              - link "Nikdarman نیک درمان" [ref=e146]
+                - image "Nikdarman"
+                - StaticText "نیک درمان"
+            - group "8 / 16"
+              - link "Tejarat.diba تجارت دیبا پاسارگاد" [ref=e147]
+                - image "Tejarat.diba"
+                - StaticText "تجارت دیبا پاسارگاد"
+            - group "9 / 16"
+              - link "Dentonext دنتونکست" [ref=e148]
+                - image "Dentonext"
+                - StaticText "دنتونکست"
+        - generic
+          - button "رفتن به اسلاید 1" [ref=e112]
+          - button "رفتن به اسلاید 2" [ref=e113]
+          - button "رفتن به اسلاید 3" [ref=e114]
+          - button "رفتن به اسلاید 4" [ref=e115]
+          - button "رفتن به اسلاید 5" [ref=e116]
+  - contentinfo
+    - generic
+      - generic
+        - StaticText "راهنمای مشتریان"
+        - link "نحوه خرید و ثبت سفارش" [ref=e37]
+        - link "نحوه ارسال سفارش" [ref=e38]
+        - link "شیوههای پرداخت" [ref=e39]
+        - link "خرید اقساطی" [ref=e40]
+      - generic
+        - StaticText "خدمات مشتریان"
+        - link "وام خرید تجهیزات" [ref=e41]
+        - link "استرداد محصول" [ref=e42]
+        - link "پرسشهای متداول" [ref=e43]
+        - link "پیگیری مرسولات" [ref=e44]
+      - generic
+        - generic
+          - image "آکودنت، خرید از فروشگاه های مواد و تجهیزات دندانپزشکی"
+          - StaticText "با آکودنت"
+        - link "درباره ما" [ref=e45]
+        - link "تماس با ما" [ref=e46]
+        - link "قوانین و شرایط" [ref=e47]
+        - link "در آکودنت بفروشید" [ref=e48]
+      - generic
+        - generic
+          - image "آکودنت آکادمی | از یادگیری تا تدریس"
+          - link "آکودنت آکادمی" [ref=e73]
+        - link "وبینارهای دندانپزشکی" [ref=e49]
+        - link "ورکشاپهای دندانپزشکی" [ref=e50]
+        - link "آموزش رایگان دندانپزشکی" [ref=e51]
+        - link "پادکست های دندانپزشکی" [ref=e52]
+    - generic
+      - generic
+        - image
+        - generic
+          - generic
+            - link "021-92006434" [ref=e117]
+            - link "09366066434" [ref=e118]
+          - generic
+            - generic
+              - StaticText "شنبه تا چهارشنبه 9 - 16"
+            - generic
+              - StaticText "پنج شنبه 9 - 14"
+      - generic
+        - link [ref=e53]
+          - image
+        - link [ref=e54]
+          - image
+        - link [ref=e55]
+          - image
+        - link [ref=e56]
+          - image
+        - link [ref=e57]
+          - image
+    - link "نشان ضمانت ترب - آکودنت" [ref=e26]
+      - image "نشان ضمانت ترب - آکودنت"
+    - link "درگاه امن پرداخت اینترنتی زیبال" [ref=e27]
+      - image "درگاه امن پرداخت اینترنتی زیبال"
+    - link "دارای مجوز از اداره کل تجهیزات پزشکی کشور" [ref=e28]
+      - image "دارای مجوز از اداره کل تجهیزات پزشکی کشور"
+    - link "enamad" [ref=e29]
+      - image "enamad"
+    - image "logo-samandehi" [ref=e58] clickable [cursor:pointer, onclick]
+    - heading "آکودنت خرید از فروشگاه های مواد و تجهیزات دندانپزشکی" [level=1, ref=e25]
+      - link "آکودنت خرید از فروشگاه های مواد و تجهیزات دندانپزشکی" [ref=e30]
+    - generic
+      - paragraph
+        - StaticText "فروشگاه اینترنتی اکودنت از سال ۱۳۹۸ با عرضهٔ گستردهای از "
+        - strong
+          - StaticText "مواد و تجهیزات دندانپزشکی"
+        - StaticText "، در کنار تیمی متخصص (دندانپزشکان و مهندسین تجهیزات دندانپزشکی)، تلاش میکند تا تجربهای آسان ,مقرونبهصرفه و لذت بخش را برای شما فراهم آورد. "
+        - link "خرید اقساطی تجهیزات دندانپزشکی" [ref=e59]
+          - strong
+            - StaticText "خرید اقساطی"
+          - StaticText " "
+          - strong
+            - StaticText "تجهیزات دندانپزشکی"
+        - StaticText " نظیر "
+        - link "یونیت دندانپزشکی" [ref=e60]
+          - strong
+            - StaticText "یونیت دندانپزشکی"
+        - StaticText " و "
+        - link "اتوکلاو" [ref=e61]
+          - strong
+            - StaticText "اتوکلاو"
+        - StaticText "، تضمین "
+        - strong
+          - StaticText "اصالت کالا"
+        - StaticText "، ارسال سریع و پشتیبانی پس از فروش، تنوع بالای مواد و تجهیزات دندانپزشکی از جمله مزایای اصلی اکودنت هستند."
+      - paragraph
+        - StaticText "به دلیل اینکه آکودنت یک مارکت پلیس مواد و تجهیزات دندانپزشکی است و با فروشندگان محصولات دندانپزشکی در سطح ایران همکاری دارد شما میتوانید مجموعهای متنوع از تجهیزات زیر را با "
+        - strong
+          - StaticText "قیمت رقابتی"
+        - StaticText " تهیه کنید ازجمله :"
+      - list
+        - listitem [level=1]
+          - ListMarker "• "
+          - link "هندپیسهای دندانپزشکی" [ref=e74]
+            - strong
+              - StaticText "هندپیسهای دندانپزشکی"
+          - StaticText ": توربین، آنگل، ایرموتور و تجهیزات لابراتواری از برندهای COXO و NSK"
+        - listitem [level=1]
+          - ListMarker "• "
+          - link "اندودانتیکس" [ref=e75]
+            - strong
+              - StaticText "اندودانتیکس"
+          - StaticText ": "
+          - link "اندوموتور دندانپزشکی" [ref=e76]
+          - StaticText " مانند "
+          - strong
+            - link "اندوپیس" [ref=e100]
+          - StaticText "، "
+          - link "آپکس فایندر" [ref=e77]
+          - StaticText " و مواد عصبکشی برندهای Morita و Woodpecker"
+        - listitem [level=1]
+          - ListMarker "• "
+          - link "مواد و تجهیزات ترمیمی و زیبایی" [ref=e78]
+            - strong
+              - StaticText "مواد و تجهیزات ترمیمی و زیبایی"
+          - StaticText ": انواع "
+          - link "کامپوزیت" [ref=e79]
+          - StaticText "، آمالگام، لایت کیور و بلیچینگ از برندهای 3M، IPS و توکویاما"
+        - listitem [level=1]
+          - ListMarker "• "
+          - link "ابزار و دستگاه جراحی دندانپزشکی" [ref=e80]
+            - strong
+              - StaticText "ابزار و دستگاه جراحی دندانپزشکی"
+          - StaticText ": "
+          - link "موتور ایمپلنت دندانپزشکی" [ref=e81]
+          - StaticText "، ایمپلنتهای دندانپزشکی، فورسپس و نخ بخیه با تضمین کیفیت"
+        - listitem [level=1]
+          - ListMarker "• "
+          - link "تصویربرداری دهان و دندان" [ref=e82]
+            - strong
+              - StaticText "تصویربرداری دهان و دندان"
+          - StaticText ": "
+          - link "RVG" [ref=e83]
+          - StaticText "، OPG، فسفرپلیت و مواد ظهور و ثبوت برای بهبود دقت تشخیص"
+        - listitem [level=1]
+          - ListMarker "• "
+          - StaticText "یونیت دندانپزشکی: در انواع برندها از جمله "
+          - link "یونیت دنتوس" [ref=e84]
+          - StaticText ", فخرسینا, وصال گستر, زیگر, پارس دنتال و…"
+        - listitem [level=1]
+          - ListMarker "• "
+          - StaticText "لایتکیور دندانپزشکی: در انواع برند های ایتیس, وودپیکر, دنسپلی, کوکسو و… مناسب برای انواع درمانهای زیبایی دندانپزشکی"
+      - paragraph
+        - StaticText "همچنین در طول سال، رویدادهایی همچون "
+        - strong
+          - StaticText "بلک فرایدی آکودنت, "
+          - link "نمایشگاه انلاین تجهیزات دندانپزشکی" [ref=e85]
+          - StaticText " "
+        - StaticText "که سالیانه به صورت همزمان با اکسیدا برگزار میشود و جشنواره های "
+        - link "فروش ویژه" [ref=e62]
+        - StaticText " هفتگی یا روزانه برگزار میکنیم همچنین به دلیل اینکه آکودنت یک مارکت پلیس مواد و تجهیزات دندانپزشکی میباشد شما این امکان را دارید که از انواع برندهای دندانپزشکی و انواع مواد و تجهیزات را در یک سبد خرید سفارش بدهید و دریافت نمایید. برای کسب اطلاعات بیشتر دربارهٔ "
+        - strong
+          - StaticText "مشاوره تخصصی"
+        - StaticText " و سایر خدمات، با ما در تماس باشید و از مزایای "
+        - strong
+          - StaticText "خرید آنلاین تجهیزات دندانپزشکی"
+        - StaticText " از آکودنت بهرهمند شوید."
+      - link "مشاهده بیشتر" [ref=e63]
+        - StaticText "مشاهده بیشتر"
+        - image
+    - paragraph
+      - StaticText "استفاده از تمامی محتوای تولید شده توسط فروشگاه آکودنت، فقط برای مقاصد غیرتجاری و با ذکر منبع بلامانع است. کلیه حقوق این سایت محفوظ میباشد."
+    - image "Xfl3cs Logo2.png"
+- link "دکمه اسکرول به بالا" [ref=e1]
+  - StaticText ""
+- navigation "منوی اصلی" [ref=e2]
+  - list
+    - listitem [level=1]
+      - link "اندودانتیکس" [ref=e6]
+        - StaticText "اندودانتیکس"
+      - StaticText ""
+    - listitem [level=1]
+      - link "ترمیمی و زیبایی" [ref=e7]
+        - StaticText "ترمیمی و زیبایی"
+      - StaticText ""
+    - listitem [level=1]
+      - link "هندپیس ها" [ref=e8]
+        - StaticText "هندپیس ها"
+      - StaticText ""
+    - listitem [level=1]
+      - link "تجهیزات دندانپزشکی بزرگ" [ref=e9]
+        - StaticText "تجهیزات دندانپزشکی بزرگ"
+      - StaticText ""
+    - listitem [level=1]
+      - link "جراحی" [ref=e10]
+        - StaticText "جراحی"
+      - StaticText ""
+    - listitem [level=1]
+      - link "پریودنتیکس" [ref=e11]
+        - StaticText "پریودنتیکس"
+      - StaticText ""
+    - listitem [level=1]
+      - link "رادیولوژی" [ref=e12]
+        - StaticText "رادیولوژی"
+      - StaticText ""
+    - listitem [level=1]
+      - link "پروتز" [ref=e13]
+        - StaticText "پروتز"
+      - StaticText ""
+    - listitem [level=1]
+      - link "اطفال و ارتودنسی" [ref=e14]
+        - StaticText "اطفال و ارتودنسی"
+      - StaticText ""
+    - listitem [level=1]
+      - link "مواد و تجهیزات عمومی" [ref=e15]
+        - StaticText "مواد و تجهیزات عمومی"
+      - StaticText ""
+    - listitem [level=1]
+      - link "آموزش دندانپزشکی" [ref=e16]
+        - image
+        - StaticText "آموزش دندانپزشکی"
+    - listitem [level=1]
+      - link "زود مصرفها" [ref=e17]
+        - image
+        - StaticText "زود مصرفها"
+    - listitem [level=1]
+      - link "سفارش سریع" [ref=e18]
+        - image
+        - StaticText "سفارش سریع"
+    - listitem [level=1]
+      - link "فروش ویژه" [ref=e19]
+        - image
+        - StaticText "فروش ویژه"
+- generic
+- generic
+- StaticText "desktop"
+- StaticText "desktop"

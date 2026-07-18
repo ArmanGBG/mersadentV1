@@ -1,0 +1,619 @@
+     1→# Acodent.shop — Complete Structure Analysis Report
+     2→
+     3→**Site:** https://acodent.shop/  
+     4→**Type:** Dental supplies marketplace (مارکت پلیس دندانپزشکی)  
+     5→**Platform:** WordPress + WooCommerce + WoodMart theme (child theme: woodmart-child)  
+     6→**RTL:** Yes (Persian/Farsi)  
+     7→**CMS Generator:** performant-translations 1.2.0  
+     8→**Custom Plugin:** acodent-core  
+     9→
+    10→---
+    11→
+    12→## 1. CATEGORY STRUCTURE (Full Tree)
+    13→
+    14→The site uses **3-level hierarchical categories** under `/product-category/`.
+    15→
+    16→### Level 1 → Level 2 (Sub-groups) → Level 3 (Leaf Categories)
+    17→
+    18→#### 1. اندودانتیکس (Endodontics)
+    19→- **URL:** `/product-category/endodontics/`
+    20→  - **دستگاه (Devices)** → `/endodontics/endodontics-devices/`
+    21→    - اندوموتور (Endomotor) → `/endodontics/endodontics-devices/endomotor/`
+    22→    - آپکس فایندر (Apex Finder) → `/endodontics/endodontics-devices/apex-finder/`
+    23→    - آبچوراتور (Obturator) → `/endodontics/endodontics-devices/obturator/`
+    24→    - ایریگیشن (Irrigation) → `/restorative-beauty/restorative-materials/irrigation/` *(cross-categorized)*
+    25→    - گوتاکاتر (Gutta Cutter) → `/endodontics/endodontics-devices/gutta-cutter-and-obturation/`
+    26→    - آنگل روتاری (Rotary Angle) → `/general-tools-and-equipment/handpieces/rotary-angle/` *(cross-categorized)*
+    27→    - اندولیفت (Endolift) → `/general-tools-and-equipment/handpieces/endolift/` *(cross-categorized)*
+    28→  - **ابزار (Tools)** → `/endodontics/endodontics-tools/`
+    29→    - فایل روتاری (Rotary File) → `/endodontics/endodontics-tools/rotary-endodontic-file/`
+    30→    - فایل دستی (Hand File) → `/endodontics/endodontics-tools/endodontic-file/`
+    31→    - سرسوزن شست و شو (Irrigation Needle) → `/endodontics/irrigation-needle/`
+    32→    - اسپریدر و پلاگر (Spreaders & Pluggers) → `/endodontics/endodontics-tools/spreaders-and-pluggers/`
+    33→    - خارج سازی فایل (Broken File Removal) → `/endodontics/endodontics-tools/broken-file-removal/`
+    34→    - گیتس و پیزو (Gates Glidden & Peeso) → `/endodontics/endodontics-tools/gates-glidden-and-peeso-reamer/`
+    35→    - اندومتر و استندفایل (Endometer & File Holder) → `/endodontics/endodontics-tools/endodontic-file-holder-and-endometr/`
+    36→  - **مواد (Materials)** → `/endodontics/endodontics-materials/`
+    37→    - سیلر (Sealer) → `/endodontics/endodontics-materials/sealer/`
+    38→    - MTA → `/endodontics/endodontics-materials/mta/`
+    39→    - گوتاپرکا (Gutta Percha) → `/endodontics/endodontics-devices/gutta-percha/`
+    40→    - کن‌کاغذی (Paper Point) → `/endodontics/endodontics-materials/gutta-percha-and-paper-point/`
+    41→    - زینک اکساید (Zinc Oxide) → `/endodontics/endodontics-materials/zinc-oxide/`
+    42→    - کلروفرم (Chloroform) → `/endodontics/endodontics-materials/chloroform-and-bandage/`
+    43→    - کلسیم هیدروکساید (Calcium Hydroxide) → `/endodontics/endodontics-materials/calcium-hydroxide/`
+    44→    - اوژنول (Eugenol) → `/endodontics/endodontics-materials/sealer-and-eugenol/`
+    45→    - لوبریکانت و شست و شو کانال (Lubricant & Channel Wash) → `/endodontics/endodontics-materials/lubricant-and-channel-wash/`
+    46→  - **رابردم و متعلقات (Rubber Dam)** → `/endodontics/rubberdam/`
+    47→    - ست رابردم → `/endodontics/rubberdam/rubber-dam-set/`
+    48→    - لاستیک رابردم → `/endodontics/rubberdam/rubberrdam/`
+    49→    - کلمپ رابردم → `/endodontics/rubberdam/clamp-ruberdam/`
+    50→    - فورسپس رابردم → `/endodontics/rubberdam/rubber-dam-forceps/`
+    51→    - فریم و الگو → `/endodontics/rubberdam/rubber-dam-frame/`
+    52→
+    53→#### 2. ترمیمی و زیبایی (Restorative & Beauty)
+    54→- **URL:** `/product-category/restorative-beauty/`
+    55→  - **مواد (Materials)** → `/restorative-beauty/restorative-materials/`
+    56→    - آمالگام (Amalgam) → `/restorative-beauty/restorative-materials/amalgam/`
+    57→    - کامپوزیت (Composite) → `/restorative-beauty/restorative-materials/composite/`
+    58→    - بلیچینگ (Bleaching) → `/restorative-beauty/restorative-materials/bleaching/`
+    59→    - باندینگ (Bonding) → `/endodontics/endodontics-materials/bonding/` *(cross-categorized)*
+    60→    - اسید اچ (Acid Etching) → `/restorative-beauty/restorative-materials/bonding-and-acid-etching/`
+    61→    - بیس و لاینر (Base & Liner) → `/restorative-beauty/restorative-materials/base-and-liner/`
+    62→    - نشانگر پوسیدگی (Caries Detector) → `/restorative-beauty/restorative-materials/caries-detector/`
+    63→  - **ابزار (Tools)** → `/restorative-beauty/restorative-tools/`
+    64→    - ترمیم آمالگام → `/restorative-beauty/restorative-tools/amalgam-restortion-instrumrent/`
+    65→    - قلم کامپوزیت (Composite Pen) → `/restorative-beauty/restorative-tools/composite-pen/`
+    66→    - نوار و ماتریکس (Matrix Band) → `/matrix/`
+    67→    - امالگام‌کریر (Amalgam Carrier) → `/amalgam-carrier/`
+    68→    - پین (Pin) → `/restorative-beauty/restorative-tools/pin/`
+    69→    - گوده → `/restorative-beauty/restorative-tools/amalgam-carrier-and-pin/`
+    70→    - وج (Wedge) → `/endodontics/endodontics-devices/wedge/` *(cross-categorized)*
+    71→  - **دستگاه (Devices)** → `/restorative-beauty/restorative-and-beauty-devices/`
+    72→    - لایت کیور (Light Cure) → `/restorative-beauty/restorative-and-beauty-devices/light-cure-and-light-meter/`
+    73→    - آمالگاماتور (Amalgamator) → `/restorative-beauty/restorative-and-beauty-devices/amalgamator/`
+    74→    - دستگاه بلیچینگ → `/restorative-beauty/restorative-and-beauty-devices/bleaching-machine/`
+    75→    - کامپوزیت‌وارمر و لایت‌متر → URL-encoded Persian slug
+    76→
+    77→#### 3. هندپیس‌ها (Handpieces)
+    78→- **URL:** `/product-category/handpieces/`
+    79→  - **توربین (Turbine)** → `/general-tools-and-equipment/handpieces/turbine/`
+    80→    - توربین دوسوراخه (2-Hole) → `/two-hole-turbine/`
+    81→    - توربین چهارسوراخه (4-Hole) → `/four-hole-turbine/`
+    82→    - توربین نوری (Optical) → `/optical-turbine/`
+    83→    - توربین جراحی (Surgical) → `/surgical-turbine/`
+    84→  - **آنگل (Angle)** → `/general-tools-and-equipment/handpieces/angle/`
+    85→    - آنگل ناخنکی (Nail) → `/general-tools-and-equipment/handpieces/nail-angle/`
+    86→    - آنگل پوش باتن (Push Button) → `/general-tools-and-equipment/handpieces/push-button-angle/`
+    87→    - آنگل ایمپلنت → `/general-tools-and-equipment/handpieces/angle-implant/`
+    88→    - آنگل روتاری (Rotary) → `/general-tools-and-equipment/handpieces/rotary-angle/`
+    89→    - اندولیفت → `/general-tools-and-equipment/handpieces/endolift/`
+    90→  - **ایرموتور (Airmotor)** → `/handpieces/handpiece-and-airmotor/`
+    91→    - ایرموتور دو سوراخه → `/general-tools-and-equipment/handpieces/handpiece-and-airmotor/two-holes-air-motor/`
+    92→    - ایرموتور چهارسوراخه → `/general-tools-and-equipment/handpieces/handpiece-and-airmotor/four-hole-air-motor/`
+    93→  - **هندپیس جراحی (Surgical Handpiece)** → `/general-tools-and-equipment/handpieces/handpiece/`
+    94→
+    95→#### 4. تجهیزات دندانپزشکی بزرگ (Large Dental Equipment)
+    96→- **URL:** `/product-category/large-dental-equipment/`
+    97→  - **یونیت دندانپزشکی (Dental Units)** → `/large-dental-equipment/units-and-chairs/`
+    98→    - دنتوس (Dentus) → `/large-dental-equipment/units-and-chairs/dentus-unit/`
+    99→    - فخرسینا (Fakhrsina) → `/large-dental-equipment/units-and-chairs/fakhrsina-unit/`
+   100→    - زیگر (Siger) → `/large-dental-equipment/units-and-chairs/siger-unit/`
+   101→    - پارس دنتال (Pars Dental) → `/large-dental-equipment/units-and-chairs/parsdental-unit/`
+   102→    - وصال گستر (Vesal Gostar) → `/large-dental-equipment/units-and-chairs/vesal-gostar-unit/`
+   103→    - پارس طب (Pars Teb) → `/large-dental-equipment/units-and-chairs/pars-teb-unit/`
+   104→    - اکباتان (Ekbatan) → `/large-dental-equipment/units-and-chairs/ekbatan_unit/`
+   105→    - کارن (Karen) → `/large-dental-equipment/units-and-chairs/karen_unit/`
+   106→    - زیمر (Zemer) → `/large-dental-equipment/units-and-chairs/zemer-unit/`
+   107→    - شیک طب (Shikteb) → `/large-dental-equipment/units-and-chairs/shikteb-unit/`
+   108→  - **تجهیزات استریل‌کننده (Sterilizing Equipment)** → `/large-dental-equipment/sterilizing-equipment/`
+   109→    - اتوکلاو (Autoclave) → `/large-dental-equipment/sterilizing-equipment/autoclave/`
+   110→    - اولتراسونیک کلینر و پک اتوکلاو → `/large-dental-equipment/sterilizing-equipment/ultrasonic-cleaner-and-autoclave-pack/`
+   111→  - **سرویتور و روتور (Servitor & Rotor)** → `/large-dental-equipment/servitors-and-rotors/`
+   112→    - سرویتور → `/large-dental-equipment/servitors-and-rotors/servitor/`
+   113→    - روتور → `/large-dental-equipment/servitors-and-rotors/rotor/`
+   114→  - **کمپرسور (Compressor)** → `/large-dental-equipment/units-and-chairs/suction-and-compressor/`
+   115→  - **ساکشن (Suction)** → `/large-dental-equipment/servitors-and-rotors/suction/`
+   116→  - **تابوره (Tabouret)** → `/large-dental-equipment/tabouret/`
+   117→
+   118→#### 5. جراحی (Surgery)
+   119→- **URL:** `/product-category/surgery/`
+   120→  - **ابزار (Instruments)** → `/surgery-and-periodontics/surgical-materials-and-equipment/surgical-instruments/`
+   121→    - تزریق بیحسی (Anesthetic Injection) → `/surgery-and-periodontics/surgical-materials-and-equipment/surgical-instruments/anesthetic-injection/`
+   122→    - ظروف (Trays) → `/surgery/surgical-trays/`
+   123→    - رترکتور (Retractor) → `/surgery/surgical-instruments/retractor/`
+   124→    - بیستوری (Scalpel) → `/surgery/surgical-instruments/surgical-scalpel/`
+   125→    - قیچی و پنس (Scissors & Tweezers) → `/surgery/surgical-instruments/surgical-scissors-and-tweezers/`
+   126→    - هموستات و سوزنگیر (Hemostat & Needle Holder) → `/surgery/surgical-instruments/hemostat-and-needle-holder/`
+   127→    - سایر ابزار جراحی → `/surgery-and-periodontics/surgical-materials-and-equipment/surgical-instruments/other-surgical-instruments/`
+   128→  - **فورسپس (Forceps)** → `/surgery-and-periodontics/surgical-materials-and-equipment/surgical-instruments/forceps/`
+   129→    - قدامی (Anterior) → `/surgery/forceps/anterior-forceps/`
+   130→    - پرمولر (Premolar) → `/surgery/forceps/premolar-forceps/`
+   131→    - مولر و عقل (Molar & Wisdom) → `/surgery/forceps/molar-forceps/`
+   132→    - ریشه‌کش (Root Tip) → `/surgery/surgical-instruments/forceps/root-tip-forceps/`
+   133→    - کاهورن (Cowhorn) → `/surgery/forceps/cowhorn-forceps/`
+   134→    - فورسپس اطفال (Pediatric) → `/surgery/forceps/pediatric-forceps/`
+   135→    - ست فورسپس (Forceps Set) → `/surgery/forceps/forceps-set/`
+   136→  - **الواتور (Elevator)** → `/surgery-and-periodontics/surgical-materials-and-equipment/surgical-instruments/elevator/`
+   137→    - مستقیم (Straight) → `/surgery/elevator/straight-elevator/`
+   138→    - کرایر (Cryer) → `/surgery/elevator/cryer-elevator/`
+   139→    - کوپلن (Coupland) → `/surgery/elevator/coupland-elevator/`
+   140→    - سایر الواتورها (Other) → `/surgery/elevator/other-elevators/`
+   141→    - ست الواتور (Set) → `/surgery/elevator/elevator-set/`
+   142→  - **دستگاه (Devices)** → `/surgery-and-periodontics/surgery/surgical-devices/`
+   143→    - موتور ایمپلنت (Implant Motor) → `/surgery-and-periodontics/surgery/surgical-devices/implant-motor/`
+   144→    - آنگل ایمپلنت → `/general-tools-and-equipment/handpieces/angle-implant/` *(cross-categorized)*
+   145→    - پیزو و الکتروسرجری (Piezo & Electrosurgery) → `/surgery/surgical-devices/piezosurgery-and-electrosurgery/`
+   146→    - میکروموتور جراحی → `/surgery/surgical-devices/surgical-micromotor/`
+   147→  - **ایمپلنت و متعلقات (Implants)** → `/surgery/implants-and-appurtenant/`
+   148→  - **مواد جراحی (Surgical Materials)** → `/surgery-and-periodontics/surgery/surgical-materials/`
+   149→
+   150→#### 6. پریودنتیکس (Periodontics)
+   151→- **URL:** `/product-category/periodontics/`
+   152→  - **دستگاه (Devices)** → `/surgery-and-periodontics/periodontics/cavitron-and-scaler/`
+   153→    - دستگاه جرمگیری (Ultrasonic Scaler) → `/periodontics/cavitron-and-scaler/ultrasonic-scaler/`
+   154→    - ایرفلو و لیزر (Airflow & Laser) → `/periodontics/cavitron-and-scaler/airflow-and-laser/`
+   155→  - **ابزار (Tools)** → `/surgery-and-periodontics/periodontics/periodontics-tools/`
+   156→    - سینوس‌لیفت (Sinus Lift) → `/periodontics/periodontics-tools/sinus-lift/`
+   157→    - پروب (Probe) → `/periodontics/periodontics-tools/periodontal-probe/`
+   158→  - **مواد (Materials)** → `/surgery-and-periodontics/periodontics/periodontics-tools-and-materials/scaling-materials/`
+   159→    - انعقاد خون (Blood Coagulation) → `/periodontics/scaling-materials/blood-coagulation/`
+   160→    - خمیر جرمگیری (Prophylaxis Paste) → `/periodontics/scaling-materials/prophylaxis-paste/`
+   161→
+   162→#### 7. رادیولوژی (Radiology / Oral Imaging)
+   163→- **URL:** `/product-category/oral-imaging/`
+   164→  - **دستگاه (Devices)** → `/oral-imaging/radiography-device/`
+   165→    - RVG → `/oral-imaging/radiography-device/rvg/`
+   166→    - فسفرپلیت (PSP) → `/oral-imaging/radiography-device/psp/`
+   167→    - رادیوگرافی و OPG → `/oral-imaging/radiography-device/radiography-and-opg/`
+   168→    - نگاتوسکوپ (Negatoscope) → `/oral-imaging/radiography-device/darkroom-and-negatoscope/`
+   169→    - تاریکخانه (Darkroom) → `/oral-imaging/radiography-device/darkroom/`
+   170→  - **ابزار و مواد (Instruments & Materials)** → `/oral-imaging/instruments-and-materials/`
+   171→    - گیره، هولدر و کاور → `/oral-imaging/instruments-and-materials/clips-holders-and-film-covers/`
+   172→    - ظهور و ثبوت و گرافی → `/oral-imaging/instruments-and-materials/emergence-proof-and-graphic-materials/`
+   173→    - روپوش و پاراوان سربی (Lead Robe & Screen) → `/oral-imaging/instruments-and-materials/lead-robe-and-screen/`
+   174→
+   175→#### 8. پروتز (Prosthesis)
+   176→- **URL:** `/product-category/prosthesis/`
+   177→  - **مواد (Materials)** → `/prosthetic-and-pediatric-and-orthodontic/prosthesis/prosthetic-materials/`
+   178→    - مواد قالبگیری (Molding Materials) → `/prosthetic-and-pediatric-and-orthodontic/prosthesis/prosthetic-materials/molding-materials/`
+   179→    - اسید‌اچ پرسلن (Porcelain Etching Acid) → `/prosthesis/prosthetic-materials/porcelain-etching-acid/`
+   180→    - سمان (Cement) → `/prosthesis/prosthetic-materials/cement/`
+   181→    - آلژینات (Alginate) → `/prosthetic-and-pediatric-and-orthodontic/prosthesis/prosthetic-materials/alginate/`
+   182→    - موم (Wax) → `/prosthetic-and-pediatric-and-orthodontic/prosthesis/prosthetic-materials/wax/`
+   183→  - **ابزار (Tools)** → `/prosthetic-and-pediatric-and-orthodontic/prosthesis/tools/`
+   184→    - ابزار فلزی (Metal Instruments) → `/prosthesis/tools/prosthodontic-metal-instruments/`
+   185→    - نخ زیرلثه (Gingival Retraction Cord) → `/prosthesis/tools/gingival-retraction-cord/`
+   186→    - لابراتواری (Laboratory) → `/prosthesis/tools/laboratory/`
+   187→    - تری (Tray) → `/prosthesis/tools/tray/`
+   188→  - **دستگاه (Devices)** → `/prosthetic-and-pediatric-and-orthodontic/prosthesis/prosthetic-tools-and-devices/`
+   189→    - سندبلاستر (Sandblaster) → `/prosthesis/prosthetic-tools-and-devices/dental-sandblaster/`
+   190→    - ایرفلو (Airflow) → `/periodontics/cavitron-and-scaler/airflow-and-laser/` *(cross-categorized)*
+   191→    - میکروموتور (Micromotor) → `/prosthesis/prosthetic-tools-and-devices/dental-micromotor/`
+   192→
+   193→#### 9. اطفال و ارتودنسی (Pediatric & Orthodontic)
+   194→- **URL:** `/product-category/prosthetic-and-pediatric-and-orthodontic/`
+   195→  - **اطفال (Pediatric)** → `/prosthetic-and-pediatric-and-orthodontic/pediatric-dentistry/`
+   196→    - مواد (Materials) → `/prosthetic-and-pediatric-and-orthodontic/pediatric-dentistry/pediatric-dental-materials/`
+   197→    - ابزار و تجهیزات (Tools) → `/prosthetic-and-pediatric-and-orthodontic/pediatric-dentistry/pediatric-dental-tools/`
+   198→  - **ارتودنسی (Orthodontic)** → `/prosthetic-and-pediatric-and-orthodontic/orthodontic/`
+   199→    - پلایر (Plier) → `/prosthetic-and-pediatric-and-orthodontic/orthodontic/orthodontic-plier/`
+   200→    - کاتر (Cutter) → `/prosthetic-and-pediatric-and-orthodontic/orthodontic/orthodontic-cutter/`
+   201→    - براکت و وایر (Bracket & Wires) → `/prosthetic-and-pediatric-and-orthodontic/orthodontic/orthodontic-bracket-and-wires/`
+   202→    - سایر ابزار و مواد → `/prosthetic-and-pediatric-and-orthodontic/orthodontic/orthodontic-tools-and-materials/`
+   203→
+   204→#### 10. مواد و تجهیزات عمومی (General Tools & Equipment)
+   205→- **URL:** `/product-category/general-tools-and-equipment/`
+   206→  - **کتاب و مدل آموزشی (Books & Training Models)** → `/general-tools-and-equipment/training-models/`
+   207→    - دنتیک (Dentic) → `/general-tools-and-equipment/training-models/dentic/`
+   208→    - کست (Cast) → `/general-tools-and-equipment/training-models/dental-cast/`
+   209→    - کتاب (Books) → `/general-tools-and-equipment/training-models/dental-books/`
+   210→    - بلوک اندو (Endo Block) → `/general-tools-and-equipment/training-models/endodontic-block/`
+   211→    - هدفانتوم و کیت بخیه (Typodont & Suture Kit) → `/general-tools-and-equipment/training-models/typodont-and-suture-kit/`
+   212→    - گچ و موم مورفولوژی → `/general-tools-and-equipment/training-models/morphology-wax-and-dental-plaster/`
+   213→  - **ابزار (Tools)** → `/general-tools-and-equipment/general-tools/`
+   214→    - وسایل معاینه (Checkup Equipment) → `/general-tools-and-equipment/general-tools/checkup-equipment/`
+   215→    - ظروف دندانپزشکی (Dental Containers) → `/general-tools-and-equipment/general-tools/dental-containers/`
+   216→    - دهان‌بازکن و فتوگرافی → `/oral-imaging/radiography-device/mouthpiece-and-photo-mirror/` *(cross-categorized)*
+   217→    - مولت و دیسک (Mullet & Disc) → `/general-tools-and-equipment/general-tools/milling-mulet-and-disc/`
+   218→    - ماسک و دستکش (Masks & Gloves) → `/general-tools-and-equipment/general-materials/masks-and-gloves/`
+   219→    - شیلد و گان (Face Shield & Gun) → `/general-tools-and-equipment/general-tools/face-shield-and-gun/`
+   220→    - سرسوزن و بخیه (Needle & Stitches) → `/general-tools-and-equipment/general-materials/needle-and-stitches/`
+   221→  - **مواد (Materials)** → `/general-tools-and-equipment/general-materials/`
+   222→    - یکبارمصرف (Disposable) → `/general-tools-and-equipment/general-materials-and-disposable-items/`
+   223→    - ضدعفونی‌کننده (Disinfectant) → `/general-tools-and-equipment/general-materials/disinfectant-materials-and-equipment/`
+   224→    - بیحسی (Anesthesia) → (no dedicated URL)
+   225→  - **لوپ و میکروسکوپ (Loupes & Microscope)** → `/general-tools-and-equipment/loop-and-microscope/`
+   226→  - **اکسسوری (Accessories)** → `/general-tools-and-equipment/accessory/`
+   227→
+   228→### Special Pages (Non-category)
+   229→- فروش ویژه (Special Sale): `/special-sale/`
+   230→- اقساطی (Installment): `/instalment-payments/`
+   231→- زود مصرف‌ها (Fast Consumption Tag): `/product-tag/fast-consumption/`
+   232→- سفارش سریع (Quick Order): `/shop/quick-order`
+   233→- وام خرید تجهیزات (Equipment Loan): Persian slug page
+   234→- خرید کارپول (Group Buy): `/special-products/`
+   235→- آموزش دندانپزشکی (Dental Education): `acodent.academy` (external subdomain)
+   236→
+   237→---
+   238→
+   239→## 2. PRODUCT PAGE STRUCTURE
+   240→
+   241→### URL Pattern
+   242→```
+   243→/product/{persian-slug}/
+   244→```
+   245→Examples:
+   246→- `/product/woodpecker-wireless-rotary-motor/` (English slug for imported products)
+   247→- `/product/اتوکلاو-30-لیتری-پارس-مدل-pico-cubic/` (Persian URL-encoded slug)
+   248→
+   249→### Product Page Layout
+   250→1. **Breadcrumb** — `خانه > {Parent Category} > {Subcategory} > {Product Name}`
+   251→2. **Image Gallery** — Carousel with zoom capability (1+ images)
+   252→3. **Product Title** (`<h1>`)
+   253→4. **Brand Link** — Clickable brand name
+   254→5. **Key Features** — Quick feature bullets (partial list + "مشاهده همه ویژگی ها")
+   255→6. **Variation Selector** — `<select>` dropdown for product variants (e.g., "با پرینتر" / "بدون پرینتر")
+   256→7. **Quantity Input** — +/- buttons + spinbutton
+   257→8. **Add to Cart Button**
+   258→9. **Payment Toggle** — "نقدی" (Cash) / "اقساطی" (Installment) tabs
+   259→10. **Guarantee Badge** — "گارانتی اصالت و سلامت فیزیکی کالا"
+   260→11. **Free Consultation Link** — "دریافت مشاوره رایگان"
+   261→12. **Tabbed Content** — "خصوصیات" (Specs) / "توضیحات" (Description) / "نظرات" (Reviews)
+   262→13. **User Reviews Section** — "تجربه خریداران" (Buyer Experience)
+   263→14. **Q&A Section** — "پرسش و پاسخ محصول" (Product Q&A) with statistics
+   264→
+   265→### Product Card (Listing) Structure
+   266→```html
+   267→<div class="my-product-card jet-wp-template-card">
+   268→  <div class="my-product-media">
+   269→    <img class="my-product-image" alt="{Product Name}" loading="lazy">
+   270→    <span class="my-product-low-stock">فقط {N} عدد مانده</span>  <!-- if low stock -->
+   271→  </div>
+   272→  <div class="my-product-body">
+   273→    <h3 class="my-product-title">{Product Name}</h3>
+   274→    <div class="jwp-class-container"><!-- classification tags --></div>
+   275→    <div class="my-product-bottom">
+   276→      <span class="my-product-discount">{X}%</span>  <!-- if discounted -->
+   277→      <div class="my-product-price">
+   278→        <div class="spmv-product-price" data-id="{ID}">
+   279→          <div class="spmv-toman">تومان</div>
+   280→          <div class="spmv-price-col">
+   281→            <span class="old-price">{strikethrough price}</span>  <!-- if discounted -->
+   282→            <span class="current-price">{price}</span>
+   283→          </div>
+   284→        </div>
+   285→      </div>
+   286→    </div>
+   287→  </div>
+   288→</div>
+   289→```
+   290→
+   291→---
+   292→
+   293→## 3. SEO TAGS PATTERNS
+   294→
+   295→### Homepage
+   296→| Tag | Value |
+   297→|-----|-------|
+   298→| `<title>` | `آکودنت – بازارگاه خرید آنلاین مواد و تجهیزات دندانپزشکی` |
+   299→| `meta description` | `آکودنت؛ بازارگاه خرید آنلاین مواد و تجهیزات دندانپزشکی با شرایط اقساطی . ارسال فوری ، ضمانت اصالت کالا و پشتیبانی تخصصی برای دندانپزشکان و دانشجویان دندانپزشکی` |
+   300→| `meta keywords` | `مواد و تجهیزات دندانپزشکی,خرید تجهیزات دندانپزشکی,آکودنت,بهترین فروشگاه تجهیزات دندانپزشکی,فروشگاه دندانپزشکی` |
+   301→| `meta robots` | `follow, index, max-snippet:-1, max-video-preview:-1, max-image-preview:large` |
+   302→| `og:locale` | `fa_IR` |
+   303→| `og:type` | `website` |
+   304→| `og:title` | `آکودنت` |
+   305→| `og:site_name` | `بازارگاه (مارکت پلیس) آکودنت` |
+   306→| `og:updated_time` | ISO 8601 with +03:30 timezone |
+   307→| `og:image` | 250x250 PNG logo |
+   308→| `og:image:alt` | `آکودنت، خرید از فروشگاه های مواد و تجهیزات دندانپزشکی` |
+   309→| `twitter:card` | `summary_large_image` |
+   310→| `twitter:site` | `@https://twitter.com/aco_dent` |
+   311→| `twitter:creator` | `@https://twitter.com/aco_dent` |
+   312→| `theme-color` | `rgb(70, 107, 29)` (purple) |
+   313→| `google-site-verification` | Present |
+   314→
+   315→### Product Page
+   316→| Tag | Pattern |
+   317→|-----|---------|
+   318→| `<title>` | `بررسی و خرید {Product Name}` |
+   319→| `meta description` | `{Product Name} + brief SEO description}` |
+   320→| `meta keywords` | `{Product Name}` (just the name) |
+   321→| `meta robots` | `follow, noindex` *(NOTE: product pages are set to noindex!)* |
+   322→| `og:type` | `product` |
+   323→| `og:title` | `بررسی و خرید {Product Name}` |
+   324→| `og:image` | 2000x2000 JPEG product image |
+   325→| `product:brand` | Brand name in Persian |
+   326→| `product:availability` | `instock` |
+   327→
+   328→### Category Page
+   329→| Tag | Pattern |
+   330→|-----|---------|
+   331→| `<title>` | `خرید انواع {category name} با گارانتی و ارسال رایگان` |
+   332→| `meta description` | `خرید و مقایسه انواع {category} ...` |
+   333→| `meta keywords` | `{category name}` |
+   334→| `og:type` | `article` |
+   335→
+   336→### Schema.org Markup
+   337→
+   338→**Homepage:**
+   339→```json
+   340→{
+   341→  "@context": "https://schema.org",
+   342→  "@graph": [
+   343→    {"@type": "SiteNavigationElement", "name": "فروش ویژه", "url": "..."},
+   344→    {"@type": "SiteNavigationElement", "name": "پشتیبانی", "url": "whatsapp://..."}
+   345→  ]
+   346→}
+   347→```
+   348→
+   349→**Product Page (rich):**
+   350→```json
+   351→{
+   352→  "@type": "Product",
+   353→  "@id": "https://acodent.shop/product/{slug}/",
+   354→  "name": "{Product Name}",
+   355→  "sku": "{SKU}",
+   356→  "mpn": "{Brand}-{SKU}",
+   357→  "image": {"@type": "ImageObject", "url": "...", "width": 2000, "height": 2000},
+   358→  "description": "...",
+   359→  "brand": {"@type": "Brand", "name": "{Brand}"},
+   360→  "offers": [
+   361→    {
+   362→      "@type": "Offer",
+   363→      "priceCurrency": "IRR",
+   364→      "price": "{price in Rials}",
+   365→      "priceValidUntil": "{future date}",
+   366→      "availability": "https://schema.org/InStock",
+   367→      "itemCondition": "https://schema.org/NewCondition",
+   368→      "seller": {"@type": "Organization", "name": "{Seller Name}", "identifier": {ID}},
+   369→      "shippingDetails": {
+   370→        "deliveryTime": {
+   371→          "handlingTime": {"minValue": "1", "maxValue": "3", "unitCode": "d"},
+   372→          "transitTime": {"minValue": "3", "maxValue": "7", "unitCode": "d"}
+   373→        },
+   374→        "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "IR"}
+   375→      },
+   376→      "hasMerchantReturnPolicy": {
+   377→        "returnPolicyCategory": "MerchantReturnFiniteReturnWindow",
+   378→        "merchantReturnDays": 7,
+   379→        "returnMethod": "ReturnInStore",
+   380→        "refundType": "FullRefund"
+   381→      },
+   382→      "priceSpecification": {
+   383→        "price": "...",
+   384→        "priceCurrency": "IRR",
+   385→        "valueAddedTaxIncluded": false
+   386→      },
+   387→      "additionalProperty": [
+   388→        {"name": "product_id", "value": {id}},
+   389→        {"name": "parent_id", "value": {parent_id}}
+   390→      ]
+   391→    }
+   392→  ]
+   393→}
+   394→```
+   395→**Key schema observations:**
+   396→- Multi-vendor: Each variant has its own `offer` with different `seller` names
+   397→- Prices in IRR (Iranian Rial), not Toman
+   398→- Shipping: 1-3 days handling + 3-7 days transit within IR
+   399→- 7-day return policy
+   400→- VAT not included in prices
+   401→
+   402→---
+   403→
+   404→## 4. URL STRUCTURE
+   405→
+   406→| Type | Pattern | Example |
+   407→|------|---------|---------|
+   408→| Homepage | `/` | `https://acodent.shop/` |
+   409→| Category (L1) | `/product-category/{english-slug}/` | `/product-category/endodontics/` |
+   410→| Category (L2) | `/product-category/{parent}/{child}/` | `/product-category/endodontics/endodontics-devices/` |
+   411→| Category (L3) | `/product-category/{parent}/{child}/{leaf}/` | `/product-category/endodontics/endodontics-devices/endomotor/` |
+   412→| Product | `/product/{persian-or-english-slug}/` | `/product/woodpecker-wireless-rotary-motor/` |
+   413→| Product Tag | `/product-tag/{english-slug}/` | `/product-tag/fast-consumption/` |
+   414→| Special Sale | `/special-sale/` | Fixed URL |
+   415→| Installment | `/instalment-payments/` | Fixed URL |
+   416→| Quick Order | `/shop/quick-order` | Fixed URL |
+   417→| Group Buy | `/special-products/` | Fixed URL |
+   418→| Blog | `/blog/` | Fixed URL |
+   419→| FAQ | `/faq/` | Fixed URL |
+   420→| About | `/about-us-2/` | Numbered suffix |
+   421→| Contact | `/contact-us/` | |
+   422→| Track Order | `/track-shipments/` | |
+   423→| Become Vendor | `/become-a-vendor/` | |
+   424→| Academy | `acodent.academy` | Separate subdomain |
+   425→| Custom pages | `/%d8%b7.../` (URL-encoded Persian) | Loan page, exhibition page |
+   426→
+   427→**URL Notes:**
+   428→- Category slugs are in **English** (transliterated or English terms)
+   429→- Product slugs are **mixed**: some Persian URL-encoded, some English
+   430→- Cross-categorization exists: some subcategories live under different parent URLs
+   431→- Some URLs have numbered suffixes (e.g., `about-us-2`)
+   432→- Some category slugs are inconsistent (e.g., `/two-hole-turbine/` at root level vs nested)
+   433→
+   434→---
+   435→
+   436→## 5. NAVIGATION / MENU STRUCTURE
+   437→
+   438→### Top Header Bar
+   439→- Logo (links to homepage)
+   440→- Search bar (required input + submit button)
+   441→- Cart icon with count badge
+   442→- Login/Register link ("ورود یا عضویت")
+   443→
+   444→### Main Navigation (Top Menu)
+   445→| Item | URL | Notes |
+   446→|------|-----|-------|
+   447→| دسته بندی ها (Categories) | `#` | Mega menu trigger (hover/click) |
+   448→| فروش ویژه (Special Sale) | `/special-sale/` | |
+   449→| اقساطی (Installment) | `/instalment-payments/` | |
+   450→| آموزش دندانپزشکی (Education) | External link to `acodent.academy` | |
+   451→| بلاگ (Blog) | `/blog/` | |
+   452→| سفارش سریع (Quick Order) | `/shop/quick-order` | Has "جدید" (New) badge |
+   453→
+   454→### Sidebar Navigation (Left Side on Desktop)
+   455→A vertical menu with all **10 main categories** listed, each with expandable sub-menus (marked with › icon):
+   456→1. اندودانتیکس (Endodontics)
+   457→2. ترمیمی و زیبایی (Restorative & Beauty)
+   458→3. هندپیس‌ها (Handpieces)
+   459→4. تجهیزات دندانپزشکی بزرگ (Large Equipment)
+   460→5. جراحی (Surgery)
+   461→6. پریودنتیکس (Periodontics)
+   462→7. رادیولوژی (Radiology)
+   463→8. پروتز (Prosthesis)
+   464→9. اطفال و ارتودنسی (Pediatric & Orthodontic)
+   465→10. مواد و تجهیزات عمومی (General Tools)
+   466→
+   467→Plus special items (with icons):
+   468→- آموزش دندانپزشکی (Education)
+   469→- زود مصرف‌ها (Fast Consumption)
+   470→- سفارش سریع (Quick Order)
+   471→- فروش ویژه (Special Sale)
+   472→
+   473→### Mega Menu (Triggered from "دسته بندی ها")
+   474→Uses **Jet Mega Menu** plugin. Displays categories in a multi-column layout with:
+   475→- Category groups separated by `| {Group Name} >`
+   476→- Subcategories listed under each group
+   477→- Some groups have empty links (sections not yet populated)
+   478→
+   479→---
+   480→
+   481→## 6. PRODUCT TAGS / LABELS
+   482→
+   483→### On Product Cards (Listing Pages)
+   484→| Badge/Label | CSS Class | Display Condition |
+   485→|-------------|-----------|-------------------|
+   486→| Discount percentage | `.my-product-discount` | When product has a sale price |
+   487→| Low stock warning | `.my-product-low-stock` | "فقط {N} عدد مانده" |
+   488→| Installment label | (inline text) | "اقساطی" — shown on installment products |
+   489→| New badge | (on menu item) | "جدید" — e.g., on "سفارش سریع" menu item |
+   490→
+   491→### Product Tag System (WooCommerce Tags)
+   492→- Uses WooCommerce native product tags
+   493→- Observed tag: `fast-consumption` (زود مصرف‌ها)
+   494→- Tag URL format: `/product-tag/{slug}/`
+   495→
+   496→### Classification Tags
+   497→- Product cards have a `<div class="jwp-class-container">` container for classification attributes
+   498→
+   499→---
+   500→
+   501→## 7. PRODUCT SPECIFICATION FIELDS
+   502→
+   503→Products use a **`<table>` with `aria-label="Product Details"`** for specifications. Fields are **dynamic per product** (not a fixed schema). Here are the fields observed across two sampled products:
+   504→
+   505→### Product 1: Autoclave (اتوکلاو 30 لیتری پارس مدل Pico Cubic)
+   506→| Spec Field | Value |
+   507→|-----------|-------|
+   508→| برند (Brand) | پارس |
+   509→| کشور سازنده (Country of Origin) | ایران |
+   510→| نوع چمبر (Chamber Type) | Pico Cubic |
+   511→| ظرفیت (Capacity) | 30 لیتری |
+   512→| پرینتر (Printer) | با پرینتر, بدون پرینتر |
+   513→| برنامه کاری (Work Programs) | 5 |
+   514→| نمایشگر (Display) | LCD لمسی |
+   515→| فیلتر (Filter) | هپا |
+   516→| استنداردها (Standards) | تایید وزارت بهداشت, نشان CE اروپا |
+   517→| گارانتی (Warranty) | یک سال گارانتی, ده سال خدمات پس از فروش |
+   518→
+   519→### Product 2: Woodpecker Endo Pace Rotary Motor
+   520→| Spec Field | Value |
+   521→|-----------|-------|
+   522→| برند (Brand) | Woodpecker |
+   523→| کشور سازنده (Country of Origin) | چین |
+   524→| مدل (Model) | Endo Pace |
+   525→| تعداد حافظه (Memory Slots) | 10 |
+   526→| صفحه نمایش (Display) | OLED با قابلیت نمایش وضعیت باتری |
+   527→| سرعت چرخش (Rotation Speed) | قابل تنظیم بین 100 تا 1500 دور در دقیقه |
+   528→| گشتاور (Torque) | قابل تنظیم بین 0.4 تا 4.2 نیوتن سانتی متر |
+   529→| نوع اتصال هندپیس (Connection Type) | بیسیم |
+   530→| وزن (Weight) | 106.8 گرم |
+   531→| نوع موتور (Motor Type) | براش‌لس (Brushless) |
+   532→| باتری (Battery) | 850mah |
+   533→| مد کاری (Work Mode) | REC، ATR، CW، CCW |
+   534→| کالیبراسیون خودکار (Auto Calibration) | دارد |
+   535→| هشدار صوتی (Audio Alert) | دارد |
+   536→| آنگل (Angle) | بسیار کوچک با نسبت 6:1 |
+   537→| زاویه (Angle Adjustment) | قابل تنظیم ۱۰ درجه ای بین ۲۰ تا ۴۰۰ درجه |
+   538→| اتصال شارژر (Charger Connection) | اتصال با سیم به بدنه روتاری |
+   539→| قابلیت کانکت شدن به اپکس (Apex Connectivity) | برای برخی اپکس های برند وودپیکر |
+   540→| مود کاری مازاد (Additional Modes with Apex) | Auto Start & Stop, Apical Reverse/Stop, Apical Slow Down |
+   541→| گارانتی (Warranty) | 1 سال گارانتی, 10 سال خدمات پس از فروش, ضمانت اصالت و سلامت کالا |
+   542→
+   543→### Complete Pool of Spec Field Names (Observed)
+   544→**Persian field names used:**
+   545→برند, کشور سازنده, مدل, ظرفیت, نوع چمبر, پرینتر, برنامه کاری, نمایشگر, فیلتر, استنداردها, گارانتی, تعداد حافظه, سرعت چرخش, گشتاور, نوع اتصال هندپیس, وزن, نوع موتور, باتری, مد کاری, کالیبراسیون خودکار, هشدار صوتی, آنگل, زاویه, اتصال شارژر, قابلیت کانکت شدن به اپکس, مود کاری مازاد ضمن اتصال به اپکس
+   546→
+   547→---
+   548→
+   549→## 8. FOOTER STRUCTURE
+   550→
+   551→### Footer Column 1: راهنمای مشتریان (Customer Guide)
+   552→- نحوه خرید و ثبت سفارش → `/buy-from-acodent/`
+   553→- نحوه ارسال سفارش → `/shipping-procedure/`
+   554→- شیوه‌های پرداخت → `/online-payment-method/`
+   555→- خرید اقساطی → `/terms-of-installment-sales/`
+   556→
+   557→### Footer Column 2: خدمات مشتریان (Customer Services)
+   558→- وام خرید تجهیزات (Equipment Loan) → Persian slug
+   559→- استرداد محصول (Return) → `/return-of-goods/`
+   560→- پرسش‌های متداول (FAQ) → `/faq/`
+   561→- پیگیری مرسولات (Track Orders) → `/track-shipments/`
+   562→
+   563→### Footer Column 3: درباره آکودنت (About Acodent)
+   564→- Logo + "با آکودنت" (With Acodent) tagline
+   565→- درباره ما → `/about-us-2/`
+   566→- تماس با ما → `/contact-us/`
+   567→- قوانین و شرایط → `/rules`
+   568→- در آکودنت بفروشید → `/become-a-vendor/`
+   569→
+   570→### Footer Column 4: آکودنت آکادمی (Acodent Academy)
+   571→- Logo + "آکودنت آکادمی" link → External subdomain `acodent.academy`
+   572→- وبینارهای دندانپزشکی → `acodent.academy/webinars/`
+   573→- ورکشاپ‌های دندانپزشکی → `acodent.academy/workshops/`
+   574→- آموزش رایگان دندانپزشکی → `acodent.academy/english-courses/`
+   575→- پادکست‌های دندانپزشکی → `acodent.academy/podcasts/`
+   576→
+   577→### Contact Info Bar
+   578→- Phone: 021-92006434 (landline)
+   579→- Mobile: 09366066434
+   580→- Working Hours: شنبه تا چهارشنبه 9-16 (Sat-Wed 9-16), پنج‌شنبه 9-14 (Thu 9-14)
+   581→
+   582→### Social Media Links (icon-based)
+   583→- YouTube: `m.youtube.com/channel/UCMJmtok4Q2OujwXyFfQIEeg`
+   584→- WhatsApp: `api.whatsapp.com/send/?phone=+989366066434`
+   585→- LinkedIn: `ir.linkedin.com/company/acodent`
+   586→- Instagram: `instagram.com/aco.dent`
+   587→- Twitter/X: `twitter.com/aco_dent`
+   588→
+   589→### Trust Badges / Certifications
+   590→- نشان ضمانت ترب (Tarb Trust Badge)
+   591→- درگاه امن زیبال (Zibal Secure Payment Gateway)
+   592→- مجوز اداره کل تجهیزات پزشکی (Medical Equipment Authority License)
+   593→- اینماد (Enamad - E-commerce Trust)
+   594→- نماد اعتماد ساماندهی (Samandehi Trust Mark)
+   595→
+   596→### SEO Footer Content
+   597→- Rich descriptive text about Acodent (SEO-optimized paragraph with internal links)
+   598→- Keyword-rich internal links: خرید اقساطی, یونیت دندانپزشکی, اتوکلاو, هندپیس, اندودانتیکس, کامپوزیت, موتور ایمپلنت, RVG, etc.
+   599→- Copyright notice: "استفاده از تمامی محتوای تولید شده توسط فروشگاه آکودنت، فقط برای مقاصد غیرتجاری و با ذکر منبع بلامانع است."
+   600→- Floating X/Twitter logo (fixed position)
+   601→
+   602→---
+   603→
+   604→## TECHNOLOGY STACK SUMMARY
+   605→
+   606→| Component | Technology |
+   607→|-----------|-----------|
+   608→| CMS | WordPress |
+   609→| E-Commerce | WooCommerce |
+   610→| Theme | WoodMart (child theme: woodmart-child) |
+   611→| Page Builder | Elementor |
+   612→| Mega Menu | Jet Mega Menu |
+   613→| Listing/Filter | JetWP (JetWooBuilder / JetEngine) |
+   614→| Multi-Vendor | WooCommerce + custom `acodent-core` plugin |
+   615→| Translation | performant-translations 1.2.0 |
+   616→| Filtering | JetWP Filter Panel (checkbox, switch, search) |
+   617→| Carousels | Swiper.js (Slides region) |
+   618→| RTL Support | Yes (body class: `rtl`) |
+   619→| Theme Color | `rgb(70, 29, 107)` (deep purple) |

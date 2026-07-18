@@ -72,7 +72,7 @@ interface CategoryChild {
   name: string;
   slug: string;
   parentId: number;
-  children: never[];
+  children: CategoryChild[];
   productCount: number;
   order: number;
 }
@@ -107,21 +107,27 @@ interface Product {
   id: number;
   name: string;
   slug: string;
+  sku: string | null;
   model: string | null;
   price: number | null;
   priceType: string;
   availability: string;
   specs: string | null;
+  discountPercent: number;
   description: string | null;
   strengths: string | null;
   weaknesses: string | null;
+  country: string | null;
+  warranty: string | null;
+  weight: string | null;
+  lowStock: number;
   categoryId: number;
   brandId: number;
   featured: boolean;
-  discountPercent: number;
   brand: { id: number; name: string; slug: string };
-  category: { id: number; name: string; slug: string; parent?: { id: number; name: string; slug: string } | null };
+  category: { id: number; name: string; slug: string; parent?: { id: number; name: string; slug: string; parent?: { id: number; name: string; slug: string } | null } | null };
   images?: ProductImage[];
+  tags?: { tag: { id: number; name: string; slug: string; type: string } }[];
 }
 
 interface BlogCategory {
@@ -160,6 +166,8 @@ interface SearchResult {
   availability: string;
   model: string | null;
   featured: boolean;
+  country: string | null;
+  sku: string | null;
 }
 
 interface UserData {
@@ -311,6 +319,29 @@ function ProductCard({ product, onClick, user, onAuthRequired, onAddToCart }: { 
             {product.availability === 'out_of_stock' && (
               <div className="absolute inset-0 bg-white/70 rounded-lg flex items-center justify-center">
                 <Badge variant="secondary" className="text-red-500 text-xs">ناموجود</Badge>
+              </div>
+            )}
+            {/* Low stock indicator */}
+            {product.lowStock > 0 && product.availability === 'in_stock' && (
+              <Badge className="absolute bottom-1.5 right-1.5 bg-red-500 text-white text-[9px] px-1.5 py-0 font-bold">
+                فقط {new Intl.NumberFormat('fa-IR').format(product.lowStock)} عدد مانده
+              </Badge>
+            )}
+            {/* Product tags */}
+            {product.tags && product.tags.length > 0 && (
+              <div className="absolute top-1.5 right-1.5 flex flex-col gap-1">
+                {product.tags.filter(t => t.tag.type === 'badge' || t.tag.type === 'consumable').map((t) => (
+                  <Badge
+                    key={t.tag.id}
+                    className={`text-[8px] px-1.5 py-0 font-medium ${
+                      t.tag.type === 'consumable'
+                        ? 'bg-orange-100 text-orange-700 border-orange-200'
+                        : 'bg-mersadent-accent/10 text-mersadent-accent border-mersadent-accent/20'
+                    }`}
+                  >
+                    {t.tag.name}
+                  </Badge>
+                ))}
               </div>
             )}
           </div>
@@ -533,16 +564,33 @@ function Header({
                           </button>
                           <div className="grid grid-cols-1 gap-1">
                             {activeCat.children.map((child) => (
-                              <button
-                                key={child.id}
-                                onClick={() => { onNavigate({ type: 'category', categoryId: child.id, slug: child.slug, parentName: activeCat.name, parentSlug: activeCat.slug }); setCatMenuOpen(false); }}
-                                className="flex items-center justify-between px-3 py-2 rounded-lg text-sm text-gray-600 hover:bg-mersadent-accent/5 hover:text-mersadent-accent transition-colors group"
-                              >
-                                <span>{child.name}</span>
-                                <span className="text-xs text-gray-400 group-hover:text-mersadent-accent/60">
-                                  {child.productCount || 0}
-                                </span>
-                              </button>
+                              <div key={child.id}>
+                                <button
+                                  onClick={() => { onNavigate({ type: 'category', categoryId: child.id, slug: child.slug, parentName: activeCat.name, parentSlug: activeCat.slug }); setCatMenuOpen(false); }}
+                                  className="flex items-center justify-between px-3 py-2 rounded-lg text-sm text-gray-600 hover:bg-mersadent-accent/5 hover:text-mersadent-accent transition-colors group w-full"
+                                >
+                                  <span>{child.name}</span>
+                                  <span className="text-xs text-gray-400 group-hover:text-mersadent-accent/60">
+                                    {child.productCount || 0}
+                                  </span>
+                                </button>
+                                {child.children && child.children.length > 0 && (
+                                  <div className="mr-4 mt-1 flex flex-col gap-0.5">
+                                    {child.children.map((grandchild) => (
+                                      <button
+                                        key={grandchild.id}
+                                        onClick={() => { onNavigate({ type: 'category', categoryId: grandchild.id, slug: grandchild.slug, parentName: child.name, parentSlug: child.slug }); setCatMenuOpen(false); }}
+                                        className="flex items-center justify-between px-3 py-1.5 rounded-lg text-xs text-gray-500 hover:bg-mersadent-accent/5 hover:text-mersadent-accent transition-colors group w-full"
+                                      >
+                                        <span>{grandchild.name}</span>
+                                        <span className="text-[10px] text-gray-400 group-hover:text-mersadent-accent/60">
+                                          {grandchild.productCount || 0}
+                                        </span>
+                                      </button>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
                             ))}
                           </div>
                         </div>
@@ -708,13 +756,23 @@ function Header({
                             {cat.name}
                           </button>
                           {cat.children.map((child) => (
-                            <button
-                              key={child.id}
-                              onClick={() => { onNavigate({ type: 'category', categoryId: child.id, slug: child.slug, parentName: cat.name, parentSlug: cat.slug }); setMobileOpen(false); setMobileCatOpen(false); }}
-                              className="w-full text-right px-14 py-2 text-xs text-gray-500 hover:bg-mersadent-bg hover:text-mersadent-accent transition-colors"
-                            >
-                              {child.name}
-                            </button>
+                            <div key={child.id}>
+                              <button
+                                onClick={() => { onNavigate({ type: 'category', categoryId: child.id, slug: child.slug, parentName: cat.name, parentSlug: cat.slug }); setMobileOpen(false); setMobileCatOpen(false); }}
+                                className="w-full text-right px-14 py-2 text-xs text-gray-500 hover:bg-mersadent-bg hover:text-mersadent-accent transition-colors"
+                              >
+                                {child.name}
+                              </button>
+                              {child.children && child.children.length > 0 && child.children.map((grandchild) => (
+                                <button
+                                  key={grandchild.id}
+                                  onClick={() => { onNavigate({ type: 'category', categoryId: grandchild.id, slug: grandchild.slug, parentName: child.name, parentSlug: child.slug }); setMobileOpen(false); setMobileCatOpen(false); }}
+                                  className="w-full text-right px-18 py-1.5 text-[11px] text-gray-400 hover:bg-mersadent-bg hover:text-mersadent-accent transition-colors"
+                                >
+                                  {grandchild.name}
+                                </button>
+                              ))}
+                            </div>
                           ))}
                         </div>
                       ))}
@@ -976,6 +1034,9 @@ function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigat
     const SPEED = 50; // px per second
     marqueeLastTimeRef.current = 0;
 
+    // Start scrolled left by one set so both sides have content
+    clipper.scrollLeft = singleSetWidth;
+
     const step = (timestamp: number) => {
       if (!marqueeLastTimeRef.current) marqueeLastTimeRef.current = timestamp;
       const dt = (timestamp - marqueeLastTimeRef.current) / 1000;
@@ -1152,7 +1213,7 @@ function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigat
       )}
 
       {/* ===== BRANDS MARQUEE ===== */}
-      <section className="overflow-hidden py-2">
+      <section className="py-2">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between mb-3">
           <h2 className="text-base sm:text-lg font-bold text-mersadent-dark">برندها</h2>
           <Button
@@ -1166,7 +1227,7 @@ function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigat
         </div>
 
         {loading ? (
-          <div className="flex gap-3 overflow-hidden">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 flex gap-3 overflow-hidden">
             {Array.from({ length: 10 }).map((_, i) => (
               <Skeleton key={i} className="h-20 w-28 flex-shrink-0 rounded-xl" />
             ))}
@@ -1175,7 +1236,7 @@ function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigat
           <div
             ref={marqueeClipRef}
             dir="ltr"
-            className="overflow-x-auto scrollbar-hide"
+            className="relative overflow-hidden"
             onMouseEnter={() => { marqueePausedRef.current = true; }}
             onMouseLeave={() => { marqueePausedRef.current = false; }}
           >
@@ -1263,23 +1324,44 @@ function CategoryAllPage({ categories, onNavigate }: { categories: Category[]; o
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
               {cat.children.map((child) => (
-                <button
-                  key={child.id}
-                  onClick={() => onNavigate({
-                    type: 'category',
-                    categoryId: child.id,
-                    slug: child.slug,
-                    parentName: cat.name,
-                    parentSlug: cat.slug,
-                  })}
-                  className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-mersadent-bg hover:bg-mersadent-accent/10 transition-colors text-sm text-gray-600 hover:text-mersadent-accent group"
-                >
-                  <span>{child.name}</span>
-                  <span className="flex items-center gap-1 text-xs text-gray-400">
-                    <ChevronLeft className="w-3.5 h-3.5 group-hover:text-mersadent-accent" />
-                    {child.productCount}
-                  </span>
-                </button>
+                <div key={child.id} className="flex flex-col">
+                  <button
+                    onClick={() => onNavigate({
+                      type: 'category',
+                      categoryId: child.id,
+                      slug: child.slug,
+                      parentName: cat.name,
+                      parentSlug: cat.slug,
+                    })}
+                    className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-mersadent-bg hover:bg-mersadent-accent/10 transition-colors text-sm text-gray-600 hover:text-mersadent-accent group"
+                  >
+                    <span>{child.name}</span>
+                    <span className="flex items-center gap-1 text-xs text-gray-400">
+                      <ChevronLeft className="w-3.5 h-3.5 group-hover:text-mersadent-accent" />
+                      {child.productCount}
+                    </span>
+                  </button>
+                  {child.children && child.children.length > 0 && (
+                    <div className="flex flex-col gap-1 mt-1 mr-2">
+                      {child.children.map((grandchild) => (
+                        <button
+                          key={grandchild.id}
+                          onClick={() => onNavigate({
+                            type: 'category',
+                            categoryId: grandchild.id,
+                            slug: grandchild.slug,
+                            parentName: child.name,
+                            parentSlug: child.slug,
+                          })}
+                          className="flex items-center justify-between px-3 py-2 rounded-md bg-gray-50 hover:bg-mersadent-accent/10 transition-colors text-xs text-gray-500 hover:text-mersadent-accent group"
+                        >
+                          <span>{grandchild.name}</span>
+                          <span className="text-[10px] text-gray-400">{grandchild.productCount}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               ))}
             </div>
           </div>
@@ -2024,6 +2106,23 @@ function ProductDetailPage({
           </BreadcrumbItem>
           {product.category.parent && (
             <>
+              {product.category.parent.parent && (
+                <>
+                  <BreadcrumbSeparator />
+                  <BreadcrumbItem>
+                    <BreadcrumbLink
+                      onClick={() => onNavigate({
+                        type: 'category',
+                        categoryId: product.category.parent.parent.id,
+                        slug: product.category.parent.parent.slug,
+                      })}
+                      className="cursor-pointer text-sm"
+                    >
+                      {product.category.parent.parent.name}
+                    </BreadcrumbLink>
+                  </BreadcrumbItem>
+                </>
+              )}
               <BreadcrumbSeparator />
               <BreadcrumbItem>
                 <BreadcrumbLink
@@ -2161,10 +2260,34 @@ function ProductDetailPage({
           <Separator />
 
           {/* Specs */}
-          {Object.keys(specs).length > 0 && (
+          {(Object.keys(specs).length > 0 || product.sku || product.country || product.warranty || product.weight) && (
             <div>
               <h3 className="text-sm font-bold text-mersadent-dark mb-3">مشخصات فنی</h3>
               <div className="bg-mersadent-bg rounded-xl p-4 flex flex-col gap-2">
+                {product.sku && (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">کد محصول (SKU)</span>
+                    <span className="font-medium text-mersadent-dark">{product.sku}</span>
+                  </div>
+                )}
+                {product.country && (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">کشور سازنده</span>
+                    <span className="font-medium text-mersadent-dark">{product.country}</span>
+                  </div>
+                )}
+                {product.warranty && (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">گارانتی</span>
+                    <span className="font-medium text-mersadent-dark">{product.warranty}</span>
+                  </div>
+                )}
+                {product.weight && (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">وزن</span>
+                    <span className="font-medium text-mersadent-dark">{product.weight}</span>
+                  </div>
+                )}
                 {Object.entries(specs).map(([key, val]) => (
                   <div key={key} className="flex justify-between text-sm">
                     <span className="text-gray-500">{key}</span>
@@ -3421,6 +3544,50 @@ export default function MersadentApp() {
       })
       .catch(() => {});
   }, []);
+
+  // Dynamic SEO: title, meta description, JSON-LD
+  useEffect(() => {
+    let url = '/api/seo?type=home';
+    if (currentView.type === 'category' && currentView.categoryId) {
+      url = `/api/seo?type=category&id=${currentView.categoryId}`;
+    } else if (currentView.type === 'brand' && currentView.brandId) {
+      url = `/api/seo?type=brand&id=${currentView.brandId}`;
+    } else if (currentView.type === 'product') {
+      url = `/api/seo?type=product&id=${currentView.productId}`;
+    }
+
+    fetch(url)
+      .then(r => r.json())
+      .then(data => {
+        if (data.title) {
+          document.title = data.title;
+        }
+        if (data.description) {
+          const metaDesc = document.querySelector('meta[name="description"]');
+          if (metaDesc) {
+            metaDesc.setAttribute('content', data.description);
+          } else {
+            const meta = document.createElement('meta');
+            meta.name = 'description';
+            meta.content = data.description;
+            document.head.appendChild(meta);
+          }
+        }
+        // JSON-LD injection
+        let ldScript = document.querySelector('script[type="application/ld+json"]') as HTMLScriptElement | null;
+        if (data.ldJson) {
+          if (!ldScript) {
+            ldScript = document.createElement('script');
+            ldScript.type = 'application/ld+json';
+            document.head.appendChild(ldScript);
+          }
+          ldScript.textContent = typeof data.ldJson === 'string' ? data.ldJson : JSON.stringify(data.ldJson);
+        } else if (ldScript) {
+          ldScript.remove();
+        }
+      })
+      .catch(() => {});
+  }, [currentView]);
 
   const navigate = useCallback((view: PageView) => {
     setCurrentView(view);

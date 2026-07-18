@@ -716,3 +716,31 @@ Stage Summary:
 - Fixed 9 bugs (2 critical, 2 high, 5 medium)
 - Low priority bugs (10-13) noted but not fixed: dead code fetchProducts, search results priceType, maxPrice slider, footer duplicate fetch
 - All fixes verified: lint passes, page renders with products, categories, navigation
+---
+Task ID: 3
+Agent: Main Agent
+Task: Add dynamic SEO, 3-level categories, new product fields, product tags, fix marquee bug
+
+Work Log:
+- Updated TypeScript interfaces: CategoryChild now uses recursive `children: CategoryChild[]` instead of `never[]`
+- Added new Product fields: `sku`, `country`, `warranty`, `weight`, `lowStock`, `tags` (with nested tag relation)
+- Added new SearchResult fields: `country`, `sku`
+- Updated Product interface category type to support 3 levels (grandparent.parent?.parent)
+- Added SEO useEffect in MersadentApp: fetches /api/seo based on current pageView type (home/category/brand/product/search), sets document.title, meta description, and injects/removes JSON-LD script tag
+- Added low stock indicator to ProductCard: shows red badge "فقط X عدد مانده" when product.lowStock > 0
+- Added product tags to ProductCard: renders badge/consumable type tags as colored badges
+- Updated ProductDetail breadcrumb to support 3 levels (grandparent > parent > category > product)
+- Added new spec rows in ProductDetail: SKU, country, warranty, weight displayed before dynamic specs
+- Fixed marquee bug: moved `overflow-hidden` from section to dedicated clipper div (full viewport width, outside max-w-7xl); changed initial scrollLeft to `singleSetWidth` so content pre-loads on both sides; changed clipper class from `overflow-x-auto scrollbar-hide` to `relative overflow-hidden`
+- Updated desktop mega menu to show 3rd level children indented under each child category
+- Updated mobile category menu to show 3rd level grandchildren
+- Updated CategoryAllPage to render 3rd level children under each child category
+- All changes pass ESLint with no errors
+
+Stage Summary:
+- Types: CategoryChild recursive, Product with sku/country/warranty/weight/lowStock/tags, SearchResult with country/sku
+- SEO: Dynamic title/meta/JSON-LD on every pageView change via /api/seo endpoint
+- ProductCard: Low stock badge + tag badges (badge/consumable types)
+- ProductDetail: 3-level breadcrumb, new spec fields (SKU, country, warranty, weight)
+- Marquee: Fixed empty right side by using full-width clipper and pre-scrolling to singleSetWidth
+- Category menus: Desktop mega menu, mobile menu, and CategoryAllPage all support 3 levels
