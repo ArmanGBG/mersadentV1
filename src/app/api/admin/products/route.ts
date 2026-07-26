@@ -43,6 +43,7 @@ export async function GET(request: NextRequest) {
           category: { select: { id: true, name: true, slug: true } },
           brand: { select: { id: true, name: true, slug: true } },
           _count: { select: { images: true } },
+          tags: { include: { tag: { select: { id: true, name: true, slug: true, type: true } } } },
         },
         orderBy: { id: 'desc' },
         skip,
@@ -83,7 +84,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { name, slug, model, price, priceType, availability, specs, categoryId, brandId, featured, order, discountPercent, description, strengths, weaknesses, metaTitle, metaDescription, keywords } = body;
+    const { name, slug, model, price, priceType, availability, specs, categoryId, brandId, featured, order, discountPercent, description, strengths, weaknesses, metaTitle, metaDescription, keywords, sku, country, warranty, weight, lowStock, tagIds } = body;
 
     if (!name || !categoryId || !brandId) {
       return NextResponse.json({ error: 'نام، دسته‌بندی و برند الزامی هستند' }, { status: 400 });
@@ -96,6 +97,11 @@ export async function POST(request: NextRequest) {
         name,
         slug: productSlug,
         model: model || null,
+        sku: sku || null,
+        country: country || null,
+        warranty: warranty || null,
+        weight: weight || null,
+        lowStock: lowStock !== undefined ? parseInt(lowStock) : 0,
         price: price !== null && price !== undefined && price !== '' ? parseInt(price) : null,
         priceType: priceType || 'fixed',
         availability: availability || 'in_stock',
@@ -111,8 +117,11 @@ export async function POST(request: NextRequest) {
         metaTitle: metaTitle || null,
         metaDescription: metaDescription || null,
         keywords: keywords || null,
+        tags: tagIds && Array.isArray(tagIds) && tagIds.length > 0 ? {
+          create: tagIds.map((tagId: number) => ({ tagId })),
+        } : undefined,
       },
-      include: { category: true, brand: true },
+      include: { category: true, brand: true, tags: { include: { tag: { select: { id: true, name: true, slug: true } } } } },
     });
 
     await logActivity('product.create', `محصول "${name}" ایجاد شد`);
@@ -130,7 +139,7 @@ export async function PUT(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { id, name, slug, model, price, priceType, availability, specs, featured, categoryId, brandId, order, discountPercent, description, strengths, weaknesses, metaTitle, metaDescription, keywords } = body;
+    const { id, name, slug, model, price, priceType, availability, specs, featured, categoryId, brandId, order, discountPercent, description, strengths, weaknesses, metaTitle, metaDescription, keywords, sku, country, warranty, weight, lowStock, tagIds } = body;
 
     if (!id || !name) {
       return NextResponse.json({ error: 'نام محصول الزامی است' }, { status: 400 });
@@ -140,6 +149,11 @@ export async function PUT(request: NextRequest) {
       name,
       slug: slug || undefined,
       model: model ?? null,
+      sku: sku !== undefined ? (sku || null) : undefined,
+      country: country !== undefined ? (country || null) : undefined,
+      warranty: warranty !== undefined ? (warranty || null) : undefined,
+      weight: weight !== undefined ? (weight || null) : undefined,
+      lowStock: lowStock !== undefined ? parseInt(lowStock) : undefined,
       price: price !== null && price !== undefined ? (price === '' ? null : parseInt(price)) : undefined,
       priceType: priceType || 'fixed',
       availability: availability || 'in_stock',
@@ -158,10 +172,20 @@ export async function PUT(request: NextRequest) {
     if (categoryId) updateData.category = { connect: { id: parseInt(categoryId) } };
     if (brandId) updateData.brand = { connect: { id: parseInt(brandId) } };
 
+    // Handle tag updates: delete old + create new
+    if (tagIds !== undefined && Array.isArray(tagIds)) {
+      await db.productTag.deleteMany({ where: { productId: parseInt(id) } });
+      if (tagIds.length > 0) {
+        updateData.tags = {
+          create: tagIds.map((tagId: number) => ({ tagId })),
+        };
+      }
+    }
+
     const product = await db.product.update({
       where: { id: parseInt(id) },
       data: updateData,
-      include: { category: true, brand: true },
+      include: { category: true, brand: true, tags: { include: { tag: { select: { id: true, name: true, slug: true } } } } },
     });
 
     await logActivity('product.update', `محصول "${name}" بروزرسانی شد`);

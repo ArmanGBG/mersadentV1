@@ -1,0 +1,671 @@
+    60→  sku: string; country: string; warranty: string; weight: string; lowStock: string;
+    61→  tagIds: number[];
+    62→}
+    63→
+    64→const emptyProduct: ProductForm = {
+    65→  name: '', slug: '', model: '', price: '', priceType: 'fixed', availability: 'in_stock',
+    66→  specs: '', categoryId: '', brandId: '', featured: false, discountPercent: '0',
+    67→  description: '', strengths: [], weaknesses: [], metaTitle: '', metaDescription: '', keywords: '',
+    68→  sku: '', country: '', warranty: '', weight: '', lowStock: '0', tagIds: [],
+    69→};
+    70→
+    71→export function AdminProducts({ token }: { token: string }) {
+    72→  const [products, setProducts] = useState<AdminProduct[]>([]);
+    73→  const [total, setTotal] = useState(0);
+    74→  const [page, setPage] = useState(1);
+    75→  const [q, setQ] = useState('');
+    76→  const [loading, setLoading] = useState(true);
+    77→  const [searchTimeout, setSearchTimeout] = useState<NodeJS.Timeout | null>(null);
+    78→
+    79→  const [categories, setCategories] = useState<SimpleCategory[]>([]);
+    80→  const [brands, setBrands] = useState<SimpleBrand[]>([]);
+    81→
+    82→  // Dialog state
+    83→  const [dialogOpen, setDialogOpen] = useState(false);
+    84→  const [editing, setEditing] = useState<AdminProduct | null>(null);
+    85→  const [form, setForm] = useState<ProductForm>({ ...emptyProduct });
+    86→  const [saving, setSaving] = useState(false);
+    87→
+    88→  // Super-prompt state
+    89→  const [superPromptText, setSuperPromptText] = useState('');
+    90→  const [parsing, setParsing] = useState(false);
+    91→
+    92→  // Delete state
+    93→  const [deleteTarget, setDeleteTarget] = useState<AdminProduct | null>(null);
+    94→  const [deleting, setDeleting] = useState(false);
+    95→
+    96→  // Image dialog
+    97→  const [imageProduct, setImageProduct] = useState<AdminProduct | null>(null);
+    98→  const [images, setImages] = useState<{ id: number; url: string; alt: string | null; order: number }[]>([]);
+    99→  const [uploading, setUploading] = useState(false);
+   100→
+   101→  const limit = 20;
+   102→
+   103→  const loadProducts = useCallback(async () => {
+   104→    setLoading(true);
+   105→    try {
+   106→      const res = await adminFetch(token, `/api/admin/products?page=${page}&limit=${limit}&q=${encodeURIComponent(q)}`);
+   107→      const data = await res.json();
+   108→      if (data.error) { toast.error(data.error); return; }
+   109→      setProducts(data.products);
+   110→      setTotal(data.total);
+   111→    } catch { toast.error('خطا در دریافت محصولات'); }
+   112→    finally { setLoading(false); }
+   113→  }, [token, page, q]);
+   114→
+   115→  const loadLookups = useCallback(async () => {
+   116→    try {
+   117→      const [catRes, brandRes] = await Promise.all([
+   118→        adminFetch(token, '/api/admin/categories?flat=true'),
+   119→        adminFetch(token, '/api/admin/brands'),
+   120→      ]);
+   121→      const catData = await catRes.json();
+   122→      const brandData = await brandRes.json();
+   123→      if (catData.categories) setCategories(catData.categories);
+   124→      if (brandData.brands) setBrands(brandData.brands);
+   125→    } catch { /* ignore */ }
+   126→  }, [token]);
+   127→
+   128→  useEffect(() => { loadLookups(); }, [loadLookups]);
+   129→  useEffect(() => { loadProducts(); }, [loadProducts]);
+   130→
+   131→  const handleSearch = (value: string) => {
+   132→    setQ(value);
+   133→    setPage(1);
+   134→    if (searchTimeout) clearTimeout(searchTimeout);
+   135→    setSearchTimeout(setTimeout(() => {}, 100));
+   136→  };
+   137→
+   138→  const openCreate = () => {
+   139→    setEditing(null);
+   140→    setForm({ ...emptyProduct });
+   141→    setSuperPromptText('');
+   142→    setDialogOpen(true);
+   143→  };
+   144→
+   145→  const openEdit = (p: AdminProduct) => {
+   146→    setEditing(p);
+   147→    setForm({
+   148→      name: p.name,
+   149→      slug: p.slug,
+   150→      model: p.model || '',
+   151→      price: p.price !== null ? String(p.price) : '',
+   152→      priceType: p.priceType,
+   153→      availability: p.availability,
+   154→      specs: p.specs || '',
+   155→      categoryId: String(p.category.id),
+   156→      brandId: String(p.brand.id),
+   157→      featured: p.featured,
+   158→      discountPercent: String(p.discountPercent ?? 0),
+   159→      description: p.description || '',
+   160→      strengths: p.strengths ? (() => { try { return JSON.parse(p.strengths); } catch { return []; } })() : [],
+   161→      weaknesses: p.weaknesses ? (() => { try { return JSON.parse(p.weaknesses); } catch { return []; } })() : [],
+   162→      metaTitle: p.metaTitle || '',
+   163→      metaDescription: p.metaDescription || '',
+   164→      keywords: p.keywords || '',
+   165→    });
+   166→    setSuperPromptText('');
+   167→    setDialogOpen(true);
+   168→  };
+   169→
+   170→  const handleSave = async () => {
+   171→    if (!form.name || !form.categoryId || !form.brandId) {
+   172→      toast.error('نام، دسته‌بندی و برند الزامی هستند');
+   173→      return;
+   174→    }
+   175→    setSaving(true);
+   176→    try {
+   177→      const body: Record<string, unknown> = {
+   178→        name: form.name,
+   179→        slug: form.slug || toSlug(form.name),
+   180→        model: form.model || null,
+   181→        price: form.price === '' ? null : Number(form.price),
+   182→        discountPercent: Number(form.discountPercent) || 0,
+   183→        priceType: form.priceType,
+   184→        availability: form.availability,
+   185→        specs: form.specs || null,
+   186→        categoryId: Number(form.categoryId),
+   187→        brandId: Number(form.brandId),
+   188→        featured: form.featured,
+   189→        description: form.description || null,
+   190→        strengths: form.strengths.length > 0 ? JSON.stringify(form.strengths) : null,
+   191→        weaknesses: form.weaknesses.length > 0 ? JSON.stringify(form.weaknesses) : null,
+   192→        metaTitle: form.metaTitle || null,
+   193→        metaDescription: form.metaDescription || null,
+   194→        keywords: form.keywords || null,
+   195→      };
+   196→
+   197→      if (editing) {
+   198→        body.id = editing.id;
+   199→        const res = await adminFetch(token, '/api/admin/products', { method: 'PUT', body: JSON.stringify(body) });
+   200→        const data = await res.json();
+   201→        if (data.error) { toast.error(data.error); return; }
+   202→        toast.success('محصول بروزرسانی شد');
+   203→      } else {
+   204→        const res = await adminFetch(token, '/api/admin/products', { method: 'POST', body: JSON.stringify(body) });
+   205→        const data = await res.json();
+   206→        if (data.error) { toast.error(data.error); return; }
+   207→        toast.success('محصول ایجاد شد');
+   208→      }
+   209→      setDialogOpen(false);
+   210→      loadProducts();
+   211→    } catch { toast.error('خطا در ذخیره محصول'); }
+   212→    finally { setSaving(false); }
+   213→  };
+   214→
+   215→  const handleParseSuperPrompt = () => {
+   216→    if (!superPromptText.trim()) {
+   217→      toast.error('ابتدا متن خروجی را وارد کنید');
+   218→      return;
+   219→    }
+   220→    setParsing(true);
+   221→    // Use setTimeout to allow UI to update before synchronous parse
+   222→    setTimeout(() => {
+   223→      try {
+   224→        const parsed = parseSuperPrompt(superPromptText);
+   225→        setForm(f => ({
+   226→          ...f,
+   227→          description: parsed.description || f.description,
+   228→          strengths: parsed.strengths.length > 0 ? parsed.strengths : f.strengths,
+   229→          weaknesses: parsed.weaknesses.length > 0 ? parsed.weaknesses : f.weaknesses,
+   230→          metaTitle: parsed.metaTitle || f.metaTitle,
+   231→          metaDescription: parsed.metaDescription || f.metaDescription,
+   232→          keywords: parsed.keywords || f.keywords,
+   233→        }));
+   234→        const foundCount = [
+   235→          parsed.description ? 'توضیحات' : '',
+   236→          parsed.strengths.length ? `${parsed.strengths.length} نقطه قوت` : '',
+   237→          parsed.weaknesses.length ? `${parsed.weaknesses.length} نقطه ضعف` : '',
+   238→        ].filter(Boolean);
+   239→        if (foundCount.length > 0) {
+   240→          toast.success(`تحلیل موفق: ${foundCount.join('، ')}`);
+   241→        } else {
+   242→          toast.warning('متن پردازش شد اما بخش مشخصی یافت نشد');
+   243→        }
+   244→      } catch (e) {
+   245→        toast.error('خطا در تحلیل متن');
+   246→        console.error('Parse error:', e);
+   247→      } finally {
+   248→        setParsing(false);
+   249→      }
+   250→    }, 50);
+   251→  };
+   252→
+   253→  const removeStrength = (idx: number) => {
+   254→    setForm(f => ({ ...f, strengths: f.strengths.filter((_, i) => i !== idx) }));
+   255→  };
+   256→
+   257→  const removeWeakness = (idx: number) => {
+   258→    setForm(f => ({ ...f, weaknesses: f.weaknesses.filter((_, i) => i !== idx) }));
+   259→  };
+   260→
+   261→  const handleDelete = async () => {
+   262→    if (!deleteTarget) return;
+   263→    setDeleting(true);
+   264→    try {
+   265→      const res = await adminFetch(token, `/api/admin/products?id=${deleteTarget.id}`, { method: 'DELETE' });
+   266→      const data = await res.json();
+   267→      if (data.error) { toast.error(data.error); return; }
+   268→      toast.success('محصول حذف شد');
+   269→      setDeleteTarget(null);
+   270→      loadProducts();
+   271→    } catch { toast.error('خطا در حذف محصول'); }
+   272→    finally { setDeleting(false); }
+   273→  };
+   274→
+   275→  const openImages = async (p: AdminProduct) => {
+   276→    setImageProduct(p);
+   277→    try {
+   278→      const res = await adminFetch(token, `/api/admin/products/${p.id}/images`);
+   279→      const data = await res.json();
+   280→      setImages(data.images || []);
+   281→    } catch { setImages([]); }
+   282→  };
+   283→
+   284→  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+   285→    const file = e.target.files?.[0];
+   286→    if (!file || !imageProduct) return;
+   287→    setUploading(true);
+   288→    try {
+   289→      const fd = new FormData();
+   290→      fd.append('file', file);
+   291→      fd.append('productId', String(imageProduct.id));
+   292→      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+   293→      const data = await res.json();
+   294→      if (data.error) { toast.error(data.error); return; }
+   295→      toast.success('تصویر آپلود شد');
+   296→      openImages(imageProduct);
+   297→    } catch { toast.error('خطا در آپلود'); }
+   298→    finally { setUploading(false); e.target.value = ''; }
+   299→  };
+   300→
+   301→  const handleDeleteImage = async (imageId: number) => {
+   302→    if (!imageProduct) return;
+   303→    try {
+   304→      const res = await adminFetch(token, `/api/admin/products/${imageProduct.id}/images?imageId=${imageId}`, { method: 'DELETE' });
+   305→      const data = await res.json();
+   306→      if (data.error) { toast.error(data.error); return; }
+   307→      toast.success('تصویر حذف شد');
+   308→      setImages(prev => prev.filter(i => i.id !== imageId));
+   309→    } catch { toast.error('خطا در حذف تصویر'); }
+   310→  };
+   311→
+   312→  const toggleFeatured = async (p: AdminProduct) => {
+   313→    try {
+   314→      const res = await adminFetch(token, '/api/admin/products', {
+   315→        method: 'PUT',
+   316→        body: JSON.stringify({ id: p.id, name: p.name, featured: !p.featured }),
+   317→      });
+   318→      const data = await res.json();
+   319→      if (data.error) { toast.error(data.error); return; }
+   320→      toast.success(p.featured ? 'از ویژه‌ها حذف شد' : 'به ویژه‌ها اضافه شد');
+   321→      loadProducts();
+   322→    } catch { toast.error('خطا'); }
+   323→  };
+   324→
+   325→  const availabilityLabel = (a: string) => {
+   326→    if (a === 'in_stock') return <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100">موجود</Badge>;
+   327→    if (a === 'out_of_stock') return <Badge className="bg-red-100 text-red-700 hover:bg-red-100">ناموجود</Badge>;
+   328→    return <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100">تماس بگیرید</Badge>;
+   329→  };
+   330→
+   331→  const totalPages = Math.ceil(total / limit);
+   332→
+   333→  return (
+   334→    <div className="space-y-4" dir="rtl">
+   335→      {/* Toolbar */}
+   336→      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+   337→        <div className="relative flex-1 max-w-md">
+   338→          <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+   339→          <Input
+   340→            placeholder="جستجوی محصول..."
+   341→            value={q}
+   342→            onChange={e => handleSearch(e.target.value)}
+   343→            className="pr-10"
+   344→          />
+   345→        </div>
+   346→        <Button onClick={openCreate} className="bg-[#16233F] hover:bg-[#1e2d4d]">
+   347→          <Plus className="w-4 h-4 ml-1" /> افزودن محصول
+   348→        </Button>
+   349→      </div>
+   350→
+   351→      {/* Table */}
+   352→      <Card>
+   353→        <CardContent className="p-0">
+   354→          {loading ? (
+   355→            <div className="p-6 space-y-3">
+   356→              {[1,2,3,4,5].map(i => <Skeleton key={i} className="h-12 w-full" />)}
+   357→            </div>
+   358→          ) : (
+   359→            <div className="overflow-x-auto">
+   360→              <table className="w-full text-sm">
+   361→                <thead>
+   362→                  <tr className="border-b bg-gray-50 text-muted-foreground">
+   363→                    <th className="text-right py-3 px-3 font-medium">شناسه</th>
+   364→                    <th className="text-right py-3 px-3 font-medium">نام محصول</th>
+   365→                    <th className="text-right py-3 px-3 font-medium hidden md:table-cell">برند</th>
+   366→                    <th className="text-right py-3 px-3 font-medium hidden lg:table-cell">دسته‌بندی</th>
+   367→                    <th className="text-right py-3 px-3 font-medium">قیمت</th>
+   368→                    <th className="text-right py-3 px-3 font-medium">وضعیت</th>
+   369→                    <th className="text-center py-3 px-3 font-medium">تصاویر</th>
+   370→                    <th className="text-center py-3 px-3 font-medium">ویژه</th>
+   371→                    <th className="text-center py-3 px-3 font-medium">عملیات</th>
+   372→                  </tr>
+   373→                </thead>
+   374→                <tbody>
+   375→                  {products.length === 0 && (
+   376→                    <tr><td colSpan={9} className="text-center py-12 text-muted-foreground">محصولی یافت نشد</td></tr>
+   377→                  )}
+   378→                  {products.map(p => (
+   379→                    <tr key={p.id} className="border-b last:border-0 hover:bg-gray-50/50">
+   380→                      <td className="py-2.5 px-3 text-muted-foreground">#{p.id}</td>
+   381→                      <td className="py-2.5 px-3 font-medium max-w-[200px] truncate">{p.name}</td>
+   382→                      <td className="py-2.5 px-3 hidden md:table-cell text-gray-600">{p.brand.name}</td>
+   383→                      <td className="py-2.5 px-3 hidden lg:table-cell text-gray-600">{p.category.name}</td>
+   384→                      <td className="py-2.5 px-3">
+   385→                        {p.price ? formatNumber(p.price) + ' ت' : <span className="text-muted-foreground">تماس</span>}
+   386→                      </td>
+   387→                      <td className="py-2.5 px-3">{availabilityLabel(p.availability)}</td>
+   388→                      <td className="py-2.5 px-3 text-center">
+   389→                        <button onClick={() => openImages(p)} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-[#2FC4C9] transition-colors">
+   390→                          <ImageIcon className="w-3.5 h-3.5" /> {p._count.images}
+   391→                        </button>
+   392→                      </td>
+   393→                      <td className="py-2.5 px-3 text-center">
+   394→                        <Switch checked={p.featured} onCheckedChange={() => toggleFeatured(p)} className="mx-auto" />
+   395→                      </td>
+   396→                      <td className="py-2.5 px-3 text-center">
+   397→                        <div className="flex items-center justify-center gap-1">
+   398→                          <button onClick={() => openEdit(p)} className="p-1.5 rounded-md hover:bg-blue-50 text-blue-600 transition-colors">
+   399→                            <Pencil className="w-4 h-4" />
+   400→                          </button>
+   401→                          <button onClick={() => setDeleteTarget(p)} className="p-1.5 rounded-md hover:bg-red-50 text-red-500 transition-colors">
+   402→                            <Trash2 className="w-4 h-4" />
+   403→                          </button>
+   404→                        </div>
+   405→                      </td>
+   406→                    </tr>
+   407→                  ))}
+   408→                </tbody>
+   409→              </table>
+   410→            </div>
+   411→          )}
+   412→        </CardContent>
+   413→      </Card>
+   414→
+   415→      {/* Pagination */}
+   416→      {totalPages > 1 && (
+   417→        <div className="flex items-center justify-center gap-2">
+   418→          <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>
+   419→            <ChevronRight className="w-4 h-4" />
+   420→          </Button>
+   421→          <span className="text-sm text-muted-foreground">
+   422→            صفحه {page} از {totalPages}
+   423→          </span>
+   424→          <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}>
+   425→            <ChevronLeft className="w-4 h-4" />
+   426→          </Button>
+   427→        </div>
+   428→      )}
+   429→
+   430→      {/* Create/Edit Dialog */}
+   431→      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+   432→        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
+   433→          <DialogHeader>
+   434→            <DialogTitle>{editing ? 'ویرایش محصول' : 'افزودن محصول جدید'}</DialogTitle>
+   435→            <DialogDescription>اطلاعات محصول را وارد کنید</DialogDescription>
+   436→          </DialogHeader>
+   437→          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+   438→            <div className="space-y-2 md:col-span-2">
+   439→              <Label>نام محصول *</Label>
+   440→              <Input
+   441→                value={form.name}
+   442→                onChange={e => { setForm(f => ({ ...f, name: e.target.value })); if (!editing) setForm(ff => ({ ...ff, slug: toSlug(e.target.value) })); }}
+   443→                placeholder="نام محصول"
+   444→              />
+   445→            </div>
+   446→            <div className="space-y-2">
+   447→              <Label>اسلاگ (slug)</Label>
+   448→              <Input value={form.slug} onChange={e => setForm(f => ({ ...f, slug: e.target.value }))} placeholder="auto-generated" dir="ltr" />
+   449→            </div>
+   450→            <div className="space-y-2">
+   451→              <Label>مدل</Label>
+   452→              <Input value={form.model} onChange={e => setForm(f => ({ ...f, model: e.target.value }))} placeholder="مدل محصول" />
+   453→            </div>
+   454→            <div className="space-y-2">
+   455→              <Label>دسته‌بندی *</Label>
+   456→              <Select value={form.categoryId} onValueChange={v => setForm(f => ({ ...f, categoryId: v }))}>
+   457→                <SelectTrigger><SelectValue placeholder="انتخاب دسته‌بندی" /></SelectTrigger>
+   458→                <SelectContent>
+   459→                  {categories.map(c => (
+   460→                    <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>
+   461→                  ))}
+   462→                </SelectContent>
+   463→              </Select>
+   464→            </div>
+   465→            <div className="space-y-2">
+   466→              <Label>برند *</Label>
+   467→              <Select value={form.brandId} onValueChange={v => setForm(f => ({ ...f, brandId: v }))}>
+   468→                <SelectTrigger><SelectValue placeholder="انتخاب برند" /></SelectTrigger>
+   469→                <SelectContent>
+   470→                  {brands.map(b => (
+   471→                    <SelectItem key={b.id} value={String(b.id)}>{b.name}</SelectItem>
+   472→                  ))}
+   473→                </SelectContent>
+   474→              </Select>
+   475→            </div>
+   476→            <div className="space-y-2">
+   477→              <Label>قیمت (تومان)</Label>
+   478→              <Input
+   479→                type="number"
+   480→                value={form.price}
+   481→                onChange={e => setForm(f => ({ ...f, price: e.target.value }))}
+   482→                placeholder="خالی = تماس بگیرید"
+   483→                dir="ltr"
+   484→              />
+   485→            </div>
+   486→            <div className="space-y-2">
+   487→              <Label>درصد تخفیف (۰ تا ۱۰۰)</Label>
+   488→              <Input
+   489→                type="number"
+   490→                min="0"
+   491→                max="100"
+   492→                step="0.1"
+   493→                value={form.discountPercent}
+   494→                onChange={e => setForm(f => ({ ...f, discountPercent: e.target.value }))}
+   495→                placeholder="0"
+   496→                dir="ltr"
+   497→              />
+   498→            </div>
+   499→            <div className="space-y-2">
+   500→              <Label>نوع قیمت</Label>
+   501→              <Select value={form.priceType} onValueChange={v => setForm(f => ({ ...f, priceType: v }))}>
+   502→                <SelectTrigger><SelectValue /></SelectTrigger>
+   503→                <SelectContent>
+   504→                  <SelectItem value="fixed">قیمت ثابت</SelectItem>
+   505→                  <SelectItem value="call">تماس بگیرید</SelectItem>
+   506→                </SelectContent>
+   507→              </Select>
+   508→            </div>
+   509→            <div className="space-y-2">
+   510→              <Label>موجودی</Label>
+   511→              <Select value={form.availability} onValueChange={v => setForm(f => ({ ...f, availability: v }))}>
+   512→                <SelectTrigger><SelectValue /></SelectTrigger>
+   513→                <SelectContent>
+   514→                  <SelectItem value="in_stock">موجود</SelectItem>
+   515→                  <SelectItem value="out_of_stock">ناموجود</SelectItem>
+   516→                  <SelectItem value="call">تماس بگیرید</SelectItem>
+   517→                </SelectContent>
+   518→              </Select>
+   519→            </div>
+   520→            <div className="flex items-center gap-2 pt-6">
+   521→              <Switch checked={form.featured} onCheckedChange={v => setForm(f => ({ ...f, featured: v }))} />
+   522→              <Label>محصول ویژه</Label>
+   523→            </div>
+   524→            <div className="space-y-2 md:col-span-2">
+   525→              <Label>مشخصات (JSON)</Label>
+   526→              <Textarea
+   527→                value={form.specs}
+   528→                onChange={e => setForm(f => ({ ...f, specs: e.target.value }))}
+   529→                placeholder='[{"key":"وزن","value":"2 کیلوگرم"}]'
+   530→                rows={4}
+   531→                dir="ltr"
+   532→                className="font-mono text-sm"
+   533→              />
+   534→            </div>
+   535→
+   536→            {/* ─── Super-Prompt Section ─── */}
+   537→            <div className="md:col-span-2 mt-2">
+   538→              <Separator className="mb-4" />
+   539→              <div className="rounded-xl border-2 border-dashed border-[#2FC4C9]/30 bg-[#2FC4C9]/5 p-4 space-y-3">
+   540→                <div className="flex items-center gap-2 text-[#16233F] font-semibold text-sm">
+   541→                  <FileText className="w-4 h-4 text-[#2FC4C9]" />
+   542→                  📋 خروجی سوپرپرامپت
+   543→                </div>
+   544→                <Textarea
+   545→                  value={superPromptText}
+   546→                  onChange={e => setSuperPromptText(e.target.value)}
+   547→                  placeholder="متن خروجی AI را اینجا قرار دهید..."
+   548→                  rows={6}
+   549→                  className="text-sm resize-y"
+   550→                />
+   551→                <Button
+   552→                  type="button"
+   553→                  onClick={handleParseSuperPrompt}
+   554→                  disabled={parsing || !superPromptText.trim()}
+   555→                  className="w-full bg-[#2FC4C9] hover:bg-[#2FC4C9]/90 text-white"
+   556→                >
+   557→                  {parsing ? (
+   558→                    <Loader2 className="w-4 h-4 ml-2 animate-spin" />
+   559→                  ) : (
+   560→                    <Wand2 className="w-4 h-4 ml-2" />
+   561→                  )}
+   562→                  تحلیل و پر کردن خودکار 🪄
+   563→                </Button>
+   564→              </div>
+   565→            </div>
+   566→
+   567→            {/* ─── Parsed Fields: Strengths ─── */}
+   568→            <div className="md:col-span-2 space-y-2">
+   569→              <Label className="flex items-center gap-1.5">
+   570→                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+   571→                نقاط قوت
+   572→              </Label>
+   573→              {form.strengths.length > 0 ? (
+   574→                <div className="flex flex-wrap gap-2">
+   575→                  {form.strengths.map((s, idx) => (
+   576→                    <Badge key={idx} variant="secondary" className="bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 pr-1 pl-2 py-1.5 gap-1">
+   577→                      <span className="text-xs">{s}</span>
+   578→                      <button onClick={() => removeStrength(idx)} className="mr-1 hover:text-red-500 transition-colors">
+   579→                        <X className="w-3 h-3" />
+   580→                      </button>
+   581→                    </Badge>
+   582→                  ))}
+   583→                </div>
+   584→              ) : (
+   585→                <p className="text-xs text-muted-foreground">هنوز نقطه‌ای اضافه نشده — از سوپرپرامپت استفاده کنید</p>
+   586→              )}
+   587→            </div>
+   588→
+   589→            {/* ─── Parsed Fields: Weaknesses ─── */}
+   590→            <div className="md:col-span-2 space-y-2">
+   591→              <Label className="flex items-center gap-1.5">
+   592→                <AlertTriangle className="w-4 h-4 text-amber-600" />
+   593→                نقاط ضعف
+   594→              </Label>
+   595→              {form.weaknesses.length > 0 ? (
+   596→                <div className="flex flex-wrap gap-2">
+   597→                  {form.weaknesses.map((w, idx) => (
+   598→                    <Badge key={idx} variant="secondary" className="bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100 pr-1 pl-2 py-1.5 gap-1">
+   599→                      <span className="text-xs">{w}</span>
+   600→                      <button onClick={() => removeWeakness(idx)} className="mr-1 hover:text-red-500 transition-colors">
+   601→                        <X className="w-3 h-3" />
+   602→                      </button>
+   603→                    </Badge>
+   604→                  ))}
+   605→                </div>
+   606→              ) : (
+   607→                <p className="text-xs text-muted-foreground">هنوز نقطه‌ای اضافه نشده — از سوپرپرامپت استفاده کنید</p>
+   608→              )}
+   609→            </div>
+   610→
+   611→            {/* ─── Parsed Fields: Description ─── */}
+   612→            <div className="md:col-span-2 space-y-2">
+   613→              <Label>توضیحات</Label>
+   614→              <Textarea
+   615→                value={form.description}
+   616→                onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
+   617→                placeholder="توضیحات کامل محصول..."
+   618→                rows={4}
+   619→                className="text-sm"
+   620→              />
+   621→            </div>
+   622→
+   623→            {/* ─── SEO Fields ─── */}
+   624→            <div className="md:col-span-2 mt-1">
+   625→              <Separator className="mb-3" />
+   626→              <p className="text-xs font-semibold text-muted-foreground mb-3 uppercase tracking-wide">تنظیمات سئو</p>
+   627→            </div>
+   628→            <div className="space-y-2">
+   629→              <Label>Meta Title</Label>
+   630→              <Input
+   631→                value={form.metaTitle}
+   632→                onChange={e => setForm(f => ({ ...f, metaTitle: e.target.value }))}
+   633→                placeholder="عنوان سئو (خودکار تولید می‌شود)"
+   634→                className="text-sm"
+   635→              />
+   636→            </div>
+   637→            <div className="space-y-2">
+   638→              <Label>کلمات کلیدی</Label>
+   639→              <Input
+   640→                value={form.keywords}
+   641→                onChange={e => setForm(f => ({ ...f, keywords: e.target.value }))}
+   642→                placeholder="دندانپزشکی، مرصادنت، ..."
+   643→                className="text-sm"
+   644→              />
+   645→            </div>
+   646→            <div className="space-y-2 md:col-span-2">
+   647→              <Label>Meta Description</Label>
+   648→              <Textarea
+   649→                value={form.metaDescription}
+   650→                onChange={e => setForm(f => ({ ...f, metaDescription: e.target.value }))}
+   651→                placeholder="توضیحات متا (حداکثر ۱۵۰ کاراکتر)"
+   652→                rows={2}
+   653→                className="text-sm"
+   654→              />
+   655→              {form.metaDescription.length > 160 && (
+   656→                <p className="text-xs text-amber-600">طول توضیحات متا بیشتر از ۱۶۰ کاراکتر است ({form.metaDescription.length})</p>
+   657→              )}
+   658→            </div>
+   659→          </div>
+   660→          <div className="flex justify-end gap-3 mt-6">
+   661→            <Button variant="outline" onClick={() => setDialogOpen(false)}>انصراف</Button>
+   662→            <Button onClick={handleSave} disabled={saving} className="bg-[#16233F] hover:bg-[#1e2d4d]">
+   663→              {saving && <Loader2 className="w-4 h-4 ml-2 animate-spin" />}
+   664→              {editing ? 'بروزرسانی' : 'ایجاد محصول'}
+   665→            </Button>
+   666→          </div>
+   667→        </DialogContent>
+   668→      </Dialog>
+   669→
+   670→      {/* Delete Confirmation */}
+   671→      <AlertDialog open={!!deleteTarget} onOpenChange={() => setDeleteTarget(null)}>
+   672→        <AlertDialogContent dir="rtl">
+   673→          <AlertDialogHeader>
+   674→            <AlertDialogTitle>حذف محصول</AlertDialogTitle>
+   675→            <AlertDialogDescription>
+   676→              آیا از حذف محصول &laquo;{deleteTarget?.name}&raquo; اطمینان دارید؟ این عمل غیرقابل بازگشت است.
+   677→            </AlertDialogDescription>
+   678→          </AlertDialogHeader>
+   679→          <AlertDialogFooter>
+   680→            <AlertDialogCancel>انصراف</AlertDialogCancel>
+   681→            <AlertDialogAction onClick={handleDelete} disabled={deleting} className="bg-red-600 hover:bg-red-700">
+   682→              {deleting && <Loader2 className="w-4 h-4 ml-2 animate-spin" />}
+   683→              حذف
+   684→            </AlertDialogAction>
+   685→          </AlertDialogFooter>
+   686→        </AlertDialogContent>
+   687→      </AlertDialog>
+   688→
+   689→      {/* Image Gallery Dialog */}
+   690→      <Dialog open={!!imageProduct} onOpenChange={() => setImageProduct(null)}>
+   691→        <DialogContent className="max-w-3xl" dir="rtl">
+   692→          <DialogHeader>
+   693→            <DialogTitle>تصاویر محصول: {imageProduct?.name}</DialogTitle>
+   694→            <DialogDescription>مدیریت گالری تصاویر</DialogDescription>
+   695→          </DialogHeader>
+   696→          <div className="mt-4">
+   697→            <div className="flex items-center gap-3 mb-4">
+   698→              <label className="cursor-pointer">
+   699→                <input type="file" accept="image/*" className="hidden" onChange={handleUpload} />
+   700→                <Button variant="outline" asChild disabled={uploading}>
+   701→                  <span>
+   702→                    {uploading ? <Loader2 className="w-4 h-4 ml-2 animate-spin" /> : <Upload className="w-4 h-4 ml-2" />}
+   703→                    آپلود تصویر
+   704→                  </span>
+   705→                </Button>
+   706→              </label>
+   707→            </div>
+   708→            {images.length === 0 ? (
+   709→              <p className="text-center text-muted-foreground py-12">تصویری وجود ندارد</p>
+   710→            ) : (
+   711→              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+   712→                {images.map(img => (
+   713→                  <div key={img.id} className="relative group rounded-lg overflow-hidden border bg-gray-50">
+   714→                    <img src={img.url} alt={img.alt || ''} className="w-full h-32 object-cover" />
+   715→                    <button
+   716→                      onClick={() => handleDeleteImage(img.id)}
+   717→                      className="absolute top-1 left-1 w-7 h-7 rounded-full bg-red-500 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+   718→                    >
+   719→                      <X className="w-4 h-4" />
+   720→                    </button>
+   721→                  </div>
+   722→                ))}
+   723→              </div>
+   724→            )}
+   725→          </div>
+   726→        </DialogContent>
+   727→      </Dialog>
+   728→    </div>
+   729→  );
+   730→}
