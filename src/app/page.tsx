@@ -12,7 +12,7 @@ import {
   Users, FileText, Cog, Lightbulb, Camera, Zap, Settings, ShieldCheck,
   RotateCcw, Send, CheckCircle2, AlertCircle, BookOpen, Calendar, ArrowLeft,
   Wrench, AlertTriangle, ShoppingCart, HeartPulse, ExternalLink,
-  LogIn, User, X, Plus, Minus, Loader2
+  LogIn, User, X, Plus, Minus, Loader2, GitCompareArrows
 } from 'lucide-react';
 import { AuthModal } from '@/components/auth/AuthModal';
 import { CartSidebar } from '@/components/cart/CartSidebar';
@@ -63,6 +63,7 @@ import {
   AdminCategories, AdminBrands, AdminBlog, AdminBlogCategories, AdminSettings,
   AdminOrders,
 } from '@/components/admin';
+import { CompareProvider, CompareFloatingBar, CompareView, useCompare } from '@/components/compare';
 
 // ============================================================
 // TYPES
@@ -192,7 +193,8 @@ type PageView =
   | { type: 'cart' }
   | { type: 'checkout' }
   | { type: 'user'; tab?: string }
-  | { type: 'order-detail'; orderId: number };
+  | { type: 'order-detail'; orderId: number }
+  | { type: 'compare' };
 
 // ============================================================
 // HELPERS
@@ -256,7 +258,7 @@ const staggerItem = {
 // ============================================================
 // PRODUCT CARD
 // ============================================================
-function ProductCard({ product, onClick, user, onAuthRequired, onAddToCart }: { product: Product; onClick: () => void; user: UserData | null; onAuthRequired: () => void; onAddToCart: (productId: number) => void }) {
+function ProductCard({ product, onClick, user, onAuthRequired, onAddToCart, onToggleCompare, isInCompare }: { product: Product; onClick: () => void; user: UserData | null; onAuthRequired: () => void; onAddToCart: (productId: number) => void; onToggleCompare: () => void; isInCompare: boolean }) {
   const av = availabilityLabel(product.availability);
   const hasDiscount = product.discountPercent > 0 && product.price !== null && product.priceType !== 'call';
   const discountedPrice = hasDiscount ? Math.round(product.price! * (1 - product.discountPercent / 100)) : null;
@@ -305,12 +307,22 @@ function ProductCard({ product, onClick, user, onAuthRequired, onAddToCart }: { 
                 </Badge>
               )}
             </div>
+            {/* Compare toggle button */}
+            <button
+              onClick={(e) => { e.stopPropagation(); onToggleCompare(); }}
+              className={`absolute bottom-1.5 left-1.5 w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 z-10 ${isInCompare ? 'bg-teal-500 text-white shadow-md opacity-100' : 'bg-white/90 text-gray-400 hover:text-teal-500 hover:bg-white shadow-sm opacity-80 group-hover:opacity-100'}`}
+              title={isInCompare ? 'حذف از لیست مقایسه' : 'افزودن به لیست مقایسه'}
+              aria-label={isInCompare ? 'حذف از مقایسه' : 'افزودن به مقایسه'}
+              aria-pressed={isInCompare}
+            >
+              <GitCompareArrows className="w-3.5 h-3.5" />
+            </button>
             {/* Add to cart button */}
             {canAdd && (
               <button
                 onClick={handleAddToCart}
                 disabled={adding}
-                className="absolute bottom-1.5 left-1.5 w-7 h-7 bg-white/90 hover:bg-mersadent-accent text-mersadent-dark hover:text-white rounded-full flex items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-all duration-200 disabled:opacity-60"
+                className="absolute bottom-1.5 left-9 w-7 h-7 bg-white/90 hover:bg-mersadent-accent text-mersadent-dark hover:text-white rounded-full flex items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-all duration-200 disabled:opacity-60"
                 title="افزودن به سبد خرید"
               >
                 {adding ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ShoppingCart className="w-3.5 h-3.5" />}
@@ -988,6 +1000,8 @@ function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigat
   const marqueePausedRef = useRef(false);
   const marqueeLastTimeRef = useRef(0);
 
+  const { toggleCompare, isInCompare } = useCompare();
+
   const scrollContainer = (ref: React.RefObject<HTMLDivElement | null>, direction: 'left' | 'right') => {
     if (!ref.current) return;
     const scrollAmount = 280;
@@ -1154,6 +1168,8 @@ function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigat
                     user={user}
                     onAuthRequired={onAuthRequired}
                     onAddToCart={onAddToCart}
+                    onToggleCompare={() => toggleCompare(p)}
+                    isInCompare={isInCompare(p.id)}
                   />
                 </div>
               ))}
@@ -1203,6 +1219,8 @@ function HomePage({ onNavigate, user, onAuthRequired, onAddToCart }: { onNavigat
                       user={user}
                       onAuthRequired={onAuthRequired}
                       onAddToCart={onAddToCart}
+                      onToggleCompare={() => toggleCompare(p)}
+                      isInCompare={isInCompare(p.id)}
                     />
                   </div>
                 ))}
@@ -1399,6 +1417,8 @@ function CategoryPage({
   const [sliderValue, setSliderValue] = useState<[number, number]>([0, 100000000]);
   const [maxPrice, setMaxPrice] = useState(100000000);
   const [availabilityFilter, setAvailabilityFilter] = useState<string>('');
+
+  const { toggleCompare, isInCompare } = useCompare();
   const [sort, setSort] = useState('newest');
   const [filterOpen, setFilterOpen] = useState(false);
   const sliderTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1756,6 +1776,8 @@ function CategoryPage({
                       user={user}
                       onAuthRequired={onAuthRequired}
                       onAddToCart={onAddToCart}
+                      onToggleCompare={() => toggleCompare(p)}
+                      isInCompare={isInCompare(p.id)}
                     />
                   </motion.div>
                 ))}
@@ -1894,6 +1916,8 @@ function BrandPage({
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
+  const { toggleCompare, isInCompare } = useCompare();
+
   const PER_PAGE = 12;
 
   useEffect(() => {
@@ -1967,6 +1991,8 @@ function BrandPage({
                   user={user}
                   onAuthRequired={onAuthRequired}
                   onAddToCart={onAddToCart}
+                  onToggleCompare={() => toggleCompare(p)}
+                  isInCompare={isInCompare(p.id)}
                 />
               </motion.div>
             ))}
@@ -2031,6 +2057,8 @@ function ProductDetailPage({
   const [selectedImage, setSelectedImage] = useState(0);
   const [addQty, setAddQty] = useState(1);
   const [addingToCart, setAddingToCart] = useState(false);
+
+  const { toggleCompare, isInCompare } = useCompare();
 
   useEffect(() => {
     let cancelled = false;
@@ -2350,6 +2378,15 @@ function ProductDetailPage({
             )}
             <div className="flex flex-col sm:flex-row gap-3">
               <Button
+                variant="outline"
+                className={`h-12 rounded-xl font-semibold gap-2 sm:w-auto w-full border-2 ${isInCompare(product.id) ? 'border-teal-400 text-teal-600 bg-teal-50 hover:bg-teal-100' : 'border-gray-200 text-gray-500 hover:text-teal-600 hover:border-teal-300'}`}
+                onClick={() => toggleCompare(product)}
+                aria-pressed={isInCompare(product.id)}
+              >
+                <GitCompareArrows className="w-4 h-4" />
+                {isInCompare(product.id) ? 'در لیست مقایسه' : 'افزودن به مقایسه'}
+              </Button>
+              <Button
                 className="flex-1 bg-mersadent-dark/10 hover:bg-mersadent-dark/15 text-mersadent-dark h-12 rounded-xl font-semibold"
                 onClick={() => setOrderDialogOpen(true)}
               >
@@ -2455,6 +2492,8 @@ function ProductDetailPage({
                 user={user}
                 onAuthRequired={onAuthRequired}
                 onAddToCart={onAddToCart}
+                onToggleCompare={() => toggleCompare(p)}
+                isInCompare={isInCompare(p.id)}
               />
             ))}
           </div>
@@ -3669,6 +3708,8 @@ export default function MersadentApp() {
         return <UserPanel user={user} setUser={setUser} onNavigate={navigate} onAuthRequired={() => setAuthModalOpen(true)} defaultTab={(currentView as any).tab} />;
       case 'order-detail':
         return <OrderDetailPage orderId={currentView.orderId} onNavigate={navigate} onAuthRequired={() => setAuthModalOpen(true)} />;
+      case 'compare':
+        return <CompareView onBack={() => navigate({ type: 'home' })} onNavigateToProduct={(id) => navigate({ type: 'product', productId: id })} />;
       default:
         return <HomePage onNavigate={navigate} user={user} onAuthRequired={() => setAuthModalOpen(true)} onAddToCart={handleAddToCart} />;
     }
@@ -3687,41 +3728,48 @@ export default function MersadentApp() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-mersadent-bg">
-      <Header
-        onNavigate={navigate}
-        onSearch={handleSearch}
-        categories={categories}
-        user={user}
-        cartCount={cartCount}
-        onAuthRequired={() => setAuthModalOpen(true)}
-        onLogout={handleUserLogout}
-        onOpenCart={() => setCartSidebarOpen(true)}
-      />
-      <main className="flex-1 py-6 sm:py-8">
-        <AnimatePresence mode="wait">
-          {renderView()}
-        </AnimatePresence>
-      </main>
-      <Footer onNavigate={navigate} />
-      <Toaster position="top-center" richColors closeButton />
+    <CompareProvider>
+      <div className="min-h-screen flex flex-col bg-mersadent-bg">
+        <Header
+          onNavigate={navigate}
+          onSearch={handleSearch}
+          categories={categories}
+          user={user}
+          cartCount={cartCount}
+          onAuthRequired={() => setAuthModalOpen(true)}
+          onLogout={handleUserLogout}
+          onOpenCart={() => setCartSidebarOpen(true)}
+        />
+        <main className="flex-1 py-6 sm:py-8">
+          <AnimatePresence mode="wait">
+            {renderView()}
+          </AnimatePresence>
+        </main>
+        <Footer onNavigate={navigate} />
+        <Toaster position="top-center" richColors closeButton />
 
-      {/* Auth Modal */}
-      <AuthModal
-        open={authModalOpen}
-        onOpenChange={setAuthModalOpen}
-        onLoginSuccess={handleLoginSuccess}
-      />
+        {/* Auth Modal */}
+        <AuthModal
+          open={authModalOpen}
+          onOpenChange={setAuthModalOpen}
+          onLoginSuccess={handleLoginSuccess}
+        />
 
-      {/* Cart Sidebar */}
-      <CartSidebar
-        open={cartSidebarOpen}
-        onOpenChange={setCartSidebarOpen}
-        user={user}
-        onAuthRequired={() => setAuthModalOpen(true)}
-        onCartChange={fetchCartCount}
-        onViewCart={() => { setCartSidebarOpen(false); navigate({ type: 'cart' }); }}
-      />
-    </div>
+        {/* Cart Sidebar */}
+        <CartSidebar
+          open={cartSidebarOpen}
+          onOpenChange={setCartSidebarOpen}
+          user={user}
+          onAuthRequired={() => setAuthModalOpen(true)}
+          onCartChange={fetchCartCount}
+          onViewCart={() => { setCartSidebarOpen(false); navigate({ type: 'cart' }); }}
+        />
+
+        {/* Compare floating bar (hidden on the compare view itself) */}
+        {currentView.type !== 'compare' && (
+          <CompareFloatingBar onGoToCompare={() => navigate({ type: 'compare' })} />
+        )}
+      </div>
+    </CompareProvider>
   );
 }

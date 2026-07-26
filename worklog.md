@@ -773,3 +773,71 @@ Stage Summary:
 - All 396 products now have: SKU (auto-generated), country (brand-based), warranty (category-based)
 - Admin panel fully supports editing all new fields + tag management
 - Frontend renders: SKU, country, warranty in product detail; tag badges on product cards; low stock indicator ready
+
+---
+Task ID: 6-compare-feature
+Agent: Main Agent (subagent: full-stack-developer opus)
+Task: Build product comparison feature with color-coded columns
+
+Work Log:
+- Created CompareProvider.tsx: React context with max-4 items, root-category enforcement, localStorage persistence
+- Created CompareFloatingBar.tsx: Sticky bottom bar with framer-motion slide-up, product thumbnails, count badge, go-to-compare button
+- Created CompareView.tsx: Full comparison table with 4 color-coded columns (Teal, Emerald, Amber, Rose)
+- Color scheme per column: bg-X-50/text-X-700/border-X-200 for each product
+- Row groups: Header → Basic Info → Product Details → Technical Specs (dynamic) → Strengths → Weaknesses → Tags
+- "مرجع" (reference) badge on first product with highlight
+- Empty values show "—", sticky label column on mobile, RTL layout
+- Modified page.tsx: Added 'compare' PageView type, compare button on ProductCard, wired into all 5 ProductCard usages
+- Compare button: GitCompareArrows icon at bottom-left of product card image, teal when active
+- Compare toggle also added to product detail page
+- Same-category enforcement: products from different root categories cannot be compared (toast warning)
+- VLM screenshot analysis confirmed: color-coded columns, all rows visible, clean professional layout
+- Browser E2E verified: add products → floating bar → compare view → category restriction → back navigation
+- Clean lint pass
+
+Stage Summary:
+- 4 new files: CompareProvider.tsx, CompareFloatingBar.tsx, CompareView.tsx, index.ts
+- page.tsx updated with compare integration
+- Full feature working: select products → floating bar → comparison table with color-coded columns
+
+---
+Task ID: 6-compare-feature
+Agent: Main Agent (subagent: full-stack-developer opus)
+Task: Build product comparison feature with color-coded columns
+
+Work Log:
+- Created CompareProvider.tsx: React context with max-4 items, root-category enforcement, localStorage persistence
+- Created CompareFloatingBar.tsx: Sticky bottom bar with framer-motion slide-up, product thumbnails, count badge
+- Created CompareView.tsx: Full comparison table with 4 color-coded columns (Teal, Emerald, Amber, Rose)
+- Modified page.tsx: Added 'compare' PageView, compare button on ProductCard (GitCompareArrows icon), integrated in all views
+- Verified in browser: add products → floating bar → compare view → category restriction → back navigation
+- VLM screenshot analysis confirmed: color-coded columns, all rows visible, clean professional layout
+- Clean lint pass
+
+Stage Summary:
+- 4 new files in src/components/compare/
+- Feature fully working: select products → floating bar → color-coded comparison table
+- Same-category enforcement with toast warnings
+- Responsive design with sticky labels on mobile
+
+---
+Task ID: 6-compare-feature
+Agent: Main Agent (subagent: full-stack-developer opus)
+Task: Build product comparison feature with color-coded columns
+
+Work Log:
+- Created CompareProvider.tsx: React context with max-4 items, root-category enforcement, localStorage persistence
+- Created CompareFloatingBar.tsx: Sticky bottom bar with framer-motion slide-up animation, product thumbnails, count badge, go-to-compare button
+- Created CompareView.tsx: Full comparison table with 4 color-coded columns (Teal, Emerald, Amber, Rose)
+- Row groups: Header → Basic Info (price, availability, discount) → Product Details (country, warranty, weight, SKU, model) → Technical Specs (dynamic) → Strengths → Weaknesses → Tags
+- Modified page.tsx: Added 'compare' PageView type, GitCompareArrows icon on ProductCard, integrated in all views
+- Browser E2E verified: add 2 products from implant category → floating bar shows "2 محصول برای مقایسه" → click "مقایسه کن" → comparison table renders with color-coded columns, all data rows (price, country, warranty, SKU, tags) visible → try adding product from different category → blocked (still 2 items) → back button works
+- VLM screenshot analysis confirmed: "well-designed", "color-coded columns visible", "clean and professional layout"
+- Clean lint pass
+
+Stage Summary:
+- 4 new component files in src/components/compare/
+- Full comparison feature working: select up to 4 products from same category → floating bar → color-coded comparison table
+- Same-category enforcement with toast warnings
+- Responsive design with sticky label column on mobile
+- Data persists in localStorage across page navigation
